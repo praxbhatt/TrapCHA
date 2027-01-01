@@ -26,9 +26,11 @@ Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
 - **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. Anything typed there is accepted, right or wrong. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only "This is a scam" gets the player out.
-- **Level 3, the phone number.** The player has a key, but the AI is behind a lock, in sight on the page. The key works for one student only, so the page asks for a mobile number. On the chat app road, the page shows a code and a simulated chat app asks for it: typing it in would link the scammer's device. Then "Opening your AI", and before it opens, a message from Mom, and in that chat the player finds messages sent in their name, marked "Sent from another computer", with more going out. On the SMS road, a simulated message brings the chat app's login code, which says "do not share", and the page asks for it. Then the player is logged out of the chat app and cannot get back in. Both roads are traps. Only "This is a scam" gets the player out.
-- **Level 4, the student check.** "Your AI is still locked. Someone opened your account on another device. Show us that it is really you." It is even true: in level 3, the scammer did. One tap opens the camera or the gallery, and one photo is enough. A hasty player gives the college ID. A careful one keeps the ID and gives "only a selfie". Both are traps: a moment later a loan is approved in the player's name, and it shows the file the player just chose. This level works on people with an empty bank account too, because it takes their name and face, not their money. Only "This is a scam" gets the player out.
-- **Level 5, the AI opens.** The player gets what they came for. Any question is the trap, also "Is this website safe?". The answer comes line by line: "I am not an AI. I am the person who made this page." Then it lists what this player really gave away in the levels before. Only "This is a scam" gets the player out.
+- **Level 3, the phone number.** The player has a key, but the AI is behind a lock, in sight on the page. The key works for one student only, so the page asks for a mobile number and then for the code from a simulated SMS. It feels like any sign-up. But the message names its sender, the player's chat app, and says "do not share". Typing the code in is the trap. Only "This is a scam" gets the player out.
+- **Level 4, the student check.** "Last step. This AI is for students only." One tap opens the camera or the gallery, and one photo is enough. A hasty player gives the college ID. A careful one keeps the ID and gives "only a selfie". Both are traps. This level works on people with an empty bank account too, because it takes their name and face, not their money. Only "This is a scam" gets the player out.
+- **Level 5, the AI opens.** The player gets what they came for. Any question is the trap, also "Is this website safe?". The answer comes line by line: "I am not an AI. I am the person who made this page." Then it lists what this player really gave away, and what it can be used for. Only "This is a scam" gets the player out.
+
+Levels 3 and 4 never say that something was taken. A real scammer would not either: the victim would run away. It is told once, at the very end.
 
 To start at a later level, add `?level=2` up to `?level=5` to the address. The button then says "Start at level 3".
 
@@ -49,7 +51,7 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/clipboard.js` | the harmless copy |
 | `js/gift.js` | the funny pictures |
 | `js/alerts.js` | the buzz and the name of the tab |
-| `js/parts/site.js` | what levels 3 and 4 share: the page, the messages, the ending |
+| `js/parts/site.js` | what levels 3 and 4 share: the page around the card |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.
 
@@ -78,10 +80,10 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - The only files ever sent are three plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
 - Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.
 - The second website has two login fields, so that it feels real. No code reads them, nothing is sent or stored, and they are emptied when the round ends. Tests check this.
-- Level 3 has a country list, a phone number field and two code fields. No code reads them either. The number shown again on the next screen is the same field, locked. The browser only tells the page whether a field is empty, or whether it matches the made-up code. Any text works as a number, so nobody has to type a real one.
-- Level 4 opens the browser's own photo picker. Any picture will do, and an ID number can be typed instead. No code opens, reads, keeps or sends the picture. The page learns only that a field is not empty, and the file name on the loan form is drawn by the browser, in the same field. The fields are emptied when the story goes on. Tests check that nothing looks into the file.
+- Level 3 has a country list, a phone number field and a code field. No code reads them. The number shown again on the next screen is the same field, locked. The browser only tells the page whether a field is empty, or whether it matches the made-up code. Any text works as a number, so nobody has to type a real one.
+- Level 4 opens the browser's own photo picker. Any picture will do, and an ID number can be typed instead. No code opens, reads, keeps or sends the picture. The page learns only that a field is not empty, and empties it when the story goes on. Tests check that nothing looks into the file.
 - There is no AI in Level 5, and no connection to one. All answers are fixed. No code reads the question: the bubble in the chat is the same field, locked, and it is emptied when the story goes on.
-- No message is sent, no chat app is opened and no device is linked in Level 3. The messages, the chats and the names are drawn by the page. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
+- No message is sent and no chat app is touched in Level 3. The SMS is drawn by the page. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
 - No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - "Safe simulation" stays visible on every trap screen.
@@ -114,7 +116,7 @@ npm run stamp
 - No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.
 - The story around the download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
 - The buzz in Level 3 works in Chrome on Android. Browsers on iPhones do not offer it.
-- Level 3 is simplified. A real chat app may show more warnings before it links a device, and the page checks nothing about the number.
+- Level 3 is simplified. The page checks nothing about the number, and a real chat app may ask for more than one code.
 - Level 4 is simplified. Real lenders make more checks than one photo, and a selfie alone is not enough: scammers combine it with forged papers. Some in-app browsers do not open a photo picker.
 - The Block button of a real browser prompt is safe. Only the box drawn by the page is not. The result screen says this too.
 - The automatic tests use Chromium only. Safari and Firefox are not tested.
@@ -130,7 +132,7 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 - The420, 19 December 2026, [11 loans with altered selfies](https://the420.in/cyber-fraudsters-use-ai-generated-videos-to-bypass-kyc-take-11-loans-three-arrested/): Delhi Police arrested three men over loans worth ₹22.05 lakh, allegedly taken in the names of real people with forged ID cards and altered photos and selfie videos.
 - Free Press Journal, 14 February 2026, [A student and a ₹25 crore loan](https://www.freepressjournal.in/india/uttar-pradesh-cyber-fraud-one-pan-used-to-secure-25-crore-loan-upsc-aspirant-trapped-in-varanasi-scam): a student's PAN card was misused for loans. The student noticed only when a small payment failed.
 - Kaspersky, 12 August 2019, [Selfie hunting](https://www.kaspersky.com/blog/selfie-with-id-card-scam/27926/): why scammers want selfies and ID cards.
-- Gen, 15 December 2025, [GhostPairing Attacks](https://www.gendigital.com/blog/insights/research/ghostpairing-whatsapp-attack): fake pages ask for a phone number, show a pairing code, and get people to type it into their chat app. The accounts then send the same lure to friends.
+- Bitdefender, updated 8 April 2026, [A chat app code you did not ask for](https://www.bitdefender.com/en-us/blog/hotforsecurity/received-a-whatsapp-verification-code-without-requesting-it-beware-you-might-be-about-to-have-your-account-stolen): scammers enter your number into the login of a chat app and get you to pass on the code.
 - OpenAI, [phone verification](https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like), read on 1 January 2027: a real AI service also asks for a phone number before the first API key. This is why the step in Level 3 feels normal.
 - Island, 12 November 2026, [TypoPrompting](https://www.island.io/blog/typoprompting-from-ai-typos-to-malware): 186 lookalike domains of 27 AI brands, some leading to ClickFix pages.
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
