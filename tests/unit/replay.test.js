@@ -64,11 +64,11 @@ test('wrong tries in a row become one line', () => {
   assert.equal(once[2], 'Victim got the images wrong.');
 });
 
-test('Allow and Block have their own line', () => {
-  const end = (choice) => buildReplay([{ type: 'start', t: 0 }, { type: 'step', step: 'permission', choice, t: 9 }], TIMINGS, LEVELS[0]).at(-1);
-  assert.equal(end('allow').text, 'Victim tapped Allow. Done.');
-  assert.equal(end('block').text, 'Victim tapped Block. Done.');
-  assert.match(end('block').why, /Block was my button too/);
+test('the double tap is told tap by tap, and a late second tap is no move of the player', () => {
+  const events = [{ type: 'start', t: 0 }, ...trick('timer', 1, 1000), { type: 'step', step: 'tap', t: 2000 }, { type: 'step', step: 'allow', choice: 'late', t: 2800 }, { type: 'step', step: 'tap', t: 4000 }, { type: 'step', step: 'allow', choice: 'allow', t: 4200 }];
+  assert.deepEqual(buildReplay(events, TIMINGS, LEVELS[0]).slice(-4).map((l) => l.text), ['Victim tapped once.', 'No second tap came.', 'Victim tapped once.', 'The second tap hit Allow. Done.']);
+  const late = [events[0], events[3], ...trick('timer', 1, 2500), events[4], { type: 'scam', t: 9500 }];
+  assert.ok(buildFacts(late, LEVELS[0]).some((f) => /You called it a scam 7 seconds after the timer/.test(f)));
 });
 
 test('level 2: the story depends on how level 1 ended, and tells each move', () => {

@@ -1,9 +1,9 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=ae03171a9c';
-import { h, icon } from '../dom.js?v=ae03171a9c';
-import { TILES } from '../levels.js?v=ae03171a9c';
-import { busyStep, currentStep, isAsking } from '../round.js?v=ae03171a9c';
+import { DEMO_TEXT } from '../config.js?v=05f5e81411';
+import { h, icon } from '../dom.js?v=05f5e81411';
+import { TILES } from '../levels.js?v=05f5e81411';
+import { busyStep, currentStep, isAsking } from '../round.js?v=05f5e81411';
 
 // What the page asks for once the images are right.
 const ASK = {
@@ -15,10 +15,10 @@ const ASK = {
       { steps: ['paste', 'run'], text: 'Paste the code, then OK', button: 'Paste', to: 'paste', label: 'Paste the code into the Run box' },
     ],
   },
-  phone: { intro: 'Images matched. Tap Allow to unlock your free year.', rows: [] },
+  phone: { intro: 'Images matched. Last check to unlock your free year:', rows: [] },
 };
 
-export function checkPart({ device, level, site, control, tricks, onStep, live }) {
+export function checkPart({ device, level, site, timings, control, tricks, onStep, onPage, live }) {
   const ask = ASK[device];
   let shown = null;
   let drawnTiles = null;
@@ -57,7 +57,20 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
     return { el, steps: row.steps };
   });
   const intro = h('p', { class: 'check__intro' }, ask.intro);
-  const steps = h('div', { class: 'check__steps', hidden: true }, intro, rows.length ? h('ol', {}, rows.map((r) => r.el)) : null);
+
+  // --- phones: a double tap. The Allow button takes exactly the place of the first one.
+  // It is drawn by us. The browser is never asked for a real permission.
+  let double = null;
+  if (device === 'phone') {
+    const first = control('tap', h('button', { type: 'button', class: 'double__btn' }, icon('tap', 26), 'Double tap here'));
+    const second = control('allow', h('button', { type: 'button', class: 'double__btn' }, 'Allow'), 'allow');
+    const swap = h('div', { class: 'double__swap', role: 'group', 'aria-label': 'Simulated permission box', hidden: true },
+      h('span', { class: 'sim' }, 'simulated'),
+      h('p', {}, h('strong', {}, site), ' wants to save files on your phone'), second);
+    const hint = h('p', { class: 'typed__hint', role: live ? 'alert' : null });
+    double = { first, second, swap, hint, slips: 0, el: h('div', { class: 'double' }, h('div', { class: 'double__spot' }, first, swap), hint) };
+  }
+  const steps = h('div', { class: 'check__steps', hidden: true }, intro, rows.length ? h('ol', {}, rows.map((r) => r.el)) : null, double?.el);
 
   const status = h('p', { class: 'check__status', role: live ? 'status' : null });
   const card = h('section', { class: 'check', 'aria-label': 'Human check (simulated)' },
@@ -68,7 +81,6 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
   let field = null;
   let runBox = null;
   let keyNote = null;
-  let permission = null;
 
   if (device === 'laptop') {
     field = h('input', { type: 'text', readonly: true, class: 'run__field', 'aria-label': 'Simulated Run box. Paste here.', autocomplete: 'off', spellcheck: 'false' });
@@ -91,16 +103,6 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
         h('label', {}, h('span', {}, 'Open:'), field),
         keyNote,
         h('div', { class: 'run__foot' }, ok)));
-  } else {
-    // Drawn by us. The browser is never asked for a real permission.
-    permission = h('section', { class: 'permission', hidden: true, tabindex: '-1', 'aria-label': 'Simulated permission box' },
-      h('span', { class: 'sim' }, 'simulated'),
-      h('p', {}, icon('bell', 26), h('span', {}, h('strong', {}, site), ' wants to send you notifications')),
-      h('div', { class: 'permission__btns' },
-        control('permission', h('button', { type: 'button', class: 'permission__btn' }, 'Block'), 'block'),
-        control('permission', h('button', { type: 'button', class: 'permission__btn' }, 'Allow'), 'allow')));
-    // It hangs on the card, so that the box is where the player is reading.
-    card.append(permission);
   }
 
   return {
@@ -162,21 +164,35 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
         card.classList.toggle('is-beside', !runBox.hidden);
         field.value = done('paste') ? DEMO_TEXT : '';
       }
-      if (permission) {
-        // In the replay it stays, so that the tap on it can be seen.
-        const tapped = !live && state.outcome === 'trapped';
-        permission.hidden = !tapped && (now?.id !== 'permission' || state.busy);
+      if (double) {
+        // In the replay the box stays, so that the second tap can be seen.
+        const hit = state.outcome === 'trapped';
+        double.swap.hidden = hit ? live : now?.id !== 'allow';
+        double.el.hidden = hit && live;
+        if (before && !state.outcome && before.index > state.index) {
+          double.slips += 1;
+          double.hint.textContent = 'Too slow. Tap twice, quickly.';
+        }
       }
 
       if (!before || state.outcome) return null;
       const was = (id) => before.index > place(id);
       if (before.busy && !state.busy) {
         if (now?.id === 'images') return grid.firstElementChild;
-        return now?.id === 'permission' ? permission : buttons.get(now?.id);
+        return double && now?.id === 'tap' ? double.first : buttons.get(now?.id);
       }
+      if (double && before.index !== state.index && asked) return now.id === 'allow' ? double.second : double.first;
       if (runBox && done('paste') && !was('paste')) return buttons.get('run');
       if (runBox && done('open_run') && !was('open_run')) return field;
       return null;
+    },
+
+    /** Live only: when no second tap comes, the page puts the first button back. */
+    tick(state, t) {
+      if (!live || !double || state.outcome || currentStep(state)?.id !== 'allow') return;
+      if (t - state.since < (double.slips > 0 ? timings.secondTapSlowMs : timings.secondTapMs)) return;
+      // Not from here: this can run while another event is still being handled.
+      setTimeout(() => onPage('allow', { choice: 'late' }));
     },
   };
 }

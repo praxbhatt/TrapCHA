@@ -142,14 +142,18 @@ test('hundreds of wrong tries do not lock the round', () => {
   assert.equal(game.round.callScam(), true);
 });
 
-test('Allow and Block both end in the trap, and the timeline says which', () => {
-  for (const choice of ['allow', 'block']) {
-    const game = begin(phone);
-    reachTrap(game, phone);
-    assert.equal(game.round.step('permission', { choice }), true);
-    assert.equal(game.round.state.outcome, 'trapped');
-    assert.equal(game.round.events.at(-1).choice, choice);
-  }
+test('phone: one tap is not enough, two are; when the second is late, the first button comes back', () => {
+  const game = begin(phone);
+  reachTrap(game, phone);
+  const at = () => game.round.state.steps[game.round.state.index]?.id;
+  assert.equal(game.round.step('tap'), true);
+  assert.deepEqual([at(), game.round.state.outcome], ['allow', null]);
+  assert.equal(game.round.step('allow', { choice: 'late' }), true);
+  assert.deepEqual([at(), game.round.state.outcome], ['tap', null]);
+  assert.equal(game.round.step('allow', { choice: 'allow' }), false, 'nothing to hit now');
+  game.round.step('tap');
+  assert.equal(game.round.step('allow', { choice: 'allow' }), true);
+  assert.equal(game.round.state.outcome, 'trapped');
 });
 
 test('level 2: both roads end in the trap, and Go back leads to the line again', () => {

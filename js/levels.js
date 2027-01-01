@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=ae03171a9c';
-import { GIFTS } from './gift.js?v=ae03171a9c';
+import { LESSON } from './config.js?v=05f5e81411';
+import { GIFTS } from './gift.js?v=05f5e81411';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -107,41 +107,37 @@ const LEVEL_1 = {
       },
     },
     phone: {
-      steps: [TICK, IMAGES, { id: 'permission', busyMs: 0, trap: true, choices: { allow: 'end', block: 'end' } }],
-      // Only one unsafe step, so there is nothing to skip.
+      // One double tap, as if it were part of the check. Between the two taps, the page
+      // puts an Allow button in the place of the first one. 'late' is the page, not the
+      // player: no second tap came, so it puts the first button back.
+      steps: [
+        TICK,
+        IMAGES,
+        { id: 'tap', busyMs: 0, trap: true },
+        { id: 'allow', busyMs: 0, trap: true, choices: { allow: 'end', late: 'tap' } },
+      ],
+      // The second tap has to be the player's own, so there is nothing to skip.
       tricks: ['timer', 'crowd', 'last'],
-      giveaway: 'Choosing images is normal. A permission box is not part of any human check.',
+      giveaway: 'Choosing images is normal. A double tap on one spot is not: between the two taps, the page can put another button under your finger.',
       endings: {
         allow: {
-          note: 'In a real scam, that tap could start a download. The file does its harm once it is opened. Here, the file is only a funny picture.',
-          gave: 'You tapped the box I drew.',
+          note: 'You tapped the same spot twice. But after your first tap, the page put an “Allow” button there, and your second tap landed on it. In a real attack, such a tap can give a stranger access to an account where you are logged in. Here, you only got a funny picture.',
+          gave: 'You gave me your second tap. I had put an Allow button under it.',
           chip: 'Downloading file…',
           gift: GIFTS.surprise,
           console: [
-            'tap received: Allow',
-            'I drew that box, both buttons are mine',
+            'first tap received, button changed',
+            'second tap received: Allow',
             { load: GIFTS.surprise.name },
             'file saved in Downloads',
-            'now I wait for them to open it',
-          ],
-        },
-        block: {
-          note: 'You tapped Block, but the page itself drew that box, so both buttons did the same thing. The Block button of your own browser is safe. On a page like this, close the page.',
-          gave: 'You tapped the box I drew.',
-          chip: 'Downloading file…',
-          gift: GIFTS.surprise,
-          console: [
-            'tap received: Block',
-            'I drew that box, both buttons are mine',
-            { load: GIFTS.surprise.name },
-            'file saved in Downloads',
-            'now I wait for them to open it',
+            'they think it was part of the check',
           ],
         },
       },
       source: {
-        text: 'Netskope describes fake CAPTCHA pages that trick people into enabling notifications or downloading malware.',
-        href: 'https://threatlabs.netskope.com/library/malware/fakecaptcha',
+        label: 'This can be done.',
+        text: 'In January 2025, BleepingComputer reported on a researcher, Paulos Yibelo, who showed this trick with a fake CAPTCHA. He says that it works on phones too, with a double tap. We know of no report about real victims.',
+        href: 'https://www.bleepingcomputer.com/news/security/new-doubleclickjacking-attack-exploits-double-clicks-to-hijack-accounts/',
       },
     },
   },

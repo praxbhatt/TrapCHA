@@ -3,9 +3,9 @@
 //   buildFacts()    events -> plain facts for the result
 //   createPlayer()  plays the lines: speed, skip
 
-import { EVENT } from './recorder.js?v=ae03171a9c';
-import { SIGNALS } from './config.js?v=ae03171a9c';
-import { STORY } from './story.js?v=ae03171a9c';
+import { EVENT } from './recorder.js?v=05f5e81411';
+import { SIGNALS } from './config.js?v=05f5e81411';
+import { STORY } from './story.js?v=05f5e81411';
 
 export const clock = (ms) => {
   const s = Math.floor(ms / 1000);
@@ -123,7 +123,8 @@ const TRICK_NAMES = { timer: 'the timer', crowd: 'the crowd message' };
 /** What happened, never what kind of person the player is. */
 export function buildFacts(events, level) {
   const facts = [];
-  const moves = events.filter((e) => e.type === EVENT.STEP || e.type === EVENT.SCAM);
+  // 'late' is a move of the page, see level 1.
+  const moves = events.filter((e) => (e.type === EVENT.STEP && e.choice !== 'late') || e.type === EVENT.SCAM);
 
   const wrongTries = events.filter((e) => e.type === EVENT.RETRY).length;
   if (wrongTries > 0) facts.push(`The page sent you back to the images ${wrongTries === 1 ? 'once' : `${wrongTries} times`}. A strict check can still be a fake one.`);

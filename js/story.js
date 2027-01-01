@@ -16,8 +16,9 @@ export const STORY = Object.freeze({
       'open_run:key': { text: 'Victim pressed the real Windows key.', why: 'They did it by themselves, outside my page. Exactly what I need.' },
       paste: { text: 'Victim pasted my text.', why: 'One click left.' },
       run: { text: 'Victim pressed OK. Done.', why: 'In a real attack, my command would be running now.' },
-      'permission:allow': { text: 'Victim tapped Allow. Done.', why: 'One tap is all my page was waiting for.' },
-      'permission:block': { text: 'Victim tapped Block. Done.', why: 'I drew that box. Block was my button too.' },
+      tap: { text: 'Victim tapped once.', why: 'That is my cue. I put an Allow button under their finger.' },
+      'allow:allow': { text: 'The second tap hit Allow. Done.', why: 'They meant the button that was there before.' },
+      'allow:late': { text: 'No second tap came.', why: 'So I put the first button back, before they could read mine.' },
     },
   },
   'get-your-key': {

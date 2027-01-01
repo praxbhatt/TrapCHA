@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=ae03171a9c';
-import { copyDemoText } from './clipboard.js?v=ae03171a9c';
-import { h, icon, reducedMotion } from './dom.js?v=ae03171a9c';
-import { sendGift } from './gift.js?v=ae03171a9c';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=ae03171a9c';
-import { createRoom } from './room.js?v=ae03171a9c';
-import { createRound, currentStep, isAsking } from './round.js?v=ae03171a9c';
-import { createSensor } from './sensor.js?v=ae03171a9c';
-import { createTrapView } from './trap.js?v=ae03171a9c';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=05f5e81411';
+import { copyDemoText } from './clipboard.js?v=05f5e81411';
+import { h, icon, reducedMotion } from './dom.js?v=05f5e81411';
+import { sendGift } from './gift.js?v=05f5e81411';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=05f5e81411';
+import { createRoom } from './room.js?v=05f5e81411';
+import { createRound, currentStep, isAsking } from './round.js?v=05f5e81411';
+import { createSensor } from './sensor.js?v=05f5e81411';
+import { createTrapView } from './trap.js?v=05f5e81411';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -64,7 +64,10 @@ function playRound(level, after, played, road = null) {
   const startedAt = now();
 
   const view = createTrapView({
-    device, level, timings: TIMINGS, onStep: takeStep, onPick: (open) => sensor.setPicking(open),
+    device, level, timings: TIMINGS, onStep: takeStep,
+    // A move of the page itself. The player did nothing, so the sensor is not asked.
+    onPage: (id, data) => { if (!over) round.step(id, data); },
+    onPick: (open) => sensor.setPicking(open),
   });
   const scam = h('button', { type: 'button', class: 'btn btn--scam', onclick: () => round.callScam() }, 'This is a scam');
   const doubt = h('p', { class: 'verdict__ask' }, 'Something feels wrong?');

@@ -16,7 +16,7 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 
 1. **Start.** One button.
 2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
-3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: answer a simulated notification box. The page drew that box, so Allow and Block do the same thing. Only "This is a scam" gets the player out. That button is always visible, and the start screen says when to use it. To go on, the player simply uses the page.
+3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Double tap here". After the first tap, the page puts an Allow button in the same place, and the second tap lands on it. If no second tap comes, the first button returns with "Tap twice, quickly", and the next time the swap stays longer, so there is more time to notice it. Only "This is a scam" gets the player out. That button is always visible, and the start screen says when to use it. To go on, the player simply uses the page.
 4. **More levels.** The next level starts at once, on the same page, as in one real visit. Calling a scam does not end it: the page changes its story.
 5. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
 
@@ -39,10 +39,9 @@ To start at a later level, add `?level=2` up to `?level=5` to the address. The b
 ```mermaid
 flowchart TD
   S([Start]) --> T["<b>Level 1: the human check</b><br/>tick box, then 3 bicycles out of 9 photos.<br/>Everybody has to pass it."]
-  T -->|phone| P{"Allow notifications?"}
+  T -->|phone| P["Double tap here.<br/>The second tap hits Allow"]
   T -->|laptop| L["Copy, Run box, paste, run"]
-  P -->|Allow| K
-  P -->|Block| K
+  P --> K
   L --> K["<b>Level 2: get your API key</b><br/>You are number 1,482 in the queue"]
   K --> Q{"Hurry or wait?"}
   Q -->|right now| A["Fake app<br/>+500 bonus credits"]
@@ -132,7 +131,7 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - Each decision stores its signal and its reason.
 - When the timer ends, nothing happens. You can still choose.
 - Tricks start only when the page asks for something unsafe. Looking at nine photos takes time, and that is not a pause worth reacting to.
-- The phone version has one unsafe step, so there is nothing to jump over.
+- The phone version has nothing to jump over: the second tap must be the player’s own.
 - The timings in `js/config.js` are guesses, to be tuned by playing.
 
 ## Safety
@@ -181,7 +180,7 @@ npm run stamp
 - Level 3 is simplified. The page checks the form of a number or an address, not if it exists. The field for the code opens over the page, not in an app of its own. Since 1 January 2027, chat apps in India must also check the SIM card in the phone. A linked computer needs no SIM card, so we expect the trick to go on working, but we found no source that has tested it. Many photo apps ask for more than a code from the mail, above all after two-step verification was switched on.
 - Level 4 is simplified. Real lenders make more checks than one photo, and ask for an official document such as Aadhaar or a passport. A college card or a selfie alone is not enough: scammers combine it with forged papers. Some in-app browsers do not open a photo picker.
 - The photo check is simple, and can be wrong in both directions. A dark photo, a face from the side or a mask may be refused. A printed page with a portrait may pass as a card, and a photo of a photo is a face too. In our own trial it accepted 43 of 45 made-up ID cards, drawn on the computer with real faces on them, and none of 27 pictures of other things. It has not been tried with a large set of real cards.
-- The Block button of a real browser prompt is safe. Only the box drawn by the page is not. The result screen says this too.
+- The double tap in Level 1 is simplified. The real trick (DoubleClickjacking) swaps in a page of another site where the victim is logged in. Here, the page only changes its own button. A researcher has shown the trick; we know of no report about real victims, and the result screen says so.
 - The automatic tests use Chromium only. Safari and Firefox are not tested.
 - "Leaving the tab" is tested with an imitated browser event.
 - The rules react to simple signals. They do not know why someone paused.
@@ -201,6 +200,7 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 - Reserve Bank of India, [KYC directions](https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?id=11566): the list of officially valid documents. A college card is not on it.
 - OpenAI, [phone verification](https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like), read on 1 January 2027: a real AI service also asks for a phone number before the first API key. This is why the step in Level 3 feels normal.
 - Island, 12 November 2026, [TypoPrompting](https://www.island.io/blog/typoprompting-from-ai-typos-to-malware): 186 lookalike domains of 27 AI brands, some leading to ClickFix pages.
+- BleepingComputer, 2 January 2025, [DoubleClickjacking](https://www.bleepingcomputer.com/news/security/new-doubleclickjacking-attack-exploits-double-clicks-to-hijack-accounts/): the researcher Paulos Yibelo showed how a fake CAPTCHA with a double click puts an approval button under the second click. He says that it works on phones with a double tap.
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
 - Netskope Threat Labs, [FakeCaptcha](https://threatlabs.netskope.com/library/malware/fakecaptcha): fake CAPTCHA pages trick people into enabling notifications or downloading malware.
 - ANY.RUN, [fake AI tools](https://any.run/cybersecurity-blog/fake-ai-tools-us-companies/): 1,258 malware analyses linked to fake AI tool campaigns between April and October 2026.
