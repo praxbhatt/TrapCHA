@@ -5,18 +5,19 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=f780d276fb';
-import { endingOf } from './levels.js?v=f780d276fb';
-import { activatePart } from './parts/activate.js?v=f780d276fb';
-import { queuePart } from './parts/queue.js?v=f780d276fb';
-import { checkPart } from './parts/check.js?v=f780d276fb';
-import { clock } from './replay.js?v=f780d276fb';
-import { currentStep } from './round.js?v=f780d276fb';
+import { h, icon } from './dom.js?v=c3e7152d2b';
+import { endingOf } from './levels.js?v=c3e7152d2b';
+import { activatePart } from './parts/activate.js?v=c3e7152d2b';
+import { provePart } from './parts/prove.js?v=c3e7152d2b';
+import { queuePart } from './parts/queue.js?v=c3e7152d2b';
+import { checkPart } from './parts/check.js?v=c3e7152d2b';
+import { clock } from './replay.js?v=c3e7152d2b';
+import { currentStep } from './round.js?v=c3e7152d2b';
 
 const SITE = 'ai-student-pass.example';
-const PARTS = { check: checkPart, queue: queuePart, activate: activatePart };
+const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart };
 
-export function createTrapView({ device, level, timings, onStep = () => {}, live = true }) {
+export function createTrapView({ device, level, timings, onStep = () => {}, onPick = () => {}, live = true }) {
   const version = level.versions[device];
 
   // Every control that takes a step is listed here, so that the view can
@@ -40,7 +41,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
   const crowd = h('div', { class: 'trick trick--crowd', hidden: true }, icon('crowd', 20), h('span', {}, crowdNumber, level.words.crowd));
   const tricks = h('div', { class: 'tricks' }, timer, crowd);
 
-  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, live });
+  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, live });
 
   // --- the made-up page: a free AI offer for students. It fills the screen, as any website does. ---
   const portal = h('div', { class: 'portal' },

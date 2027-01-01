@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=f780d276fb';
-import { copyDemoText } from './clipboard.js?v=f780d276fb';
-import { h, icon, reducedMotion } from './dom.js?v=f780d276fb';
-import { sendGift } from './gift.js?v=f780d276fb';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=f780d276fb';
-import { createRoom } from './room.js?v=f780d276fb';
-import { createRound, currentStep, isAsking } from './round.js?v=f780d276fb';
-import { createSensor } from './sensor.js?v=f780d276fb';
-import { createTrapView } from './trap.js?v=f780d276fb';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=c3e7152d2b';
+import { copyDemoText } from './clipboard.js?v=c3e7152d2b';
+import { h, icon, reducedMotion } from './dom.js?v=c3e7152d2b';
+import { sendGift } from './gift.js?v=c3e7152d2b';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=c3e7152d2b';
+import { createRoom } from './room.js?v=c3e7152d2b';
+import { createRound, currentStep, isAsking } from './round.js?v=c3e7152d2b';
+import { createSensor } from './sensor.js?v=c3e7152d2b';
+import { createTrapView } from './trap.js?v=c3e7152d2b';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -60,7 +60,7 @@ function playRound(level, after, played) {
   const startedAt = now();
 
   const view = createTrapView({
-    device, level, timings: TIMINGS, onStep: takeStep,
+    device, level, timings: TIMINGS, onStep: takeStep, onPick: (open) => sensor.setPicking(open),
   });
   const scam = h('button', { type: 'button', class: 'btn btn--scam', onclick: () => round.callScam() }, 'This is a scam');
   const fine = h('button', { type: 'button', class: 'btn btn--fine', onclick: () => {

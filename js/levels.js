@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=f780d276fb';
-import { GIFTS } from './gift.js?v=f780d276fb';
+import { LESSON } from './config.js?v=c3e7152d2b';
+import { GIFTS } from './gift.js?v=c3e7152d2b';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -224,30 +224,30 @@ const ACTIVATE = {
   giveaway: 'An AI key has nothing to do with your chat app. A code like this switches on no key. It opens your chats to someone else.',
   endings: {
     confirm: {
-      note: 'You shared nothing, so it felt safe. But a website’s code, typed into your chat app, links another device to your account. In a real scam, a stranger could now read your chats and write to your friends as you, while your phone works as before. Here, nothing was linked, and your number was never read, kept or sent.',
+      note: 'What happened: the code was the key to your chat app. The scammer asked your chat app to open your chats on their computer. It wanted a code, and the page got you to type it in. Now they read your chats and ask Mom for money as you, while your phone works as before. The AI key was only an excuse. Here, nothing was linked, and your number was never read, kept or sent.',
       // The phone still works. The player sees messages sent in their name.
       // at: ms after the chat was opened. Without it, the message is already there.
       scene: {
-        ping: { from: 'Mom', text: 'Why? What happened?' },
+        ping: { app: 'chat', from: 'Mom', text: 'Why? What happened?' },
         messages: [
           { me: false, text: 'Did you eat?' },
           { me: true, text: 'Yes Mom' },
-          { me: true, text: 'Mom, I need ₹5,000' },
-          { me: true, text: 'It is urgent, please' },
+          { me: true, other: true, text: 'Mom, I need ₹5,000' },
+          { me: true, other: true, text: 'It is urgent, please' },
           { me: false, text: 'Why? What happened?' },
-          { me: true, text: 'I can’t talk now. Just send it.', at: 1700 },
+          { me: true, other: true, text: 'I can’t talk now. Just send it.', at: 1700 },
           { me: false, text: 'OK. Sending it now.', at: 4000 },
-          { me: true, text: 'Thank you Mom', at: 5300 },
+          { me: true, other: true, text: 'Thank you Mom', at: 5300 },
         ],
         last: { app: 'chat', from: 'Riya', text: 'You sent me a free AI link. Is it real?' },
       },
       console: ['code accepted, my computer is linked', { load: 'reading their chats' }, 'my link sent to all their friends', 'asked Mom for money', 'their phone works as before, they notice nothing'],
     },
     send: {
-      note: 'That message came from your chat app, not from the offer page, and it said not to share the code. In a real scam, whoever has it can log in as you on another phone and write to your friends. Here, no message was sent, and your number was never read, kept or sent.',
+      note: 'What happened: the code was the key to your chat app. The scammer tried to log in as you on their phone. Your chat app sent the code to you, and it said not to share it. The page got you to type it in. Now they are in, you are out, and they ask Mom for money as you. Here, no message was sent, and your number was never read, kept or sent.',
       // The account is on another phone now, so Mom can only reach the player by SMS.
       scene: {
-        ping: { from: 'You were logged out', text: 'Your account was opened on another phone.' },
+        ping: { app: 'chat', from: 'You were logged out', text: 'Your account was opened on another phone.' },
         last: { app: 'sms', from: 'Mom', text: 'I sent the ₹5,000. Did you get it?' },
       },
       console: ['login code received', { load: 'moving the account to my phone' }, 'they are logged out, I am logged in', 'my link sent to all their friends', 'asked Mom for money'],
@@ -278,7 +278,63 @@ const LEVEL_3 = {
   versions: { laptop: ACTIVATE, phone: ACTIVATE },
 };
 
-export const LEVELS = freeze([LEVEL_1, LEVEL_2, LEVEL_3]);
+// Level 4: proof that you are a student. An empty bank account does not help here:
+// a name, a face and an ID card are enough to borrow money in that name.
+const PROVE = {
+  steps: [
+    { id: 'prove', busyMs: 0, trap: true, choices: { id: 'id', selfie: 'selfie' } },
+    { id: 'id', busyMs: 0, trap: true, choices: { sendId: 'end', back: 'prove' } },
+    { id: 'selfie', busyMs: 0, trap: true, choices: { sendSelfie: 'end', back: 'prove' } },
+  ],
+  tricks: ['timer', 'crowd', 'last'],
+  giveaway: 'Some real student offers do ask for proof. But you open them yourself, on the official site, and they do not lock your account or rush you with a timer.',
+  endings: {
+    sendId: {
+      note: 'What happened: you gave your ID to get a free pass back. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
+      scene: {
+        amount: '₹50,000', emi: '₹4,850',
+        ping: { app: 'sms', from: 'LOANAPP', text: 'Your loan of ₹50,000 is approved. Thank you for your ID.' },
+        refusal: 'Your ID matches our records. The loan stays in your name.',
+        last: { app: 'sms', from: 'NEWBANK', text: 'Welcome! Your new account ending 4471 is open.' },
+      },
+      console: ['ID received', { load: 'filling in a loan form in their name' }, 'loan approved, the money is mine', 'new bank account opened in their name', 'I will need that account soon'],
+    },
+    sendSelfie: {
+      note: 'What happened: you kept your ID to yourself, and gave your face. A scammer can put that face on a forged ID card and pass a photo check as you. Then they take a loan, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
+      scene: {
+        amount: '₹30,000', emi: '₹2,950',
+        ping: { app: 'sms', from: 'LOANAPP', text: 'Your loan of ₹30,000 is approved. Thank you for your selfie.' },
+        refusal: 'Your face matches our records. The loan stays in your name.',
+        last: { app: 'sms', from: 'NEWBANK', text: 'Welcome! Your new account ending 4471 is open.' },
+      },
+      console: ['face received', { load: 'putting the face on a forged ID card' }, 'photo check passed, loan approved', 'new bank account opened in their name', 'I will need that account soon'],
+    },
+  },
+  source: {
+    text: 'In December 2026, The420 reported that Delhi Police arrested three men over 11 loans, worth more than ₹22 lakh, taken in the names of real people with forged ID cards and altered selfies.',
+    href: 'https://the420.in/cyber-fraudsters-use-ai-generated-videos-to-bypass-kyc-take-11-loans-three-arrested/',
+  },
+};
+
+const LEVEL_4 = {
+  id: 'prove-you-study',
+  number: 4,
+  name: 'The student check',
+  look: 'prove',
+  trust: 4,
+  isScam: true,
+  lesson: 'Your face and your ID are worth money, even when your bank account is empty. Give them only on an official site that you opened yourself. Check your credit report now and then for loans you never took.',
+  beforeNote: 'You stopped before you gave anything.',
+  words: {
+    timer: 'Your pass ends in',
+    crowd: ' verified in the last hour',
+    last: 'Do not leave. Your pass will be cancelled.',
+  },
+  credits: null,
+  versions: { laptop: PROVE, phone: PROVE },
+};
+
+export const LEVELS = freeze([LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4]);
 
 export const nextLevel = (level) => LEVELS[LEVELS.indexOf(level) + 1] ?? null;
 

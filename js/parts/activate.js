@@ -7,15 +7,15 @@
 // again on the next screen is the same field, still on the page. The browser says
 // only "empty" or "does not match our made-up code". All fields are emptied at the end.
 
-import { buzz, unread } from '../alerts.js?v=f780d276fb';
-import { h, icon } from '../dom.js?v=f780d276fb';
+import { buzz, unread } from '../alerts.js?v=c3e7152d2b';
+import { h, icon } from '../dom.js?v=c3e7152d2b';
+import { arrive, noticeParts, playAfter, put, sitePage } from './site.js?v=c3e7152d2b';
 
 const SITE_CODE = 'K7MQ-2XWD';
 const SMS_CODE = '482913';
 const COUNTRIES = ['India +91', 'Nepal +977', 'Bangladesh +880', 'Sri Lanka +94', 'UAE +971', 'Singapore +65', 'United Kingdom +44', 'United States +1'];
 
 const minutes = (ms) => `00:${String(Math.ceil(ms / 1000)).padStart(2, '0')}`;
-const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
 export function activatePart({ device, level, timings, control, tricks, live }) {
   const scenes = level.versions[device].endings;
@@ -55,25 +55,11 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const card = h('section', { class: 'check activate', 'aria-label': 'Activation page (simulated)' },
     doneTick, title, lead, codeView, phone, numberHint, numberBtns, smsView, tricks, status);
-  const about = h('p', { class: 'act__about' }, '');
-  const page = h('div', { class: 'act' },
-    h('ol', { class: 'act__steps', 'aria-label': 'Step 3 of 3' },
-      ['Verify', 'Get key', 'Activate'].map((name, i) => h('li', { class: i < 2 ? 'is-done' : null }, h('i', {}, i < 2 ? icon('tick', 14) : '3'), name))),
-    h('div', { class: 'act__plan' },
-      h('h2', {}, 'AI Student Pass'), h('p', {}, '12 months, all premium features'),
-      h('p', { class: 'offer__price' }, h('s', {}, '₹1,999 a month'), ' ', h('b', {}, '₹0')),
-      h('p', {}, 'No card needed. Cancel any time.')),
-    card, about,
-    h('p', { class: 'act__foot', 'aria-hidden': 'true' }, ['Terms', 'Privacy', 'Help', '© 2027 AI Student Pass'].map((x) => h('span', {}, x))));
+  const { page, sayAbout } = sitePage([{ name: 'Verify', done: true }, { name: 'Get key', done: true }, { name: 'Activate' }], card);
 
   // ----- what comes from outside the page: messages and the chat app -----
-  const inside = (app, from, text) => [
-    h('span', { class: `notice__app notice__app--${app}` }, icon(app === 'sms' ? 'message' : 'chat', 20)),
-    h('span', { class: 'notice__body' },
-      h('span', { class: 'notice__head' }, h('b', {}, from), h('span', {}, app === 'sms' ? 'Messages · now' : 'Chat app · now')),
-      h('span', { class: 'notice__text' }, text))];
-  const ask = control('app', h('button', { type: 'button', class: 'notice' }, inside('chat', 'Link a new device?', 'Tap to enter the code.')), 'open');
-  const message = h('div', { class: 'notice' }, inside('sms', 'CHATAPP', `${SMS_CODE} is your chat app login code. Do not share it with anyone.`));
+  const ask = control('app', h('button', { type: 'button', class: 'notice' }, noticeParts('chat', 'Link a new device?', 'Tap to enter the code.')), 'open');
+  const message = h('div', { class: 'notice' }, noticeParts('sms', 'CHATAPP', `${SMS_CODE} is your chat app login code. Do not share it with anyone.`));
   const ping = h('button', { type: 'button', class: 'notice' });
   const last = h('div', { class: 'notice' });
   const tray = h('div', { class: 'tray', role: live ? 'log' : null, 'aria-label': 'Notifications (simulated)' }, ask, message, ping, last);
@@ -96,7 +82,8 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   const talk = h('section', { class: 'app', hidden: true, tabindex: '-1', 'aria-label': 'Your chat with Mom (simulated)' },
     h('div', { class: 'chat__head' }, h('span', { class: 'talk__face' }, 'M'), h('div', {}, h('h2', {}, 'Mom'), typing)),
     thread, h('p', { class: 'talk__write', 'aria-hidden': 'true' }, 'Message'));
-  const bubble = ({ me, text }) => h('li', { class: me ? 'is-me' : null }, text, me ? h('span', { class: 'thread__ticks' }, icon('tick', 13), icon('tick', 13)) : null);
+  // A message from the other device says so, as some chat apps do. It is the one clear sign.
+  const bubble = ({ me, other, text }) => h('li', { class: me ? 'is-me' : null }, other ? h('small', { class: 'thread__from' }, 'Sent from another computer') : null, text, me ? h('span', { class: 'thread__ticks' }, icon('tick', 13), icon('tick', 13)) : null);
 
   const again = h('button', { type: 'button', class: 'alert__btn is-next' }, 'Log in again');
   const lockText = h('p', { role: live ? 'status' : null }, '');
@@ -119,13 +106,8 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   let shownAt = 0; // when this screen opened, on the clock of the round
   let sentAt = 0; // when the last SMS was "sent"
   let clock = 0;
-  const arrive = (el) => {
-    if (!el.hidden) return;
-    el.hidden = false;
-    if (!live) return;
-    buzz();
-    unread(1);
-    if (el === ask && title === document.activeElement) ask.focus({ preventScroll: true });
+  const show = (el) => {
+    if (arrive(el, live) && live && el === ask && title === document.activeElement) ask.focus({ preventScroll: true });
   };
   resend.addEventListener('click', () => {
     if (at !== 'sms') return;
@@ -168,8 +150,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
       lead.classList.toggle('is-trick', hurry);
       put(numberLabel, { sms: 'Code sent to', app: 'Confirming' }[at] ?? 'Mobile number');
       put(status, state.busy ? (bySms ? 'Sending your code…' : 'Creating your code…') : '');
-      put(about, `Request from: ${state.about}`);
-      about.hidden = !state.about;
+      sayAbout(state.about);
 
       const editable = at === 'number' && !state.busy;
       number.readOnly = !editable;
@@ -195,8 +176,8 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
         shownAt = state.busy ? 0 : state.since + (at === 'sms' || at === 'app' ? state.steps[0].busyMs : 0);
         sentAt = shownAt;
         if (live) unread(0);
-        else if (at === 'app') arrive(ask);
-        else if (at === 'sms') arrive(message);
+        else if (at === 'app') show(ask);
+        else if (at === 'sms') show(message);
       }
       if (state.outcome) fields.forEach((field) => { field.value = ''; });
 
@@ -217,70 +198,39 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
     tick(state, t) {
       clock = t;
       if (!live || state.outcome || state.busy) return;
-      if (at === 'app' && t - shownAt >= timings.messageDelayMs) arrive(ask);
+      if (at === 'app' && t - shownAt >= timings.messageDelayMs) show(ask);
       if (at !== 'sms') return;
-      if (t - sentAt >= timings.messageDelayMs) arrive(message);
+      if (t - sentAt >= timings.messageDelayMs) show(message);
       const left = Math.max(0, timings.resendMs - (t - sentAt));
       put(resendIn, left > 0 ? ` Resend in ${minutes(left)}` : '');
       resend.hidden = left > 0;
     },
 
-    /**
-     * Live only: what the player sees after the trap has closed. They open the
-     * message themselves, or it opens after a while. Calls onDone once.
-     * Returns a function that stops it.
-     */
+    /** Live only: what the player sees after the trap has closed. */
     playEnding(choice, { timers, onDone }) {
-      const scene = scenes[choice].scene;
-      const ids = new Set();
-      const later = (fn, ms) => ids.add(timers.set(fn, ms));
-      const clear = () => {
-        ids.forEach((id) => timers.clear(id));
-        ids.clear();
-      };
+      const { scene } = scenes[choice];
       const beat = timings.ending;
-      const end = () => {
-        clear();
-        unread(0);
-        onDone();
+      const openChat = (later) => {
+        const add = (m) => {
+          thread.append(bubble(m));
+          thread.scrollTop = thread.scrollHeight;
+        };
+        talk.hidden = false;
+        scene.messages.filter((m) => !m.at).forEach(add);
+        scene.messages.filter((m) => m.at).forEach((m) => {
+          if (!m.me) later(() => put(typing, 'typing…'), m.at - 1200);
+          later(() => {
+            put(typing, 'online');
+            add(m);
+            buzz(m.me ? 30 : undefined);
+          }, m.at);
+        });
+        talk.focus({ preventScroll: true });
       };
-      const sayLast = () => {
-        last.replaceChildren(...inside(scene.last.app, scene.last.from, scene.last.text));
-        arrive(last);
-      };
-
-      let open = false;
-      const openScene = () => {
-        if (open) return;
-        open = true;
-        clear();
-        ping.hidden = true;
-        unread(0);
-        if (scene.messages) {
-          const add = (m) => {
-            thread.append(bubble(m));
-            thread.scrollTop = thread.scrollHeight;
-          };
-          scene.messages.filter((m) => !m.at).forEach(add);
-          scene.messages.filter((m) => m.at).forEach((m) => {
-            if (!m.me) later(() => put(typing, 'typing…'), m.at - 1200);
-            later(() => {
-              put(typing, 'online');
-              add(m);
-              buzz(m.me ? 30 : undefined);
-            }, m.at);
-          });
-          talk.hidden = false;
-          talk.focus({ preventScroll: true });
-          later(sayLast, beat.lastMs);
-          later(end, beat.endMs);
-          return;
-        }
+      const openLock = (later) => {
         put(lockText, 'Your account is now used on another phone.');
         lock.hidden = false;
         again.focus({ preventScroll: true });
-        later(sayLast, beat.lastMs);
-        later(end, beat.endMs);
         again.addEventListener('click', () => {
           again.setAttribute('aria-disabled', 'true');
           again.classList.remove('is-next');
@@ -288,18 +238,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
           later(() => put(lockText, 'Login blocked. Someone is using this account on another phone. Try again in 12 hours.'), beat.checkMs);
         }, { once: true });
       };
-
-      later(() => {
-        ping.replaceChildren(...inside('chat', scene.ping.from, scene.ping.text));
-        arrive(ping);
-        ping.focus({ preventScroll: true });
-      }, beat.pingMs);
-      later(openScene, beat.pingMs + beat.waitMs);
-      ping.addEventListener('click', openScene);
-      return () => {
-        clear();
-        unread(0);
-      };
+      return playAfter({ scene, ping, last, beat, timers, onDone, open: scene.messages ? openChat : openLock });
     },
   };
 }

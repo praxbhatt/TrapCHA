@@ -1,13 +1,14 @@
 // Watches the player, only inside this page, and turns what it sees into signals.
 // It never reads what was typed, pasted or held on the clipboard.
 
-import { SIGNALS } from './config.js?v=f780d276fb';
+import { SIGNALS } from './config.js?v=c3e7152d2b';
 
 export function createSensor({ doc, timings, now, timers, onSignal }) {
   let idleId = null;
   let readyAt = now();
   let running = false;
   let suspended = false;
+  let picking = false; // the browser's own photo picker or camera is open
   let watching = false; // pauses and fast taps count only while this is true
   const count = { pause: 0, fast: 0, leave: 0 };
 
@@ -17,7 +18,7 @@ export function createSensor({ doc, timings, now, timers, onSignal }) {
   };
   const arm = () => {
     disarm();
-    if (!running || !watching || suspended || doc.hidden || count.pause >= timings.maxPauses) return;
+    if (!running || !watching || suspended || picking || doc.hidden || count.pause >= timings.maxPauses) return;
     idleId = timers.set(() => {
       idleId = null;
       count.pause += 1;
@@ -27,7 +28,7 @@ export function createSensor({ doc, timings, now, timers, onSignal }) {
   };
 
   const leave = (how) => {
-    if (count.leave >= timings.maxLeaves) return false;
+    if (picking || count.leave >= timings.maxLeaves) return false;
     count.leave += 1;
     onSignal(SIGNALS.LEAVE, { how });
     return true;
@@ -48,8 +49,14 @@ export function createSensor({ doc, timings, now, timers, onSignal }) {
     if (e.relatedTarget === null && e.clientY <= 0) leave('mouse');
   };
 
+  // Touching the page again means that the picker is closed, also in browsers that do not say so.
+  const back = () => {
+    picking = false;
+    arm();
+  };
+
   const listeners = [
-    ['pointerdown', arm, true],
+    ['pointerdown', back, true],
     ['keydown', arm, true],
     ['visibilitychange', onVisibility, false],
     ['mouseout', onMouseOut, false],
@@ -72,6 +79,11 @@ export function createSensor({ doc, timings, now, timers, onSignal }) {
     suspend() {
       suspended = true;
       disarm();
+    },
+    /** The photo picker covers the page. Until it closes, nothing here means anything. */
+    setPicking(open) {
+      picking = open;
+      arm();
     },
     /** A new step is on screen. watch: does hesitating on it mean anything? */
     stepReady(watch) {

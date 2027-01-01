@@ -61,4 +61,20 @@ export const STORY = Object.freeze({
       'sms:back': { text: 'Victim looked for another way.', why: 'There are two ways. Both end with me.' },
     },
   },
+  'prove-you-study': {
+    last: 'Your pass will be cancelled',
+    start: ({ after }) => {
+      if (after === 'trapped') return { text: 'I locked their pass.', why: 'They are worried about their account now. Worried people want to fix things fast.' };
+      if (after === 'escaped') return { text: 'I stopped asking for a number.', why: 'They kept their phone safe. So I ask who they are.' };
+      return { text: 'Victim opened my page.', why: 'I tell them that the offer is for students only. Proving it sounds fair.' };
+    },
+    steps: {
+      'prove:id': { text: 'Victim chose the ID card.', why: 'Students show their ID every day. It feels like nothing.' },
+      'prove:selfie': { text: 'Victim chose the selfie.', why: 'Careful people keep their ID. They forget that a face is an ID too.' },
+      'id:back': { text: 'Victim went back.', why: 'The other way is mine too.' },
+      'selfie:back': { text: 'Victim went back.', why: 'The other way is mine too.' },
+      'id:sendId': { text: 'Victim gave me their ID. Done.', why: 'An empty bank account does not matter. In a real attack, I would borrow in their name now.' },
+      'selfie:sendSelfie': { text: 'Victim gave me their face. Done.', why: 'An empty bank account does not matter. In a real attack, I would borrow in their name now.' },
+    },
+  },
 });
