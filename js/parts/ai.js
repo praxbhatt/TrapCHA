@@ -1,0 +1,125 @@
+// Level 5: the AI, open at last. The last trap is that the player gets it.
+//
+// There is no AI and no connection to one. Every answer is written below. The
+// question can be typed, but no code reads it: the bubble in the chat is the same
+// field, locked. It is emptied when the story goes on.
+
+import { buzz } from '../alerts.js?v=3f772bcbee';
+import { h, icon } from '../dom.js?v=3f772bcbee';
+import { answerLines, QUESTIONS } from '../levels.js?v=3f772bcbee';
+import { put } from './site.js?v=3f772bcbee';
+
+const ORDER = ['homework', 'resume', 'safe'];
+
+export function aiPart({ device, level, timings, control, tricks, live }) {
+  const until = new Date();
+  until.setFullYear(until.getFullYear() + 1);
+  const valid = until.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const says = (text, look = '') => h('li', { class: `say ${look}` }, text);
+  const hello = says('');
+  const chat = h('ol', { class: 'ai__chat', role: live ? 'log' : null, 'aria-label': 'Chat with the AI (simulated)' }, hello);
+
+  const field = h('textarea', { class: 'ai__field', rows: 1, required: true, autocomplete: 'off', placeholder: 'Ask me anything', 'aria-label': 'Your question' });
+  const send = control('ask', h('button', { type: 'button', class: 'ai__send', 'aria-label': 'Send' }, icon('send', 24)), 'send');
+  field.addEventListener('keydown', (e) => { 
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    send.click();
+  });
+  const hint = h('p', { class: 'typed__hint', role: live ? 'alert' : null });
+  const warn = h('p', { class: 'check__lead is-trick', hidden: true }, level.words.last);
+  const ideas = h('div', { class: 'ai__ideas' }, ORDER.map((id) => control('ask', h('button', { type: 'button', class: 'ai__idea' }, QUESTIONS[id]), id)));
+  const box = h('div', { class: 'ai__ask' }, field, send);
+  const foot = h('div', { class: 'ai__foot' }, warn, ideas, tricks, hint, box);
+
+  const page = h('div', { class: 'ai' },
+    device === 'laptop' ? h('div', { class: 'ai__side', 'aria-hidden': 'true' },
+      h('b', {}, 'New chat'), h('p', {}, 'No chats yet'), h('p', { class: 'ai__plan' }, h('b', {}, 'Premium'), `Free until ${valid}`)) : null,
+    h('div', { class: 'ai__main' },
+      h('p', { class: 'ai__bar' }, icon('tick', 18), h('b', {}, 'Your AI is open'), h('span', {}, device === 'phone' ? `Free until ${valid}` : 'Premium')),
+      chat, foot));
+
+  const question = (choice) => {
+    const own = h('li', { class: 'say say--me' });
+    if (QUESTIONS[choice]) own.append(QUESTIONS[choice]);
+    else if (live) {
+      field.readOnly = true;
+      field.classList.add('is-sent');
+      own.append(field);
+    } else own.append('Your question');
+    return own;
+  };
+  let at = null;
+
+  return {
+    page,
+    card: null,
+    overlays: [],
+
+    refuses(step, choice) {
+      if (choice !== 'send' || field.validity.valid) return false;
+      put(hint, 'Write a question, or tap one above.');
+      return true;
+    },
+
+    update(state) {
+      const was = at;
+      at = state.outcome === 'trapped' ? 'done' : 'ask';
+      put(hello, {
+        trapped: 'Hi! Sorry for the long wait. I am your premium AI. What can I do for you?',
+        escaped: 'Hi! No more checks. I am your premium AI, and I am free for you. What can I do for you?',
+      }[state.after] ?? 'Hi! I am your premium AI. What can I do for you?');
+      warn.hidden = at === 'done' || !state.tricks.some((x) => x.trick === 'last');
+      ideas.hidden = at === 'done';
+      tricks.hidden = at === 'done';
+      if (at === was) return null;
+      if (at === 'done') {
+        put(hint, '');
+        chat.append(question(state.choice));
+        // In the replay the whole answer is there at once.
+        if (!live) {
+          page.classList.add('is-dark');
+          chat.append(...answerLines(state).map((l) => says(l.text, l.item ? 'say--item' : '')));
+        } else box.hidden = true;
+        chat.scrollTop = chat.scrollHeight;
+      }
+      if (state.outcome === 'escaped') field.value = '';
+      return null;
+    },
+
+    /** Live only: the answer, line by line. */
+    playEnding(choice, { timers, onDone, state }) {
+      const beat = timings.answer;
+      const ids = new Set();
+      const dots = h('li', { class: 'say say--dots', 'aria-label': 'typing' }, h('i', {}), h('i', {}), h('i', {}));
+      const toEnd = () => { chat.scrollTop = chat.scrollHeight; };
+      const stop = () => {
+        ids.forEach((id) => timers.clear(id));
+        ids.clear();
+        field.value = '';
+      };
+      chat.append(dots);
+      toEnd();
+      let t = beat.firstMs;
+      const lines = answerLines(state);
+      lines.forEach((line, i) => {
+        ids.add(timers.set(() => {
+          if (line.dark) {
+            page.classList.add('is-dark');
+            buzz([200, 80, 200]);
+          } else if (line.item) buzz(60);
+          dots.before(says(line.text, line.item ? 'say--item' : ''));
+          if (i === lines.length - 1) dots.remove();
+          toEnd();
+        }, t));
+        t += lines[i + 1]?.item ? beat.listMs : beat.lineMs;
+      });
+      ids.add(timers.set(() => {
+        stop();
+        onDone();
+      }, t - beat.lineMs + beat.holdMs));
+      return stop;
+    },
+  };
+}

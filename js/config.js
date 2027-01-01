@@ -46,6 +46,13 @@ export const TIMINGS = Object.freeze({
     lastMs: 4600, // from here on counted from the moment the loan is shown
     endMs: 7600,
   }),
+  // Level 5: the answer comes line by line
+  answer: Object.freeze({
+    firstMs: 1500, // "typing…"
+    lineMs: 1700, // between two lines
+    listMs: 850, // between the things the player gave away
+    holdMs: 2600, // the last line stays for this long
+  }),
 
   // Replay. Real gaps are squeezed between these two values. Totals are per level.
   replayMinGapMs: 750,

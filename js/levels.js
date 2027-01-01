@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=7af6aa9cae';
-import { GIFTS } from './gift.js?v=7af6aa9cae';
+import { LESSON } from './config.js?v=3f772bcbee';
+import { GIFTS } from './gift.js?v=3f772bcbee';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -89,6 +89,7 @@ const LEVEL_1 = {
       endings: {
         default: {
           note: 'In a real attack, the pasted text is a command, and pressing OK starts it. Here, nothing ran.',
+          gave: 'You ran my text on your computer.',
           chip: 'Downloading file…',
           gift: GIFTS.surprise,
           console: [
@@ -113,6 +114,7 @@ const LEVEL_1 = {
       endings: {
         allow: {
           note: 'In a real scam, that tap could start a download. The file does its harm once it is opened. Here, the file is only a funny picture.',
+          gave: 'You tapped the box I drew.',
           chip: 'Downloading file…',
           gift: GIFTS.surprise,
           console: [
@@ -125,6 +127,7 @@ const LEVEL_1 = {
         },
         block: {
           note: 'You tapped Block, but the page itself drew that box, so both buttons did the same thing. The Block button of your own browser is safe. On a page like this, close the page.',
+          gave: 'You tapped the box I drew.',
           chip: 'Downloading file…',
           gift: GIFTS.surprise,
           console: [
@@ -153,12 +156,14 @@ const keySteps = [
 ];
 const appEnding = (gift, shownName, note) => ({
   note,
+  gave: 'You took my fake app.',
   chip: `Downloading ${shownName}…`,
   gift,
   console: ['there was no line, they were the only one', 'they wanted to skip it anyway', { load: gift.name }, 'file saved in Downloads', 'now I wait for them to open it'],
 });
 const loginEnding = {
   note: 'Waiting felt safe. But the page moved you to another address and asked you to sign in, and you did. In a real scam, whatever you typed there would be stolen now. This page never read, kept or sent it.',
+  gave: 'You gave me your login.',
   chip: 'Downloading your-api-key.txt…',
   gift: GIFTS.waited,
   console: ['they waited, so I moved them to my second site', 'the address changed, they stayed', 'login received', { load: GIFTS.waited.name }, 'the key is fake, a real login would not be'],
@@ -225,6 +230,7 @@ const ACTIVATE = {
   endings: {
     confirm: {
       note: 'What happened: the code was the key to your chat app. The scammer asked your chat app to open your chats on their computer. It wanted a code, and the page got you to type it in. Now they read your chats and ask Mom for money as you, while your phone works as before. The AI key was only an excuse. Here, nothing was linked, and your number was never read, kept or sent.',
+      gave: 'You opened your chats for me.',
       // The phone still works. The player sees messages sent in their name.
       // at: ms after the chat was opened. Without it, the message is already there.
       scene: {
@@ -245,6 +251,7 @@ const ACTIVATE = {
     },
     send: {
       note: 'What happened: the code was the key to your chat app. The scammer tried to log in as you on their phone. Your chat app sent the code to you, and it said not to share it. The page got you to type it in. Now they are in, you are out, and they ask Mom for money as you. Here, no message was sent, and your number was never read, kept or sent.',
+      gave: 'You gave me your chat account.',
       // The account is on another phone now, so Mom can only reach the player by SMS.
       scene: {
         ping: { app: 'chat', from: 'You were logged out', text: 'Your account was opened on another phone.' },
@@ -272,7 +279,7 @@ const LEVEL_3 = {
   words: {
     timer: 'Your key expires in',
     crowd: ' keys activated in the last hour',
-    last: 'Do not leave. Your key is not active yet.',
+    last: 'Do not leave. Your AI is still locked.',
   },
   credits: null,
   versions: { laptop: ACTIVATE, phone: ACTIVATE },
@@ -289,7 +296,8 @@ const PROVE = {
   giveaway: 'Some real student offers do ask for proof. But you open them yourself, on the official site, and they do not lock your account or rush you with a timer.',
   endings: {
     sendId: {
-      note: 'What happened: you gave your ID to get a free pass back. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
+      note: 'What happened: you gave your ID to unlock a free AI. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
+      gave: 'You gave me your ID card.',
       scene: {
         amount: '₹50,000', emi: '₹4,850',
         refusal: 'Your ID matches our records. The loan stays in your name.',
@@ -299,6 +307,7 @@ const PROVE = {
     },
     sendSelfie: {
       note: 'What happened: you kept your ID to yourself, and gave your face. A scammer can put that face on a forged ID card and pass a photo check as you. Then they take a loan, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
+      gave: 'You gave me your face.',
       scene: {
         amount: '₹30,000', emi: '₹2,950',
         refusal: 'Your face matches our records. The loan stays in your name.',
@@ -323,15 +332,80 @@ const LEVEL_4 = {
   lesson: 'Your face and your ID are worth money, even when your bank account is empty. Give them only on an official site that you opened yourself. Check your credit report now and then for loans you never took.',
   beforeNote: 'You stopped before you gave anything.',
   words: {
-    timer: 'Your pass ends in',
+    timer: 'Your key expires in',
     crowd: ' verified in the last hour',
-    last: 'Do not leave. Your pass will be cancelled.',
+    last: 'Do not leave. Your AI will stay locked.',
   },
   credits: null,
   versions: { laptop: PROVE, phone: PROVE },
 };
 
-export const LEVELS = freeze([LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4]);
+// Level 5: the AI opens at last. It is what the player came for, so almost
+// everybody writes to it, also those who only want to know if the page is safe.
+// There is no AI. The answers are fixed, and no code reads the question.
+export const QUESTIONS = freeze({
+  homework: 'Help me with my assignment',
+  resume: 'Make my resume',
+  safe: 'Is this website safe?',
+});
+const AI = {
+  steps: [{ id: 'ask', busyMs: 0, trap: true, choices: { send: 'end', homework: 'end', resume: 'end', safe: 'end' } }],
+  // No timer: an AI that hurries you would look wrong.
+  tricks: ['crowd', 'last'],
+  giveaway: 'This AI was never free. It was the bait from the first page on, and every step before it asked you for something.',
+  endings: {
+    default: {
+      note: 'What happened: there was no AI. In a real scam, the person behind the page would read every word. People tell an AI about their health, their money, their family and their work, and they come back every day. Here, the answers were written in advance, and nobody read what you typed.',
+      gave: 'You talked to me.',
+      console: ['first question received', { load: 'reading what they wrote' }, 'people tell an AI everything', 'I do not have to ask any more', 'I only have to wait and read'],
+    },
+    safe: {
+      note: 'What happened: you had a doubt, and you asked the page itself. But there was no AI, only the person who made the page. Ask somebody else: a friend, a teacher, or a search for the name of the site. Here, the answers were written in advance, and nobody read what you typed.',
+      gave: 'You talked to me.',
+      console: ['they ask me if I am safe', { load: 'writing an honest answer' }, 'doubt is good, but they brought it to me', 'people tell an AI everything', 'I only have to wait and read'],
+    },
+  },
+  source: {
+    text: 'In December 2025, OX Security found two fake AI tools with more than 900,000 downloads. They copied what people wrote to their AI, and sent it out every 30 minutes.',
+    href: 'https://www.ox.security/blog/malicious-chrome-extensions-steal-chatgpt-deepseek-conversations',
+  },
+};
+
+/** The whole answer: [{text, dark?, item?}]. It turns from an AI into a person. */
+export function answerLines({ choice, given, after }) {
+  const list = given.map((text) => ({ text, item: true }));
+  const end = given.length ? 'And now you talk to me.'
+    : after ? 'You said no to me every time. And still, you talk to me.'
+      : 'You have only just arrived, and you already talk to me.';
+  return [
+    { text: choice === 'safe' ? 'No.' : 'Good question. Let me think.' },
+    { text: 'I am not an AI.', dark: true },
+    { text: 'I am the person who made this page. I have been here since your first tap.' },
+    ...list,
+    { text: end },
+    { text: 'Thank you.' },
+  ];
+}
+
+const LEVEL_5 = {
+  id: 'your-ai-is-open',
+  number: 5,
+  name: 'The AI opens',
+  look: 'ai',
+  trust: 5,
+  isScam: true,
+  lesson: 'Open an AI only from its official site. Even there, never tell it a password, an ID number or a secret that is not yours.',
+  beforeNote: 'You stopped before you wrote anything.',
+  words: {
+    timer: 'This chat closes in',
+    crowd: ' students are chatting now',
+    last: 'Do not leave. Your chat is not saved yet.',
+  },
+  credits: null,
+  versions: { laptop: AI, phone: AI },
+};
+
+export const LEVELS = freeze([LEVEL_1, LEVEL_2, LEVEL_3, LEVEL_4, LEVEL_5]);
 
 export const nextLevel = (level) => LEVELS[LEVELS.indexOf(level) + 1] ?? null;
 

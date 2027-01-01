@@ -40,11 +40,11 @@ export const STORY = Object.freeze({
     },
   },
   'activate-your-key': {
-    last: 'Your key is not active yet',
+    last: 'Your AI is still locked',
     start: ({ after }) => {
-      if (after === 'trapped') return { text: 'Victim thinks they have a key.', why: 'A key that is not switched on yet lets me ask for one thing more.' };
+      if (after === 'trapped') return { text: 'Victim has my key, but no AI.', why: 'I show them the AI behind a lock. So close, they will give a little more.' };
       if (after === 'escaped') return { text: 'I took the queue away and said sorry.', why: 'They said no to my link and my login. So now I ask for something small.' };
-      return { text: 'Victim opened my page.', why: 'I tell them that their key only needs to be switched on.' };
+      return { text: 'Victim opened my page.', why: 'I tell them that their AI only needs to be unlocked.' };
     },
     ready: {
       'number:app': { text: 'I showed them a code.', why: 'I asked the chat app to link my computer to their number. It gave me this code. Only they can enter it.' },
@@ -62,9 +62,9 @@ export const STORY = Object.freeze({
     },
   },
   'prove-you-study': {
-    last: 'Your pass will be cancelled',
+    last: 'Your AI will stay locked',
     start: ({ after }) => {
-      if (after === 'trapped') return { text: 'I locked their pass.', why: 'They are worried about their account now. Worried people want to fix things fast.' };
+      if (after === 'trapped') return { text: 'I told them that someone is in their account.', why: 'It is true. It is me. Now they want to prove that they are the real one.' };
       if (after === 'escaped') return { text: 'I stopped asking for a number.', why: 'They kept their phone safe. So I ask who they are.' };
       return { text: 'Victim opened my page.', why: 'I tell them that the offer is for students only. Proving it sounds fair.' };
     },
@@ -74,6 +74,20 @@ export const STORY = Object.freeze({
       'prove:type': { text: 'Victim had no photo.', why: 'The number of the card is fine too.' },
       'typed:sendId': { text: 'Victim gave me their ID number. Done.', why: 'In a real attack, I would borrow in their name now. Their empty bank account does not matter.' },
       'typed:back': { text: 'Victim went back.', why: 'The other two ways are mine too.' },
+    },
+  },
+  'your-ai-is-open': {
+    last: 'Your chat is not saved yet',
+    start: ({ after }) => {
+      if (after === 'trapped') return { text: 'I gave them the AI at last.', why: 'It is what they came for. Nobody doubts a thing they waited for.' };
+      if (after === 'escaped') return { text: 'I stopped asking. I opened the AI.', why: 'They say no to every question of mine. So now I let them ask.' };
+      return { text: 'Victim opened my AI.', why: 'It looks like every other AI. That is enough.' };
+    },
+    steps: {
+      'ask:send': { text: 'Victim wrote to my AI. Done.', why: 'There is no AI. In a real attack, I would read every word.' },
+      'ask:homework': { text: 'Victim asked for help with an assignment. Done.', why: 'First the homework, then the secrets. They always come back.' },
+      'ask:resume': { text: 'Victim asked for a resume. Done.', why: 'Next they would send me their name, address and whole life.' },
+      'ask:safe': { text: 'Victim asked me if I am safe. Done.', why: 'They had a doubt, and they brought it to me.' },
     },
   },
 });

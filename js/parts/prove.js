@@ -6,9 +6,9 @@
 // loan form at the end shows the very same field, so the player sees the file
 // name there, drawn by the browser. The fields are emptied when the story goes on.
 
-import { unread } from '../alerts.js?v=7af6aa9cae';
-import { h, icon } from '../dom.js?v=7af6aa9cae';
-import { playAfter, put, sitePage } from './site.js?v=7af6aa9cae';
+import { unread } from '../alerts.js?v=3f772bcbee';
+import { h, icon } from '../dom.js?v=3f772bcbee';
+import { playAfter, put, sitePage } from './site.js?v=3f772bcbee';
 
 // The first instalment: the 5th of next month.
 const dueDate = () => {
@@ -58,7 +58,7 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
   const wait = h('span', { class: 'wait' }, h('i'));
   const card = h('section', { class: 'check activate prove', 'aria-label': 'Student check (simulated)' },
     doneTick, wait, title, lead, ways, typedView, tricks, status);
-  const { page, sayAbout } = sitePage([{ name: 'Get key', done: true }, { name: 'Activate', done: true }, { name: 'Student check' }], card);
+  const { page, sayAbout } = sitePage(2, card);
 
   // --- what comes after: a loan nobody asked for ---
   const last = h('div', { class: 'notice', hidden: true });
@@ -110,12 +110,12 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
       const hurry = !done && state.tricks.some((x) => x.trick === 'last');
 
       const why = {
-        trapped: 'We saw unusual activity on your account. Prove that you are a student to unlock it.',
-        escaped: 'No number? No problem. Prove that you are a student, and keep your free year.',
-      }[state.after] ?? 'This offer is for students only. Prove that you are one.';
-      put(title, { prove: 'Your pass is on hold', typed: 'College ID', done: live ? 'Checking…' : 'You are verified' }[at]);
+        trapped: 'Someone opened your account on another device. Show us that it is really you.',
+        escaped: 'No number? No problem. Show that you are a student, and your AI opens.',
+      }[state.after] ?? 'This AI is for students only. Show that you are one.';
+      put(title, { prove: 'Your AI is still locked', typed: 'College ID', done: live ? 'Checking…' : 'Verified. Opening your AI…' }[at]);
       put(lead, hurry ? level.words.last : {
-        prove: why, typed: 'Any college or school card works.', done: live ? 'This takes a moment.' : 'Your pass is active again.',
+        prove: why, typed: 'Any college or school card works.', done: live ? 'This takes a moment.' : 'This takes a moment.',
       }[at]);
       lead.classList.toggle('is-trick', hurry);
       ways.hidden = at !== 'prove';
@@ -144,8 +144,7 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
       // The same field the player filled in, now on the loan form.
       const used = [selfie.field, cardPhoto.field].find((field) => field.validity.valid) ?? cardNumber;
       const checked = timers.set(() => {
-        put(title, 'You are verified');
-        put(lead, 'Your pass is active again.');
+        put(title, 'Verified. Opening your AI…');
         doneTick.hidden = false;
         wait.hidden = true;
       }, beat.checkMs);

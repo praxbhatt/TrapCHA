@@ -7,9 +7,9 @@
 // again on the next screen is the same field, still on the page. The browser says
 // only "empty" or "does not match our made-up code". All fields are emptied at the end.
 
-import { buzz, unread } from '../alerts.js?v=7af6aa9cae';
-import { h, icon } from '../dom.js?v=7af6aa9cae';
-import { arrive, noticeParts, playAfter, put, sitePage } from './site.js?v=7af6aa9cae';
+import { buzz, unread } from '../alerts.js?v=3f772bcbee';
+import { h, icon } from '../dom.js?v=3f772bcbee';
+import { arrive, noticeParts, playAfter, put, sitePage } from './site.js?v=3f772bcbee';
 
 const SITE_CODE = 'K7MQ-2XWD';
 const SMS_CODE = '482913';
@@ -44,7 +44,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
 
   const sms = h('input', { class: 'otp__field', type: 'text', inputmode: 'numeric', required: true, maxlength: 6, pattern: '482913', autocomplete: 'off', 'aria-label': '6-digit code' });
   const smsHint = hintLine();
-  const send = button('sms', 'send', 'Verify and activate');
+  const send = button('sms', 'send', 'Verify and unlock');
   enter(sms, send);
   const resendIn = h('span', {}, '');
   const resend = h('button', { type: 'button', class: 'phone__change' }, 'Resend code');
@@ -55,7 +55,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const card = h('section', { class: 'check activate', 'aria-label': 'Activation page (simulated)' },
     doneTick, title, lead, codeView, phone, numberHint, numberBtns, smsView, tricks, status);
-  const { page, sayAbout } = sitePage([{ name: 'Verify', done: true }, { name: 'Get key', done: true }, { name: 'Activate' }], card);
+  const { page, sayAbout } = sitePage(1, card);
 
   // ----- what comes from outside the page: messages and the chat app -----
   const ask = control('app', h('button', { type: 'button', class: 'notice' }, noticeParts('chat', 'Link a new device?', 'Tap to enter the code.')), 'open');
@@ -138,13 +138,13 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
       const hurry = !done && !state.busy && state.tricks.some((x) => x.trick === 'last');
 
       put(title, {
-        number: state.after === 'escaped' ? 'Sorry about the wait' : 'Activate your key',
-        app: 'Confirm in your chat app', code: 'Confirm in your chat app', sms: 'Enter the 6-digit code', done: 'Key activated',
+        number: 'Unlock your AI',
+        app: 'Confirm in your chat app', code: 'Confirm in your chat app', sms: 'Enter the 6-digit code', done: 'Confirmed. Opening your AI…',
       }[at]);
       const confirmIt = 'Your key works for one student only, so confirm your mobile number.';
-      const number1 = { trapped: `One last thing: switch your key on. ${confirmIt}`, escaped: `We removed the queue. No sign-in needed. ${confirmIt}` }[state.after] ?? confirmIt;
+      const number1 = { trapped: `You have your key. ${confirmIt.replace('Your key', 'It')}`, escaped: `Sorry about the queue. We removed it, and your key is ready. ${confirmIt.replace('Your key', 'It')}` }[state.after] ?? confirmIt;
       put(lead, hurry ? level.words.last : {
-        number: number1, app: 'Your chat app asks for this code. Enter it there.', code: 'Your chat app asks for this code. Enter it there.', sms: '', done: 'Your free year starts now. Enjoy.',
+        number: number1, app: 'Your chat app asks for this code. Enter it there.', code: 'Your chat app asks for this code. Enter it there.', sms: '', done: 'This takes a moment.',
       }[at]);
       lead.hidden = !lead.textContent;
       lead.classList.toggle('is-trick', hurry);

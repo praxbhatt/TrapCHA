@@ -3,7 +3,7 @@
 // scammer's side can only ever show what really happened.
 
 export const EVENT = Object.freeze({
-  START: 'start', // {tiles, after, about}
+  START: 'start', // {tiles, after, about, given}
   STEP: 'step', // the player did what the page asked   {step, choice?, clipboard?, picked?, key?}
   RETRY: 'retry', // wrong images, so the page asks again  {picked, wrong, missed, tiles}
   READY: 'ready', // the page finished its "checking" animation
