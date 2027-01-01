@@ -94,7 +94,7 @@ test('level 3: what the page shows next depends on the road', () => {
     ...steps.flatMap(([step, choice], i) => [{ type: 'step', step, choice, t: 1000 * (i + 1) }, ...(step === 'number' ? [{ type: 'ready', t: 1000 * (i + 1) + 500 }] : [])])],
   TIMINGS, LEVELS[2]).map((l) => l.text);
   assert.deepEqual(tell('trapped', ['number', 'app'], ['app', 'open'], ['code', 'confirm']), [
-    'Victim thinks they have a key.', 'Victim gave me their number.', 'I showed them a code.', 'Victim opened their chat app.', 'Victim typed my code. Done.',
+    'Victim has my key, but no AI.', 'Victim gave me their number.', 'I showed them a code.', 'Victim opened their chat app.', 'Victim typed my code. Done.',
   ]);
   assert.deepEqual(tell('escaped', ['number', 'sms'], ['sms', 'send']), [
     'I took the queue away and said sorry.', 'Victim gave me their number and chose SMS.', 'Their chat app sent them a code.', 'Victim gave me the code. Done.',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { RULES, SIGNALS, TIMINGS } from '../../js/config.js';
-import { endingOf, LEVELS, shuffleTiles, TILES } from '../../js/levels.js';
+import { answerLines, endingOf, LEVELS, shuffleTiles, TILES } from '../../js/levels.js';
 import { createRound, initialState, reduce } from '../../js/round.js';
 import { fakeTime } from './helpers.js';
 
@@ -10,6 +10,7 @@ const { laptop, phone } = LEVELS[0].versions;
 const { phone: keyPhone, laptop: keyLaptop } = LEVELS[1].versions;
 const { phone: activate } = LEVELS[2].versions;
 const { phone: prove } = LEVELS[3].versions;
+const { phone: ai } = LEVELS[4].versions;
 const begin = (version) => {
   const time = fakeTime();
   const round = createRound({ version, shuffle: () => shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
@@ -215,6 +216,29 @@ test('level 4: one photo ends in the trap, and so does the number of the card', 
   assert.equal(circle.steps[circle.index].id, 'prove');
 });
 
+test('level 5: any question is the trap, and the answer names only what was really given', () => {
+  for (const choice of Object.keys(ai.steps[0].choices)) {
+    const game = begin(ai);
+    assert.equal(game.round.step('ask', { choice }), true);
+    assert.equal(game.round.state.outcome, 'trapped');
+  }
+  const texts = (state) => answerLines(state).map((l) => l.text);
+  const given = ['You gave me your login.', 'You gave me your face.'];
+  const lines = texts({ choice: 'send', given, after: 'trapped' });
+  assert.deepEqual(lines.slice(3, 5), given);
+  assert.equal(lines.at(-2), 'And now you talk to me.');
+  assert.equal(texts({ choice: 'safe', given, after: 'trapped' })[0], 'No.');
+  assert.match(texts({ choice: 'send', given: [], after: 'escaped' }).at(-2), /You said no to me every time/);
+  assert.match(texts({ choice: 'send', given: [], after: null }).at(-2), /only just arrived/);
+});
+
+test('what the levels before have taken is part of the timeline', () => {
+  const time = fakeTime();
+  const round = createRound({ version: ai, given: ['a', 'b'], rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
+  assert.deepEqual(round.state.given, ['a', 'b']);
+  assert.deepEqual(round.events.reduce(reduce, initialState(ai)).given, ['a', 'b']);
+});
+
 test('the real Windows key is remembered', () => {
   const game = begin(laptop);
   reachTrap(game, laptop);
@@ -245,7 +269,7 @@ test('every choice of every level leads somewhere, and every trap has an ending'
       assert.ok(ends.length > 0);
       for (const choice of ends) {
         const ending = endingOf(version, choice);
-        assert.ok(ending?.note && (ending.chip || ending.scene?.last) && ending.console.length > 2, `${level.id} ${choice}`);
+        assert.ok(ending?.note && (ending.chip || ending.scene?.last || level.look === 'ai') && ending.gave && ending.console.length > 2, `${level.id} ${choice}`);
       }
     }
   }
@@ -265,7 +289,7 @@ test('10,000 random rounds: no crash, no repeated trick, and a replay gives the 
     return (seed >>> 8) % n;
   };
   for (let i = 0; i < 10_000; i += 1) {
-    const version = [laptop, phone, keyPhone, keyLaptop, activate, prove][random(6)];
+    const version = [laptop, phone, keyPhone, keyLaptop, activate, prove, ai][random(7)];
     const { round, time } = begin(version);
     const names = [...version.steps.map((s) => s.id), 'nonsense'];
     for (let k = 0; k < 30; k += 1) {

@@ -21,7 +21,7 @@ test('the site has no network calls, clipboard reads, storage, HTML injection or
 });
 
 test('no real company is named on the trap screens', () => {
-  for (const file of ['js/trap.js', 'js/parts/check.js', 'js/parts/queue.js', 'js/parts/activate.js', 'js/parts/prove.js', 'js/parts/site.js', 'js/levels.js', 'index.html']) {
+  for (const file of ['js/trap.js', 'js/parts/check.js', 'js/parts/queue.js', 'js/parts/activate.js', 'js/parts/prove.js', 'js/parts/site.js', 'js/parts/ai.js', 'js/levels.js', 'index.html']) {
     // Links to the sources are only shown on the result screen.
     assert.doesNotMatch(read(file).replace(/^\s*href: .*$/gm, ''), /google|cloudflare|microsoft|windows|recaptcha|turnstile|apple|android|whatsapp|telegram|facebook/i, file);
   }
@@ -30,7 +30,7 @@ test('no real company is named on the trap screens', () => {
 test('what is typed into a field is never read; fields can only be filled by us or emptied', () => {
   const code = site.filter((f) => f.endsWith('.js')).map(read).join('\n');
   const fields = [...code.matchAll(/h\('(?:input|textarea|select)', \{([^}]*)\}/g)].map((m) => m[1]);
-  assert.equal(fields.length, 9, 'the simulated Run box, two login fields, the country, the phone number, two codes, the photo field (used twice) and an ID number');
+  assert.equal(fields.length, 10, 'the simulated Run box, two login fields, the country, the phone number, two codes, the photo field (used twice), an ID number and the question for the AI');
   assert.equal(fields.filter((f) => /readonly: true/.test(f)).length, 1);
   assert.ok(fields.every((f) => !/name:/.test(f)));
   assert.doesNotMatch(code, /\.value\b(?!\s*=[^=])/);
