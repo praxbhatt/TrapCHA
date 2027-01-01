@@ -3,9 +3,9 @@
 //   buildFacts()    events -> plain facts for the result
 //   createPlayer()  plays the lines: speed, skip
 
-import { EVENT } from './recorder.js?v=c844096974';
-import { SIGNALS } from './config.js?v=c844096974';
-import { STORY } from './story.js?v=c844096974';
+import { EVENT } from './recorder.js?v=da75a6ef54';
+import { SIGNALS } from './config.js?v=da75a6ef54';
+import { STORY } from './story.js?v=da75a6ef54';
 
 export const clock = (ms) => {
   const s = Math.floor(ms / 1000);
@@ -66,8 +66,8 @@ function describe(event, previous, tries, { story, lastStep, isLast }) {
     case EVENT.TIMER_END:
       return { text: 'My timer hit zero. Nothing happened.', why: 'It was never connected to anything.' };
     case EVENT.SCAM:
-      if (!isLast) return { text: 'Victim called it a scam.', why: 'But my page is still open. So I change my story.' };
-      return { text: 'Victim called it a scam. I lost them.', why: 'Once they stop and name it, I have nothing.' };
+      if (!isLast) return { text: 'Victim closed my page.', why: 'So I opened it again, with another story.' };
+      return { text: 'Victim closed my page. I lost them.', why: 'Once they stop and leave, I have nothing.' };
     default:
       return null;
   }
@@ -138,7 +138,7 @@ export function buildFacts(events, level) {
     const move = moves.find((m) => events.indexOf(m) > events.indexOf(trick));
     if (!move) continue;
     const name = trick.trick === 'last' ? `“${STORY[level.id].last}”` : TRICK_NAMES[trick.trick] ?? 'the trick';
-    const did = move.type === EVENT.SCAM ? 'You called it a scam' : 'You moved ahead';
+    const did = move.type === EVENT.SCAM ? 'You closed the page' : 'You moved ahead';
     facts.push(`${did} ${seconds(move.t - trick.t)} after ${name} appeared.`);
   }
   if (tricks === 0) facts.push('No extra trick was used on you this time.');

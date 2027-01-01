@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=c844096974';
-import { copyDemoText } from './clipboard.js?v=c844096974';
-import { h, icon, reducedMotion } from './dom.js?v=c844096974';
-import { sendGift } from './gift.js?v=c844096974';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=c844096974';
-import { createRoom } from './room.js?v=c844096974';
-import { createRound, currentStep, isAsking } from './round.js?v=c844096974';
-import { createSensor } from './sensor.js?v=c844096974';
-import { createTrapView } from './trap.js?v=c844096974';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=da75a6ef54';
+import { copyDemoText } from './clipboard.js?v=da75a6ef54';
+import { h, icon, reducedMotion } from './dom.js?v=da75a6ef54';
+import { sendGift } from './gift.js?v=da75a6ef54';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=da75a6ef54';
+import { createRoom } from './room.js?v=da75a6ef54';
+import { createRound, currentStep, isAsking } from './round.js?v=da75a6ef54';
+import { createSensor } from './sensor.js?v=da75a6ef54';
+import { createTrapView } from './trap.js?v=da75a6ef54';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -66,14 +66,12 @@ function playRound(level, after, played, road = null) {
   const view = createTrapView({
     device, level, timings: TIMINGS, onStep: takeStep, onPick: (open) => sensor.setPicking(open),
   });
-  const scam = h('button', { type: 'button', class: 'btn btn--scam', onclick: () => round.callScam() }, 'This is a scam');
-  const doubt = h('p', { class: 'verdict__ask' }, 'Something feels wrong?');
-  const safe = h('p', { class: 'verdict__safe', role: 'status' }, icon('shield', 18), 'Safe simulation');
+  // The way out is the one that every page has: close it.
+  const close = h('button', { type: 'button', class: 'trap__close', 'aria-label': 'Close this page', onclick: () => round.callScam() }, icon('close', 24));
+  const said = h('p', { class: 'sr-only', role: 'status' });
   const screen = h('main', { class: `trap trap--${device}` },
     h('h1', { class: 'sr-only' }, `Level ${level.number}: ${level.name}. Is this page real?`),
-    view.el,
-    h('div', { class: 'verdict' },
-      safe, doubt, scam));
+    view.el, close, said);
 
   const sensor = createSensor({
     doc: document, timings: TIMINGS, now, timers,
@@ -133,8 +131,7 @@ function playRound(level, after, played, road = null) {
     if (over) return;
     stop();
     const size = { width: view.el.offsetWidth, height: view.el.offsetHeight };
-    scam.setAttribute('aria-disabled', 'true');
-    doubt.hidden = true;
+    close.setAttribute('aria-disabled', 'true');
     const trapped = round.state.outcome === 'trapped';
     const ending = trapped ? endingOf(version, round.state.choice) : null;
     const picture = ending?.gift;
@@ -143,7 +140,10 @@ function playRound(level, after, played, road = null) {
       device, level, events: round.events, size, gift, gave: ending?.gave, startedAt, offset: startedAt - (played[0]?.startedAt ?? startedAt),
     }];
     const following = nextLevel(level);
-    if (!trapped) safe.replaceChildren(icon('tick', 18), 'Safe simulation. Your call is saved.');
+    if (!trapped) {
+      screen.classList.add('is-closed');
+      said.textContent = 'Page closed.';
+    }
     const goOn = () => (following ? playRound(following, round.state.outcome, rounds, trapped ? round.state.choice : null) : openRoom(rounds, screen));
     // Some traps go on for a moment: the player sees what the scammer does now.
     const stopEnding = trapped ? view.playEnding(round.state.choice, { timers, onDone: goOn, state: round.state }) : null;

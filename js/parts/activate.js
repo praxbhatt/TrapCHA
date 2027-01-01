@@ -9,10 +9,10 @@
 // address, and only the code of this round is right. The browser itself checks the fields
 // against these patterns, so no code of ours reads what was typed.
 
-import { buzz, unread } from '../alerts.js?v=c844096974';
-import { h, icon } from '../dom.js?v=c844096974';
-import { EMAIL } from './queue.js?v=c844096974';
-import { put, sitePage } from './site.js?v=c844096974';
+import { buzz, unread } from '../alerts.js?v=da75a6ef54';
+import { h, icon } from '../dom.js?v=da75a6ef54';
+import { EMAIL } from './queue.js?v=da75a6ef54';
+import { put, sitePage } from './site.js?v=da75a6ef54';
 
 // Mobile numbers: what they look like without spaces, and how to ask for one.
 const COUNTRIES = [

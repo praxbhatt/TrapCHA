@@ -4,13 +4,13 @@
 // rounds: [{ device, level, events, offset, size, gift }], in the order played.
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=c844096974';
-import { h, icon } from './dom.js?v=c844096974';
-import { endingOf, HOOK } from './levels.js?v=c844096974';
-import { EVENT } from './recorder.js?v=c844096974';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=c844096974';
-import { initialState, isAsking, reduce } from './round.js?v=c844096974';
-import { createTrapView } from './trap.js?v=c844096974';
+import { LESSON, RULES } from './config.js?v=da75a6ef54';
+import { h, icon } from './dom.js?v=da75a6ef54';
+import { endingOf, HOOK } from './levels.js?v=da75a6ef54';
+import { EVENT } from './recorder.js?v=da75a6ef54';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=da75a6ef54';
+import { initialState, isAsking, reduce } from './round.js?v=da75a6ef54';
+import { createTrapView } from './trap.js?v=da75a6ef54';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 
@@ -198,13 +198,13 @@ export function createRoom({ rounds, timings, timers, onAgain }) {
     : rounds.length === 1 || trapped === rounds.length ? 'You got trapped.'
       : `Trapped ${trapped} out of ${rounds.length}.`;
   const sum = rounds.length === 1 ? null
-    : trapped === 0 ? 'You called out every trick. The scammer changed the story, and you still said no.'
+    : trapped === 0 ? 'You closed the page every time. The scammer came back with another story, and you still said no.'
       : trapped === rounds.length ? `${rounds.length === 2 ? 'Both' : `All ${rounds.length}`} levels worked on you. Each one was built on the one before.`
         : 'Some tricks worked and some did not. That is how real scams go on: they only need one.';
   const headline = h('h2', { class: 'result__title', tabindex: '-1' }, title);
   const report = ({ version, escaped, ending, at, note, facts, source = ending?.source ?? version.source }, { level: played }) =>
     h('article', { class: `report report--${escaped ? 'away' : 'trapped'}` },
-      h('header', {}, h('h3', {}, `Level ${played.number}: ${played.name}`), h('strong', {}, escaped ? `You called it at ${at}` : `Trapped at ${at}`)),
+      h('header', {}, h('h3', {}, `Level ${played.number}: ${played.name}`), h('strong', {}, escaped ? `You closed it at ${at}` : `Trapped at ${at}`)),
       h('p', { class: 'report__note' }, note),
       !ending?.gift ? null : h('figure', { class: 'gift' },
         h('a', { href: ending.gift.url, download: ending.gift.name, class: 'gift__picture' },
@@ -230,7 +230,7 @@ export function createRoom({ rounds, timings, timers, onAgain }) {
     result,
     h('div', { class: 'room__floor' }, monitor, notes, deck, after),
     controls,
-    h('p', { class: 'room__safe' }, 'Safe simulation. Nothing was installed and nothing left this page.'));
+    h('p', { class: 'room__safe' }, 'Nothing was installed and nothing left this page.'));
 
   function finish() {
     after.hidden = true;

@@ -29,7 +29,7 @@ export const TIMINGS = Object.freeze({
   // Scene changes
   clipboardWaitMs: 500, // stop waiting for the clipboard after this
   endHoldMs: 1700, // the "download" is seen for this long before the story goes on
-  calledHoldMs: 900, // the same after "This is a scam"
+  calledHoldMs: 900, // the same after the player has closed the page
   flipMs: 900,
 
   // Levels 3 and 4

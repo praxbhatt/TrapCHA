@@ -4,7 +4,7 @@
 // The post, the app and its share menu are drawn here. Nothing is shared, the clipboard
 // is not touched, and the field shows a made-up link of ours.
 
-import { h, icon } from '../dom.js?v=c844096974';
+import { h, icon } from '../dom.js?v=da75a6ef54';
 
 const LINK = 'postapp.example/ai-student-pass/post/1482';
 const VIEWS = { before: 48.2, after: 61.4 }; // in thousands
@@ -24,7 +24,7 @@ export function postPart({ control, timings, live }) {
 
   const copy = control('copylink', h('button', { type: 'button', class: 'sheet__copy' }, icon('link', 24), 'Copy link'), 'copy');
   const sheet = h('section', { class: 'sheet', hidden: true, role: 'dialog', 'aria-label': 'Share menu (simulated)' },
-    h('p', { class: 'sheet__head' }, h('b', {}, 'Share this post'), h('span', { class: 'sim' }, 'simulated')),
+    h('p', { class: 'sheet__head' }, h('b', {}, 'Share this post')),
     h('p', { class: 'sheet__link' }, LINK),
     copy,
     control('copylink', h('button', { type: 'button', class: 'sheet__close' }, 'Cancel'), 'back'));
@@ -40,7 +40,7 @@ export function postPart({ control, timings, live }) {
       const at = state.outcome ? null : state.steps[state.index]?.id;
       const copied = state.index > place(state, 'copylink');
       const pasted = state.index > place(state, 'pastelink');
-      // After a "This is a scam" the menu closes. Nothing on the page is waiting any more.
+      // When the player closes the page, the menu closes too. Nothing on the page is waiting any more.
       sheet.hidden = at !== 'copylink' || state.busy;
       const text = pasted ? LINK : copied ? 'Link copied. Tap to paste' : 'Paste the link here';
       if (pasteText.textContent !== text) pasteText.textContent = text;

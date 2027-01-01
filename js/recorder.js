@@ -10,7 +10,7 @@ export const EVENT = Object.freeze({
   SIGNAL: 'signal', // something the sensor noticed       {signal, ms?, how?}
   TRICK: 'trick', // the engine reacted                  {trick, signal, count, rule, reason}
   TIMER_END: 'timer_end',
-  SCAM: 'scam', // the player pressed "This is a scam"
+  SCAM: 'scam', // the player closed the page
 });
 
 const TYPES = new Set(Object.values(EVENT));

@@ -4,10 +4,11 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=c844096974';
-import { h, icon } from '../dom.js?v=c844096974';
-import { answerLines, QUESTIONS } from '../levels.js?v=c844096974';
-import { put } from './site.js?v=c844096974';
+import { buzz } from '../alerts.js?v=da75a6ef54';
+import { h, icon } from '../dom.js?v=da75a6ef54';
+import { answerLines, QUESTIONS } from '../levels.js?v=da75a6ef54';
+import { AIS, signOf } from './ais.js?v=da75a6ef54';
+import { put } from './site.js?v=da75a6ef54';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
@@ -18,7 +19,15 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
 
   const says = (text, look = '') => h('li', { class: `say ${look}` }, text);
   const hello = says('');
-  const chat = h('ol', { class: 'ai__chat', role: live ? 'log' : null, 'aria-label': 'Chat with the AI (simulated)' }, hello);
+  // Choosing another AI changes the sign and the name, and nothing else: there is none.
+  const who = h('li', { class: 'ai__who' });
+  const picks = AIS.map((ai) => h('button', { type: 'button', class: 'ai__pick', 'aria-pressed': 'false', onclick: () => choose(ai) }, signOf(ai, 28), ai.name));
+  const choose = (ai) => {
+    who.replaceChildren(signOf(ai, 30), h('b', {}, ai.name));
+    picks.forEach((el, i) => el.setAttribute('aria-pressed', String(AIS[i] === ai)));
+  };
+  choose(AIS[0]);
+  const chat = h('ol', { class: 'ai__chat', role: live ? 'log' : null, 'aria-label': 'Chat with the AI (simulated)' }, who, hello);
 
   const field = h('textarea', { class: 'ai__field', rows: 1, required: true, autocomplete: 'off', placeholder: 'Ask me anything', 'aria-label': 'Your question' });
   const send = control('ask', h('button', { type: 'button', class: 'ai__send', 'aria-label': 'Send' }, icon('send', 24)), 'send');
@@ -39,6 +48,7 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
       h('b', {}, 'New chat'), h('p', {}, 'No chats yet'), h('p', { class: 'ai__plan' }, h('b', {}, 'Premium'), `Free until ${valid}`)) : null,
     h('div', { class: 'ai__main' },
       h('p', { class: 'ai__bar' }, icon('tick', 18), h('b', {}, 'Your AI is open'), h('span', {}, device === 'phone' ? `Free until ${valid}` : 'Premium')),
+      h('div', { class: 'ai__picks', role: 'group', 'aria-label': 'Choose your AI' }, picks),
       chat, foot));
 
   const question = (choice) => {

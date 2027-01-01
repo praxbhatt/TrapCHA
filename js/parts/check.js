@@ -1,10 +1,10 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=c844096974';
-import { h, icon } from '../dom.js?v=c844096974';
-import { TILES } from '../levels.js?v=c844096974';
-import { busyStep, currentStep, isAsking } from '../round.js?v=c844096974';
-import { postPart } from './post.js?v=c844096974';
+import { DEMO_TEXT } from '../config.js?v=da75a6ef54';
+import { h, icon } from '../dom.js?v=da75a6ef54';
+import { TILES } from '../levels.js?v=da75a6ef54';
+import { busyStep, currentStep, isAsking } from '../round.js?v=da75a6ef54';
+import { postPart } from './post.js?v=da75a6ef54';
 
 // What the page asks for once the images are right.
 const ASK = {
@@ -88,7 +88,7 @@ export function checkPart({ device, level, timings, control, tricks, onStep, liv
     buttons.set('run', ok);
     keyNote = h('p', { class: 'run__note', hidden: true }, 'Use this box. If the real Run box opened too, close it with Esc.');
     runBox = h('section', { class: 'win run', hidden: true, 'aria-label': 'Simulated Run box' },
-      h('div', { class: 'win__bar' }, h('span', {}, 'Run'), h('span', { class: 'sim' }, 'simulated')),
+      h('div', { class: 'win__bar' }, h('span', {}, 'Run')),
       h('div', { class: 'run__body' },
         h('label', {}, h('span', {}, 'Open:'), field),
         keyNote,

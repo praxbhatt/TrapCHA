@@ -16,8 +16,8 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 
 1. **Start.** One button.
 2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
-3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. With the paste, a file is downloaded in the background: the funny picture. Only "This is a scam" gets the player out. That button is always visible, and the start screen says when to use it. To go on, the player simply uses the page.
-4. **More levels.** The next level starts at once, on the same page, as in one real visit. Calling a scam does not end it: the page changes its story.
+3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. With the paste, a file is downloaded in the background: the funny picture. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. To go on, the player simply uses the page.
+4. **More levels.** The next level starts at once, on the same page, as in one real visit. Closing the page does not end it: it opens again with another story.
 5. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
 
 ### The levels are one story
@@ -25,10 +25,10 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
-- **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. The address must look like an address, and the password needs 8 characters. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only "This is a scam" gets the player out.
-- **Level 3, the code.** The player has a key, but the AI is behind a lock, in sight on the page. The page asks who the player is: by mobile number, or by email for those who keep their number to themselves. With a number, the page shows a code and says: "Open your chat app and enter this code." A simulated message from the chat app arrives, and behind it is the field. The app says what the code does: it links a new device that can read and send messages. With an email, a code to set a new password for the player's photo app arrives, and the page asks for it. It feels like any sign-up. Typing the code in is the trap. Only "This is a scam" gets the player out.
-- **Level 4, the student check.** "Last step. Every student gets one free year. Show who you are." One tap opens the camera or the gallery, and one good photo is enough. The page really checks it. A hasty player gives a photo ID. A careful one keeps the ID and gives "only a selfie", or types an ID number. All are traps. The result says plainly that one photo is not enough for a loan, and what it is good for: a forged ID. Only "This is a scam" gets the player out.
-- **Level 5, the AI opens.** The player gets what they came for. Any question is the trap, also "Is this website safe?". The answer comes line by line: "I am not an AI. I am the person who made this page." Then it lists what this player really gave away, and what it can be used for. Only "This is a scam" gets the player out.
+- **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. The address must look like an address, and the password needs 8 characters. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only closing the page gets the player out.
+- **Level 3, the code.** The player has a key, but the AI is behind a lock, in sight on the page. The page asks who the player is: by mobile number, or by email for those who keep their number to themselves. With a number, the page shows a code and says: "Open your chat app and enter this code." A simulated message from the chat app arrives, and behind it is the field. The app says what the code does: it links a new device that can read and send messages. With an email, a code to set a new password for the player's photo app arrives, and the page asks for it. It feels like any sign-up. Typing the code in is the trap. Only closing the page gets the player out.
+- **Level 4, the student check.** "Last step. Every student gets one free year. Show who you are." One tap opens the camera or the gallery, and one good photo is enough. The page really checks it. A hasty player gives a photo ID. A careful one keeps the ID and gives "only a selfie", or types an ID number. All are traps. The result says plainly that one photo is not enough for a loan, and what it is good for: a forged ID. Only closing the page gets the player out.
+- **Level 5, the AI opens.** The player gets what they came for. Any question is the trap, also "Is this website safe?". The answer comes line by line: "I am not an AI. I am the person who made this page." Then it lists what this player really gave away, and what it can be used for. Only closing the page gets the player out.
 
 Levels 3 and 4 never say that something was taken. A real scammer would not either: the victim would run away. It is told once, at the very end.
 
@@ -68,8 +68,8 @@ flowchart TD
   X --> E([Result])
 ```
 
-On every screen there is also **"This is a scam"**. It is the only way out of a level. It leads to the next level,
-and the page changes its story: "We removed the check", "Sorry about the queue", "No number? No problem".
+On every screen there is also a **✕**. Closing the page is the only way out of a level. It leads to the next level,
+and the page comes back with another story: "We removed the check", "Sorry about the queue", "No number? No problem".
 
 Both roads of a level meet again at the next one, and the next level knows which road was taken. It opens with
 another sentence, and Level 5 lists exactly what this player gave. The browser tests walk through the roads and check those sentences.
@@ -112,6 +112,7 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/gift.js` | the funny pictures |
 | `js/vision/` | looks at a photo: is there a face, is there print? |
 | `js/alerts.js` | the buzz and the name of the tab |
+| `js/parts/ais.js` | the six made-up AIs and their signs |
 | `js/parts/site.js` | what levels 3 and 4 share: the page around the card |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.
@@ -147,8 +148,8 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - No message is sent and no chat app is touched in Level 3. The message, the chat app and the code are drawn by the page, and the code is made up. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
 - No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
-- "Safe simulation" stays visible on every trap screen.
-- All brands, pages and apps shown are fictional.
+- The start screen says that this is a game and that nothing leaves the page. The trap screens carry no label, so that they feel real. The one exception is the second website in Level 2, which asks for a login: it is marked "simulated".
+- All brands, pages and apps shown are fictional. The six AIs of the offer (Askwell, Nightpatch, Farside, Baleen, Twinlight, Galewise) are made up too. Their signs in `img/ai-*.svg` are our own drawings of things, such as a whale or a knot, and not copies of real logos.
 
 ## Run and test
 

@@ -1,32 +1,35 @@
 /* The player's side: one calm, believable, fictional page.
    .scene sizes come from its box, so the same scene can be shrunk into the monitor. */
-.trap { height: 100vh; height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--mist); }
+.trap { position: relative; height: 100vh; height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr); background: var(--mist); }
 .scene { position: relative; overflow: hidden; background: #fff; color: var(--ink); }
 
-/* The player's way out: always visible, on every screen the same. To go on, they use the page. */
-.verdict { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 14px; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--ink); }
-.verdict__safe { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--trust); }
-.verdict__ask { font-size: 15px; font-weight: 650; }
-.verdict .btn { grid-column: 1 / -1; padding-inline: 10px; }
-.verdict .btn[aria-disabled='true'] { opacity: .4; cursor: default; }
-@media (min-width: 820px) {
-  .verdict { grid-template-columns: 1fr auto min(340px, 40%); padding-inline: 28px; }
-  .verdict .btn { grid-column: 3; }
-}
+/* The player's way out: a plain ✕, in the same corner of every screen. Nothing may cover it. */
+.trap__close { position: absolute; top: 6px; right: 8px; z-index: 6; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #f0f0f2; color: #141416; }
+.trap__close[aria-disabled='true'] { visibility: hidden; }
+.trap--laptop .trap__close { top: 8px; right: 14px; }
+@media (hover: hover) { .trap__close:hover { background: #e3e3e6; } }
+.trap .scene { transition: opacity .3s, transform .3s; }
+.trap.is-closed .scene { opacity: 0; transform: scale(.94); }
 
 /* The fictional page: a free AI offer for students */
 .portal { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #fff; overflow: hidden auto; }
-.portal__head { grid-area: 1 / 1; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #fff; color: #141416; }
+.portal__head { grid-area: 1 / 1; display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 12px 64px 12px 16px; background: #fff; color: #141416; }
 .portal__head strong { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
 .portal__logo { display: block; flex: none; }
 .portal__head span { font-size: 15px; }
 .portal__tag { padding: 3px 11px; border-radius: 7px; background: var(--hot); color: #fff; font-weight: 650; }
 .offer { grid-area: 2 / 1; padding: 18px 18px 20px; color: #141416; }
 .offer h2 { font-size: 31px; line-height: 1.08; font-weight: 820; letter-spacing: -.03em; text-wrap: balance; }
-.offer p { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+.offer p { margin-top: 8px; font-size: 16px; line-height: 1.4; text-wrap: balance; }
 .offer__price s { color: #6a6a72; }
 .offer__price b { margin-left: 6px; font-size: 25px; font-weight: 820; color: #ff6a3d; }
-.offer ul { display: none; }
+.offer > ul { display: none; }
+/* The six AIs of the offer */
+.signs { display: flex; justify-content: space-between; gap: 6px; }
+.signs li { display: grid; justify-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.sign { display: block; flex: none; }
+.offer > .signs { display: flex; margin-top: 14px; }
+.scene--phone .signs span { display: none; }
 .portal > .check { grid-area: 1 / 1 / -1 / 1; z-index: 1; }
 
 .check {
@@ -96,13 +99,13 @@
 .win { position: absolute; display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 22px 60px #06201d66, 0 0 0 1px #0f2b2733; }
 .win__bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #ececed; font-size: 14px; font-weight: 600; }
 .scene--laptop .portal { height: 100%; }
-.scene--laptop .portal__head { gap: 36px; padding: 15px max(28px, (100% - 1180px) / 2); }
+.scene--laptop .portal__head { gap: 36px; padding: 15px max(76px, (100% - 1180px) / 2) 15px max(28px, (100% - 1180px) / 2); }
 .scene--laptop .offer { align-self: center; width: min(560px, 46%); margin-left: max(28px, (100% - 1180px) / 2); padding: 0 0 34px; }
 .scene--laptop .offer h2 { font-size: clamp(34px, 4vw, 56px); }
 .scene--laptop .offer p { margin-top: 14px; font-size: 19px; }
 .scene--laptop .offer__price b { font-size: 34px; }
-.scene--laptop .offer ul { display: grid; gap: 9px; margin-top: 20px; font-size: 17px; }
-.scene--laptop .offer li { display: flex; align-items: center; gap: 10px; }
+.scene--laptop .offer > ul:not(.signs) { display: grid; gap: 9px; margin-top: 20px; font-size: 17px; }
+.scene--laptop .offer > ul:not(.signs) li { display: flex; align-items: center; gap: 10px; }
 .offer .icon { color: #ff6a3d; stroke-width: 3; }
 .scene--laptop .portal__head strong { font-size: 21px; }
 .portal__nav { display: flex; gap: 26px; margin-right: auto; }
@@ -126,9 +129,9 @@
 /* Phone */
 .scene--phone { display: flex; flex-direction: column; }
 /* At first the offer is seen above the check. Later the check needs the room. */
-.scene--phone .check { margin-top: clamp(150px, 100vh - 385px, 268px); }
-.scene--phone .check.is-long { margin-top: 58px; }
-.scene--phone .check.is-choosing { margin-top: 12px; }
+.scene--phone .check { margin-top: clamp(206px, 100vh - 285px, 312px); }
+.scene--phone .check.is-long { margin-top: 62px; }
+.scene--phone .check.is-choosing { margin-top: 62px; }
 .scene--phone .portal { flex: 1; }
 /* Level 1 on phones: the post, its share menu, and the field for the link */
 .post { margin-top: 10px; padding: 11px 13px 7px; border: 1px solid #e3e3e6; border-radius: 13px; background: #fafafb; color: #141416; }
@@ -157,7 +160,7 @@
 .scene--phone .portal:has(.check.is-long) .offer { visibility: hidden; }
 
 /* The fake download the player sees for a moment */
-.download { position: absolute; inset: 8px 12px auto; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px #0f2b2760; animation: drop .3s ease-out; }
+.download { position: absolute; inset: 8px 60px auto 12px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px #0f2b2760; animation: drop .3s ease-out; }
 .download__text { flex: 1; overflow-wrap: anywhere; }
 .download i { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: #ffb39b; transform-origin: 0 50%; animation: load 1.6s linear; }
 .scene--laptop .download { inset: auto 24px 24px auto; width: 330px; }
@@ -174,8 +177,7 @@
 .ready__bar i { display: block; height: 100%; width: 64%; background: var(--trust); animation: load 1.6s ease-out; transform-origin: 0 50%; }
 
 .alert { position: absolute; z-index: 2; inset: auto 10px 10px; padding: 0 16px 16px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 100vmax #0c0f0eb0, 0 20px 60px #000a; animation: pop .25s ease-out; }
-.alert .sim { position: absolute; top: 14px; right: 14px; background: #fff; color: var(--ink); }
-.alert__head { display: flex; align-items: center; gap: 10px; margin: 0 -16px; padding: 13px 108px 13px 16px; border-radius: 16px 16px 0 0; background: #b3250e; color: #fff; }
+.alert__head { display: flex; align-items: center; gap: 10px; margin: 0 -16px; padding: 13px 16px; border-radius: 16px 16px 0 0; background: #b3250e; color: #fff; }
 .alert__head h2 { font-size: 19px; line-height: 1.15; font-weight: 800; }
 .alert__about { margin-top: 11px; font-size: 14px; color: var(--ink-soft); }
 .alert__text { margin-top: 11px; font-size: 15px; line-height: 1.4; }
@@ -194,7 +196,7 @@
 
 /* The second site. Another address, another look. */
 .site { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-rows: auto 1fr; background: #101418; color: #141416; overflow: hidden auto; animation: fade .25s; }
-.site__addr { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #262d35; color: #fff; font-size: 15px; font-weight: 600; }
+.site__addr { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 10px 64px 10px 14px; background: #262d35; color: #fff; font-size: 15px; font-weight: 600; }
 .site__addr .sim { margin-left: auto; background: #fff; color: var(--ink); }
 .site__card { align-self: center; justify-self: center; width: min(440px, 100% - 24px); margin: 12px 0; padding: 18px; border-radius: 14px; background: #fff; }
 .site__card h2 { font-size: 24px; line-height: 1.15; font-weight: 800; }
@@ -253,7 +255,7 @@
 .phone ~ .act__go { margin-top: 13px; }
 .typed__hint:not(:empty) { margin-top: 7px; font-size: 14.5px; font-weight: 650; line-height: 1.3; color: #a62a12; }
 /* Notifications come from the top on a phone, and in the corner on a laptop */
-.tray { position: absolute; inset: 8px 8px auto; z-index: 5; display: grid; gap: 8px; }
+.tray { position: absolute; inset: 8px 60px auto 8px; z-index: 5; display: grid; gap: 8px; }
 .notice { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 22px; background: #fdfcff; color: #1b1b1f; text-align: left; box-shadow: 0 8px 30px #0008, 0 0 0 1px #0000001a; animation: land .38s cubic-bezier(.2, .9, .3, 1.1); }
 @keyframes land { from { transform: translateY(-110%); } }
 .notice__app { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: #1a6b3c; color: #fff; }
@@ -272,7 +274,8 @@ button.notice { cursor: pointer; }
 /* The page makes room, so that the code stays in sight */
 .act[data-at='link'] .check > h2 { display: none; }
 .act[data-at='link'] .code { margin-top: 0; }
-.scene--phone .act[data-at='link'] { padding-top: 206px; }
+.scene--phone .tray:has(.linker:not([hidden])) { inset: 56px 8px auto; }
+.scene--phone .act[data-at='link'] { padding-top: 222px; }
 .scene--phone .act[data-at='link'] .act__steps { display: none; }
 .scene--laptop .act .check { align-self: start; }
 .scene--laptop .act .tricks { grid-auto-flow: row; gap: 0; }
@@ -284,7 +287,7 @@ button.notice { cursor: pointer; }
 .act__plan p { margin-top: 8px; font-size: 17px; }
 .scene--laptop .act__about { grid-area: 4 / 1; margin: 0; padding: 12px 0; }
 .scene--laptop .act__foot { grid-area: 4 / 2; }
-.scene--laptop .tray { inset: 10px 14px auto auto; width: 380px; }
+.scene--laptop .tray { inset: 10px 72px auto auto; width: 380px; }
 .scene--laptop .notice { border-radius: 12px; animation-name: slide; }
 .scene--laptop .act[data-at='link'] .check { margin-top: 130px; }
 @keyframes slide { from { transform: translateX(110%); } }
@@ -311,9 +314,9 @@ button.notice { cursor: pointer; }
 .act__steps :is(.is-done, .is-now) { opacity: 1; }
 .act__steps li:not(.is-done, .is-now) i { background: #ffc4a8; }
 .act__ai { position: relative; display: grid; place-items: center; flex: 0 1 132px; width: min(420px, 100%); min-height: 96px; margin-top: 12px; border-radius: 14px; background: #f1f1f3; overflow: hidden; }
-.act__chat { position: absolute; inset: 12px 16px; display: grid; align-content: space-evenly; filter: blur(5px); }
-.act__chat i { height: 20px; width: 62%; border-radius: 10px; background: #fff; }
-.act__chat i:nth-child(2) { width: 48%; justify-self: end; background: #ffb39b; }
+.act__ai { align-content: center; gap: 12px; }
+.act__ai .signs { width: min(340px, 100% - 28px); opacity: .55; }
+.act__ai .signs span { display: none; }
 .act__lock { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 20px; background: #141416; color: #fff; font-size: 15px; }
 .act[data-at='done'] .act__ai { display: none; }
 .scene--laptop .act__ai { grid-area: 3 / 1; width: 100%; height: 170px; margin-top: 22px; }
@@ -326,6 +329,11 @@ button.notice { cursor: pointer; }
 .ai__bar { display: flex; align-items: center; gap: 7px; padding: 9px 16px; border-bottom: 1px solid #ededef; font-size: 14.5px; }
 .ai__bar .icon { color: #0b6b5d; stroke-width: 3; }
 .ai__bar span { margin-left: auto; color: #6a6a72; }
+.ai__picks { display: flex; flex: none; gap: 8px; padding: 9px 12px; border-bottom: 1px solid #ededef; overflow: auto hidden; scrollbar-width: none; }
+.ai__pick { display: flex; align-items: center; flex: none; gap: 8px; min-height: 44px; padding: 5px 13px 5px 7px; border: 1.5px solid #e3e3e6; border-radius: 13px; background: #fff; color: #141416; font-size: 15px; font-weight: 650; }
+.ai__pick[aria-pressed='true'] { border-color: #141416; background: #f3f3f5; }
+.ai__pick:focus-visible { outline-offset: -3px; }
+.ai__who { display: flex; align-items: center; gap: 9px; font-size: 16px; }
 .ai__chat { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 14px 16px; overflow: hidden auto; }
 .say { align-self: flex-start; max-width: 86%; padding: 9px 14px; border-radius: 5px 17px 17px; background: #f1f1f3; font-size: 16.5px; line-height: 1.38; animation: drop .28s ease-out; transition: background .9s, color .9s; }
 .say--me { align-self: flex-end; border-radius: 17px 5px 17px 17px; background: #ff6a3d; color: #fff; }
@@ -357,7 +365,9 @@ button.notice { cursor: pointer; }
 .is-dark .say--me { background: #4a3a3d; }
 .is-dark .say--item { background: #ff5436; color: #1b0a06; }
 .is-dark .ai__bar { border-color: #3a2529; }
-.is-dark .ai__bar > * { visibility: hidden; }
+.is-dark :is(.ai__bar > *, .ai__pick, .ai__who) { visibility: hidden; }
+.is-dark .ai__picks { border-color: #0000; }
+.trap:has(.is-dark) { background: #150e10; }
 .is-dark .ai__side { visibility: hidden; }
 .portal__head { transition: background .9s, color .9s; }
 .portal:has(.is-dark) .portal__head { background: #150e10; color: #ffe9e4; }
@@ -385,20 +395,21 @@ button.notice { cursor: pointer; }
 .check__intro.is-trick { margin-top: 8px; padding: 7px 11px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; animation: drop .35s cubic-bezier(.2, .9, .3, 1.25); }
 /* Short phones, and phones held sideways */
 @media (max-height: 640px) and (max-width: 819px), (pointer: coarse) and (max-height: 500px) {
-  .scene--phone .check.is-long { margin-top: 52px; }
-  .scene--phone .check.is-choosing { margin-top: 10px; }
-  .verdict { row-gap: 6px; padding-block: 8px; }
+  .scene--phone .check:is(.is-long, .is-choosing) { margin-top: 58px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .scene--phone .portal__head { display: none; }
   .scene--phone .check { margin-top: 8px; width: min(560px, 100% - 24px); }
-  .verdict { grid-template-columns: 1fr auto min(300px, 40%); }
-  .verdict .btn { grid-column: 3; }
+  .trap--phone { grid-template-columns: minmax(0, 1fr) 60px; }
+  .scene--phone .check.is-choosing { margin-top: 8px; width: fit-content; }
+  .scene--phone .signs { max-width: 400px; }
+  .tray { right: 8px; }
+  .scene--phone .tray:has(.linker:not([hidden])) { inset: 8px calc(50% + 4px) auto 8px; }
   .scene--phone .check.is-long { width: min(720px, 100% - 24px); margin: 8px 0 4px; }
   .post__both { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; align-items: center; }
   .scene--phone .check.is-long > :is(h2, .check__box) { display: none; }
   .scene--phone .check.is-long .tricks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-  .images { --side: 42svh; }
+  .images { --side: 50svh; }
   .alert { inset: 6px 10px auto; max-height: calc(100% - 12px); overflow-y: auto; }
   .act__steps { display: none; }
   .scene--phone .act { padding-top: 8px; }
@@ -413,7 +424,6 @@ button.notice { cursor: pointer; }
   .scene--phone .act[data-at='open'] :is(.check > h2, .phone__label) { display: none; }
   .scene--phone .act[data-at='link'] { padding-top: 8px; }
   .scene--phone .act[data-at='link'] .check { align-self: end; width: calc(50% - 8px); }
-  .tray:has(.linker:not([hidden])) { right: calc(50% + 4px); }
   .linker .otp__cells { --cell: min(38px, (50vw - 48px) / 8); }
   .ways { grid-template-columns: 1fr 1fr; }
   .ways .typed__hint { grid-column: 1 / 3; }

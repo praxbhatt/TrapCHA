@@ -99,11 +99,11 @@ test('level 3 is told in a few short lines, by the road the player took', () => 
   assert.equal(tell('escaped')[0], 'I took the queue away and said sorry.');
 });
 
-test('calling it a scam ends the story only in the last level', () => {
+test('closing the page ends the story only in the last level', () => {
   const end = (isLast) => buildReplay([{ type: 'start', t: 0 }, { type: 'scam', t: 9 }], TIMINGS, LEVELS[0], { isLast }).at(-1);
-  assert.equal(end(true).text, 'Victim called it a scam. I lost them.');
-  assert.equal(end(false).text, 'Victim called it a scam.');
-  assert.match(end(false).why, /still open/);
+  assert.equal(end(true).text, 'Victim closed my page. I lost them.');
+  assert.equal(end(false).text, 'Victim closed my page.');
+  assert.match(end(false).why, /opened it again/);
 });
 
 test('every step and choice of every level has its own line', () => {
@@ -145,7 +145,7 @@ test('facts say what happened, not what the player is like', () => {
   ]);
   assert.deepEqual(
     buildFacts([{ type: 'start', t: 0 }, ...trick('timer', 1, 4000), { type: 'scam', t: 5000 }], LEVELS[0]),
-    ['You called it a scam 1 second after the timer appeared.'],
+    ['You closed the page 1 second after the timer appeared.'],
   );
   assert.match(buildFacts([{ type: 'start', t: 0 }, { type: 'scam', t: 900 }], LEVELS[0])[0], /No extra trick/);
   for (const fact of buildFacts(TRAPPED, LEVELS[0])) assert.doesNotMatch(fact, /weak|careless|easy target/i);

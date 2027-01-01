@@ -3,8 +3,8 @@
 // Nothing here opens another website. The login can be typed, but never leaves the
 // two fields: no code reads them, and they are emptied as soon as the round ends.
 
-import { h, icon } from '../dom.js?v=c844096974';
-import { busyStep, currentStep } from '../round.js?v=c844096974';
+import { h, icon } from '../dom.js?v=da75a6ef54';
+import { busyStep, currentStep } from '../round.js?v=da75a6ef54';
 
 const PLACE = 1482;
 const WAIT_S = 300;
@@ -32,7 +32,6 @@ export function queuePart({ level, control, tricks, live }) {
   const lineText = h('p', { class: 'alert__text' }, '');
   const lineSlot = h('div', {});
   const line = h('section', { class: 'alert alert--line', hidden: true, tabindex: '-1', role: 'dialog', 'aria-label': 'Simulated waiting line' },
-    h('span', { class: 'sim' }, 'simulated'),
     h('div', { class: 'alert__head' }, icon('clock', 30), h('h2', {}, 'You are in the queue')),
     about,
     h('div', { class: 'line' }, h('p', {}, 'Your place', place), h('p', {}, 'Waiting time', wait)),
@@ -92,7 +91,7 @@ export function queuePart({ level, control, tricks, live }) {
       const at = state.outcome === 'trapped' ? (state.choice === 'signin' ? 'login' : 'queue')
         : moving ? 'queue' : working ? null : now?.id;
 
-      // After "This is a scam" the page changes its tone. It does not give up.
+      // After the player has closed it, the page changes its tone. It does not give up.
       const sorry = state.after === 'escaped';
       readyTitle.textContent = sorry ? 'Sorry about that' : 'You are verified';
       readyLead.textContent = `${sorry ? 'We removed the check. ' : ''}Your free year is ready. Get your key to start.`;

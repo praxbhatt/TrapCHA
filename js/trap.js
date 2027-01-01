@@ -5,15 +5,16 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=c844096974';
-import { endingOf } from './levels.js?v=c844096974';
-import { activatePart } from './parts/activate.js?v=c844096974';
-import { provePart } from './parts/prove.js?v=c844096974';
-import { queuePart } from './parts/queue.js?v=c844096974';
-import { aiPart } from './parts/ai.js?v=c844096974';
-import { checkPart } from './parts/check.js?v=c844096974';
-import { clock } from './replay.js?v=c844096974';
-import { currentStep } from './round.js?v=c844096974';
+import { h, icon } from './dom.js?v=da75a6ef54';
+import { endingOf } from './levels.js?v=da75a6ef54';
+import { activatePart } from './parts/activate.js?v=da75a6ef54';
+import { provePart } from './parts/prove.js?v=da75a6ef54';
+import { queuePart } from './parts/queue.js?v=da75a6ef54';
+import { aiPart } from './parts/ai.js?v=da75a6ef54';
+import { signRow } from './parts/ais.js?v=da75a6ef54';
+import { checkPart } from './parts/check.js?v=da75a6ef54';
+import { clock } from './replay.js?v=da75a6ef54';
+import { currentStep } from './round.js?v=da75a6ef54';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };
@@ -48,10 +49,11 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
   const portal = h('div', { class: 'portal' },
     h('div', { class: 'portal__head' }, h('strong', {}, h('img', { class: 'portal__logo', src: 'img/mark.svg', alt: '', width: 26, height: 26 }), 'AI Student Pass'),
       device === 'laptop' ? h('span', { class: 'portal__nav', 'aria-hidden': 'true' }, ['What you get', 'How it works', 'Help'].map((n) => h('i', {}, n))) : null,
-      h('span', { class: 'portal__tag' }, 'Student offer')),
+      device === 'laptop' ? h('span', { class: 'portal__tag' }, 'Student offer') : null),
     part.page ?? [h('div', { class: 'offer' },
       h('h2', {}, 'Premium AI, free for 12 months'),
-      h('p', {}, 'Every premium feature, unlocked for students. No card needed.'),
+      h('p', {}, 'Six premium AIs in one pass, unlocked for students. No card needed.'),
+      signRow(44),
       h('p', { class: 'offer__price' }, h('s', {}, '₹1,999 a month'), ' ', h('b', {}, '₹0')),
       h('ul', {}, ['Unlimited answers, in Hindi and English', 'Notes and quizzes from any PDF', 'Images and video from a few words', 'Help with code and projects'].map((x) => h('li', {}, icon('tick', 18), x)))),
     part.card]);
