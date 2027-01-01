@@ -7,12 +7,13 @@
   font-display: swap;
 }
 :root {
-  --ink: #0f2b27;
-  --ink-soft: #48635d;
-  --mist: #cfe3dc;
+  --ink: #141416;
+  --ink-soft: #5b5b63;
+  --mist: #ffffff;
   --paper: #ffffff;
-  --line: #c3d3ce;
-  --trust: #0b6b5d;
+  --line: #e3e3e6;
+  --trust: #141416;
+  --hot: #ff6a3d;
   --hook: #ff5436;
   color-scheme: light;
 }
@@ -33,7 +34,7 @@ ul, ol { padding: 0; list-style: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--trust); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; }
 h1:focus, h2:focus { outline: none; }
 .icon { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -43,10 +44,10 @@ h1:focus, h2:focus { outline: none; }
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: 54px;
   padding: 10px 22px;
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--paper);
   font-weight: 700;
   line-height: 1.2;
@@ -93,12 +94,12 @@ h1:focus, h2:focus { outline: none; }
   border-radius: 16px;
 }
 .btn--start:disabled { opacity: .6; cursor: wait; }
-.start__safe { margin-top: 16px; font-size: 15px; color: #2f4b45; max-width: 34em; text-wrap: pretty; }
+.start__safe { margin-top: 16px; font-size: 15px; color: var(--ink-soft); max-width: 34em; text-wrap: pretty; }
 
-.start__version { margin-top: 8px; font-size: 14px; color: #48635d; }
+.start__version { margin-top: 8px; font-size: 14px; color: var(--ink-soft); }
 
 @media (hover: hover) {
-  .btn:hover:not([aria-disabled='true']):not(:disabled) { box-shadow: 0 0 0 4px #0b6b5d40; }
+  .btn:hover:not([aria-disabled='true']):not(:disabled) { box-shadow: 0 0 0 4px #14141622; }
 }
 @media (min-width: 820px) {
   .start { grid-template: 1fr / minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; }
