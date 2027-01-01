@@ -89,16 +89,15 @@ test('level 2: the story depends on how level 1 ended, and tells each move', () 
   assert.equal(tell(null)[0], 'Victim opened my page.');
 });
 
-test('level 3: what the page shows next depends on the road', () => {
-  const tell = (after, ...steps) => buildReplay([{ type: 'start', after, t: 0 },
-    ...steps.flatMap(([step, choice], i) => [{ type: 'step', step, choice, t: 1000 * (i + 1) }, ...(step === 'number' ? [{ type: 'ready', t: 1000 * (i + 1) + 500 }] : [])])],
-  TIMINGS, LEVELS[2]).map((l) => l.text);
-  assert.deepEqual(tell('trapped', ['number', 'app'], ['app', 'open'], ['code', 'confirm']), [
-    'Victim has my key, but no AI.', 'Victim gave me their number.', 'I showed them a code.', 'Victim opened their chat app.', 'Victim typed my code. Done.',
-  ]);
-  assert.deepEqual(tell('escaped', ['number', 'sms'], ['sms', 'send']), [
-    'I took the queue away and said sorry.', 'Victim gave me their number and chose SMS.', 'Their chat app sent them a code.', 'Victim gave me the code. Done.',
-  ]);
+test('level 3 is told in four short lines', () => {
+  const tell = (after) => buildReplay([
+    { type: 'start', after, t: 0 },
+    { type: 'step', step: 'number', t: 1000 },
+    { type: 'ready', t: 2500 },
+    { type: 'step', step: 'sms', choice: 'send', t: 9000 },
+  ], TIMINGS, LEVELS[2]).map((l) => l.text);
+  assert.deepEqual(tell('trapped'), ['Victim has my key, but no AI.', 'Victim gave me their number.', 'Their chat app sent them a code.', 'Victim gave me the code. Done.']);
+  assert.equal(tell('escaped')[0], 'I took the queue away and said sorry.');
 });
 
 test('calling it a scam ends the story only in the last level', () => {

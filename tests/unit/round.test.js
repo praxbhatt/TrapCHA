@@ -183,22 +183,25 @@ test('level 2: while the line is moving, no button works but the scam button doe
   assert.equal(game.round.callScam(), true);
 });
 
-test('level 3: both roads end in the trap, and every way back leads to the number', () => {
-  const play = (...taps) => {
-    const game = begin(activate);
-    for (const [id, choice] of taps) {
-      assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`);
-      game.time.advance(2000);
-    }
-    return game.round.state;
+test('level 3: a number, a code, and the trap has closed; the number can be changed', () => {
+  const game = begin(activate);
+  const go = (id, data) => {
+    assert.equal(game.round.step(id, data), true, id);
+    game.time.advance(2000);
   };
-  const byApp = play(['number', 'app'], ['app', 'open'], ['code', 'confirm']);
-  assert.deepEqual([byApp.outcome, byApp.choice], ['trapped', 'confirm']);
-  const bySms = play(['number', 'sms'], ['sms', 'send']);
-  assert.deepEqual([bySms.outcome, bySms.choice], ['trapped', 'send']);
-  const circle = play(['number', 'sms'], ['sms', 'back'], ['number', 'app'], ['app', 'open'], ['code', 'back'], ['app', 'back']);
-  assert.equal(circle.outcome, null);
-  assert.equal(circle.steps[circle.index].id, 'number');
+  go('number');
+  go('sms', { choice: 'back' });
+  assert.equal(game.round.state.steps[game.round.state.index].id, 'number');
+  go('number');
+  go('sms', { choice: 'send' });
+  assert.deepEqual([game.round.state.outcome, game.round.state.choice], ['trapped', 'send']);
+});
+
+test('levels 3 and 4 never tell the player what was taken', () => {
+  // The player would run away. It is said once, at the very end.
+  for (const level of [LEVELS[2], LEVELS[3]]) {
+    for (const ending of Object.values(level.versions.phone.endings)) assert.equal(ending.chip ?? ending.gift ?? ending.scene, undefined);
+  }
 });
 
 test('level 4: one photo ends in the trap, and so does the number of the card', () => {
@@ -269,7 +272,7 @@ test('every choice of every level leads somewhere, and every trap has an ending'
       assert.ok(ends.length > 0);
       for (const choice of ends) {
         const ending = endingOf(version, choice);
-        assert.ok(ending?.note && (ending.chip || ending.scene?.last || level.look === 'ai') && ending.gave && ending.console.length > 2, `${level.id} ${choice}`);
+        assert.ok(ending?.note && ending.gave && ending.console.length > 2, `${level.id} ${choice}`);
       }
     }
   }
