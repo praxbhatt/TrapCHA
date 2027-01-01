@@ -6,7 +6,7 @@ import { h, icon } from './dom.js';
 import { DEMO_TEXT } from './config.js';
 import { TILES } from './levels.js';
 import { clock } from './replay.js';
-import { currentStep, isAsking, lastStep } from './round.js';
+import { busyStep, currentStep, isAsking } from './round.js';
 
 const SITE = 'results.campus.example';
 const keys = (a, b) => [h('kbd', {}, a), h('span', { class: 'plus' }, '+'), h('kbd', {}, b)];
@@ -21,11 +21,11 @@ const ASK = {
       { steps: ['paste', 'run'], text: 'Paste the code, then OK', button: () => keys('Ctrl', 'V'), to: 'paste', label: 'On-screen keys Ctrl + V: paste the code' },
     ],
   },
-  phone: { intro: 'Images matched. Tap Allow to finish.', rows: [] },
+  phone: { intro: 'Images matched. Answer the box below to finish.', rows: [] },
 };
 const LAST_STEP = 'Only one step left. Do not close this page.';
 
-export function createTrapView({ device, timings, onStep = () => {}, onBlock = () => {}, live = true }) {
+export function createTrapView({ device, timings, onStep = () => {}, live = true }) {
   const ask = ASK[device];
   // Every control that takes a step is listed here, so that the view
   // can enable exactly one step at a time.
@@ -54,8 +54,9 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
   }));
   const setTile = (el, on) => el.setAttribute('aria-checked', String(on));
   const grid = h('div', { class: 'images__grid', role: 'group', 'aria-label': 'Nine images' });
+  const imagesAsk = h('span', {}, '');
   const images = h('div', { class: 'images', hidden: true },
-    h('p', { class: 'images__ask' }, 'Select all images with a ', h('strong', {}, 'bicycle')),
+    h('p', { class: 'images__ask' }, imagesAsk, h('strong', {}, 'bicycle')),
     grid,
     control('images', h('button', { type: 'button', class: 'images__btn', 'data-step': 'images' }, 'Verify')));
 
@@ -130,10 +131,15 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
       h('span', { class: 'sim' }, 'simulated'),
       h('p', {}, icon('bell', 26), h('span', {}, h('strong', {}, SITE), ' wants to send you notifications')),
       h('div', { class: 'permission__btns' },
-        h('button', { type: 'button', class: 'permission__btn', 'data-block': true, onclick: () => shown && isAsking(shown) && onBlock() }, 'Block'),
-        control('allow', h('button', { type: 'button', class: 'permission__btn', 'data-step': 'allow' }, 'Allow'))));
+        h('button', { type: 'button', class: 'permission__btn', 'data-block': true, onclick: () => onStep('permission', { button: 'block' }) }, 'Block'),
+        control('permission', h('button', { type: 'button', class: 'permission__btn', 'data-step': 'permission' }, 'Allow'))));
     el = h('div', { class: 'scene scene--phone' }, h('div', { class: 'addr' }, SITE), portal, permission);
   }
+
+  // Only a drawing. Nothing is ever downloaded.
+  const download = h('div', { class: 'download', hidden: true }, icon('download', 20),
+    h('span', {}, 'Downloading file…', h('i', {})), h('span', { class: 'sim' }, 'simulated'));
+  el.append(download);
 
   if (!live) {
     el.inert = true;
@@ -141,6 +147,7 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
   }
 
   let shown = null;
+  let drawnTiles = null;
 
   return {
     el,
@@ -152,11 +159,11 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
       const before = shown;
       shown = state;
       const now = currentStep(state);
-      const last = lastStep(state);
+      const working = busyStep(state);
       const place = (id) => state.steps.findIndex((x) => x.id === id);
       const done = (id) => place(id) !== -1 && place(id) < state.index;
-      const choosing = (now?.id === 'images' && !state.busy) || (state.busy && last?.id === 'images');
-      const asked = done('images') && !(state.busy && last?.id === 'images');
+      const choosing = working ? working.id === 'images' : now?.id === 'images';
+      const asked = done('images') && !choosing;
 
       for (const [step, c] of controls) {
         const enabled = now?.id === step && !state.busy;
@@ -165,10 +172,17 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
         c.classList.toggle('is-next', enabled);
       }
 
-      box.setAttribute('aria-checked', String(done('images') && asked));
-      box.classList.toggle('is-checking', state.busy && last?.id === 'tick');
+      box.setAttribute('aria-checked', String(asked));
+      box.classList.toggle('is-checking', working?.id === 'tick');
 
-      if (grid.childElementCount === 0 && state.tiles.length) grid.append(...state.tiles.map((id) => tiles.get(id)).filter(Boolean));
+      if (state.tiles !== drawnTiles) {
+        // A new order, at the start and after every wrong try.
+        drawnTiles = state.tiles;
+        tiles.forEach((t) => setTile(t, false));
+        grid.replaceChildren(...state.tiles.map((id) => tiles.get(id)).filter(Boolean));
+      }
+      imagesAsk.textContent = state.tries > 0 ? 'Try again. All images with a' : 'Select all images with a';
+      images.classList.toggle('is-retry', state.tries > 0);
       images.hidden = !choosing;
       if (!live) tiles.forEach((t, id) => setTile(t, state.picked.includes(id)));
 
@@ -185,10 +199,14 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
       intro.textContent = hurry ? LAST_STEP : ask.intro;
       intro.classList.toggle('is-trick', hurry);
 
-      const message = state.outcome === 'trapped' ? 'Thank you. You are verified.' : state.busy ? last.busyText : isAsking(state) ? intro.textContent : '';
+      const again = choosing && !working && state.tries > 0;
+      const message = state.outcome === 'trapped' ? 'Thank you. You are verified.'
+        : working ? working.busyText
+          : again ? 'Try again. Select every image with a bicycle, and nothing else.'
+            : isAsking(state) ? intro.textContent : '';
       if (status.textContent !== message) status.textContent = message;
       // The intro already shows this on screen, so the copy is for screen readers.
-      status.classList.toggle('sr-only', message === intro.textContent);
+      status.classList.toggle('sr-only', again || message === intro.textContent);
 
       if (runBox) {
         runBox.hidden = !done('open_run');
@@ -197,8 +215,10 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
       if (permission) {
         // In the replay it stays, so that the tap on it can be seen.
         const tapped = !live && state.outcome === 'trapped';
-        permission.hidden = !tapped && (now?.id !== 'allow' || state.busy);
+        permission.hidden = !tapped && (now?.id !== 'permission' || state.busy);
       }
+
+      download.hidden = state.outcome !== 'trapped';
 
       // Move the keyboard to the new thing when one opens.
       if (live && before) {
@@ -206,7 +226,7 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
         const was = (id) => before.index > place(id);
         if (before.busy && !state.busy) {
           if (now?.id === 'images') focus(grid.firstElementChild);
-          else if (now?.id === 'allow') focus(permission);
+          else if (now?.id === 'permission') focus(permission);
           else if (now) focus(controls.get(now.id));
         } else if (runBox && done('paste') && !was('paste')) focus(controls.get('run'));
         else if (runBox && done('open_run') && !was('open_run')) focus(field);
@@ -235,9 +255,10 @@ export function createTrapView({ device, timings, onStep = () => {}, onBlock = (
     },
 
     /** The replay marks the spot the player used. */
-    mark(step) {
+    mark({ step, button }) {
       el.querySelectorAll('.was-tapped').forEach((x) => x.classList.remove('was-tapped'));
-      controls.get(step)?.classList.add('was-tapped');
+      const target = button === 'block' ? el.querySelector('[data-block]') : controls.get(step);
+      target?.classList.add('was-tapped');
     },
   };
 }

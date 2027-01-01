@@ -3,7 +3,7 @@
 import { RULES, SIGNALS, TIMINGS } from './config.js';
 import { copyDemoText } from './clipboard.js';
 import { h, icon, reducedMotion } from './dom.js';
-import { getLevel, gradeImages, shuffleTiles } from './levels.js';
+import { getLevel, shuffleTiles } from './levels.js';
 import { createRoom } from './room.js';
 import { createRound, currentStep, isAsking } from './round.js';
 import { createSensor } from './sensor.js';
@@ -38,7 +38,7 @@ function playRound() {
   const startedAt = now();
 
   const view = createTrapView({
-    device, timings: TIMINGS, onStep: takeStep, onBlock: () => round.callScam('block'),
+    device, timings: TIMINGS, onStep: takeStep,
   });
   const scam = h('button', { type: 'button', class: 'btn btn--scam', onclick: () => round.callScam() }, 'This is a scam');
   const fine = h('button', { type: 'button', class: 'btn btn--fine', onclick: () => {
@@ -58,7 +58,7 @@ function playRound() {
   });
 
   const round = createRound({
-    version, tiles: shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now, timers,
+    version, shuffle: () => shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now, timers,
     onChange(state, event) {
       view.update(state);
       view.tick(state, event.t);
@@ -68,19 +68,19 @@ function playRound() {
     },
   });
 
-  async function takeStep(id) {
+  async function takeStep(id, data = {}) {
     if (over || copying || currentStep(round.state)?.id !== id || round.state.busy) return;
     const fastMs = sensor.stepTaken();
-    const take = (data) => {
+    const take = (extra) => {
       // The step comes first, then the scammer notices how quick it was.
-      if (round.step(id, data) && fastMs !== null) round.signal(SIGNALS.FAST, { ms: fastMs });
+      if (round.step(id, extra) && fastMs !== null) round.signal(SIGNALS.FAST, { ms: fastMs });
     };
     if (id === 'images') {
-      take(gradeImages(view.picks()));
+      take({ picked: view.picks() });
       return;
     }
     if (id !== 'copy') {
-      take();
+      take(data);
       return;
     }
     // This runs straight from the player's tap, which is when browsers allow it.

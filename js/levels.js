@@ -31,7 +31,7 @@ export function shuffleTiles(random) {
   return ids;
 }
 
-/** How good the answer was. A fake CAPTCHA never looks at this. We do, for the replay. */
+/** Checks the chosen images. Anything that is not one of ours is ignored. */
 export function gradeImages(picked) {
   const chosen = new Set(picked);
   return {
@@ -62,29 +62,35 @@ export const LEVELS = freeze([
         tricks: ['timer', 'crowd', 'last', 'skip'],
         giveaway: 'Choosing images is normal. Copying text and running it on your computer is not. No real CAPTCHA needs that.',
         trappedNote: 'In a real attack, the pasted text is a command, and pressing OK starts it. Here, nothing ran.',
-        aftermath: null,
+        aftermath: [
+          'OK pressed, my pasted text is running',
+          'it fetches a file in the background',
+          { file: 'verify_update.demo' },
+          'file saved',
+          'file started, the victim sees nothing',
+        ],
         source: {
           text: 'In November 2025, Push Security described a scam page that used both a countdown timer and a “users verified in the last hour” counter.',
           href: 'https://pushsecurity.com/blog/the-most-advanced-clickfix-yet/',
         },
       },
       phone: {
-        steps: [TICK, IMAGES, { id: 'allow', busyMs: 0, trap: true }],
+        steps: [TICK, IMAGES, { id: 'permission', busyMs: 0, trap: true }],
         // Only one unsafe step, so there is nothing to skip.
         tricks: ['timer', 'crowd', 'last'],
-        giveaway: 'Choosing images is normal. Tapping Allow to prove you are human is not. Notifications prove nothing.',
-        trappedNote: 'In a real scam, this site could now send you messages like these. Here, nothing was allowed.',
-        aftermath: {
-          title: 'Later, on the victim’s phone',
-          notes: [
-            { from: 'Bank alert', text: 'Your account closes today. Tap to stop it.' },
-            { from: 'Phone security', text: '5 viruses found. Tap to clean.' },
-            { from: 'Lucky draw', text: 'You won ₹25,000. Claim in 10 minutes.' },
-          ],
-        },
+        giveaway: 'Choosing images is normal. A permission box is not part of any human check.',
+        trappedNote: 'In a real scam, that tap could start a download. The file does its harm once it is opened. Here, nothing was downloaded.',
+        blockedNote: 'You tapped Block, but the page itself drew that box, so both buttons did the same thing. The Block button of your own browser is safe. On a page like this, close the page.',
+        aftermath: [
+          'tap received: {button}',
+          'I drew that box, both buttons are mine',
+          { file: 'verify_update.demo' },
+          'file saved in Downloads',
+          'now I wait for them to open it',
+        ],
         source: {
-          text: 'In its October 2026 guide, ESET lists being asked to click “allow” for notifications as a sign of a fake CAPTCHA.',
-          href: 'https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix',
+          text: 'Netskope describes fake CAPTCHA pages that trick people into enabling notifications or downloading malware.',
+          href: 'https://threatlabs.netskope.com/library/malware/fakecaptcha',
         },
       },
     },

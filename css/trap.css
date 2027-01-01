@@ -133,11 +133,19 @@ kbd { display: inline-block; min-width: 30px; padding: 2px 7px; border-radius: 6
 .permission__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .permission__btn { min-height: 48px; border: 0; border-radius: 12px; background: #e3edea; color: var(--trust); font-weight: 750; }
 
+/* The fake download the player sees for a moment */
+.download { position: absolute; inset: 8px 12px auto; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px #0f2b2760; animation: drop .3s ease-out; }
+.download > span:first-of-type { flex: 1; }
+.download i { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: #8fe0cf; transform-origin: 0 50%; animation: load 1.6s linear; }
+.download .sim { background: #fff; color: var(--ink); }
+.scene--laptop .download { inset: auto 24px 56px auto; width: 330px; }
+
 /* Nine images */
 .check.is-choosing { width: fit-content; padding: 10px; }
 .check.is-choosing > :is(h2, .check__lead, .check__box) { display: none; }
 .images { --side: min(300px, 88vw - 30px, 46svh); width: var(--side); }
 .images__ask { padding: 10px 14px; background: #174d6b; color: #fff; font-size: 15px; line-height: 1.25; border-radius: 7px 7px 0 0; }
+.images.is-retry .images__ask { background: #a62a12; }
 .images__ask strong { display: block; font-size: 23px; font-weight: 800; }
 .images__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 5px 0; }
 .tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px; background: url(../img/tiles.jpg) 0 0 / 300% 300%; }

@@ -66,17 +66,27 @@
 .card.is-played { border: 1.5px solid var(--hot); background: var(--hot); color: #1b0a06; animation: play .45s cubic-bezier(.2, .9, .3, 1.3); }
 @keyframes play { from { transform: translateY(-14px) rotate(-4deg); } }
 
-/* After the tap: fake messages on the victim's phone */
+/* After the last tap: a made-up console */
 .room__floor { position: relative; }
-.room__floor .after { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; padding: 18px; border-radius: 16px; background: #150e10f2; border: 1px solid var(--edge); animation: fade .3s; }
-.after h2 { font-size: 19px; margin-bottom: 12px; }
-.after ul { display: grid; gap: 10px; }
-.message { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #f8ecea; color: #2a1512; line-height: 1.35; animation: drop .4s cubic-bezier(.2, .9, .3, 1.25); }
-.message .icon { color: #c8321a; }
-.message strong, .message span { display: block; }
-.message span { font-size: 15px; }
-.result__side .after { margin-bottom: 24px; }
-.result__side .message { padding: 12px 14px; border: 0; }
+.after { font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace; }
+.room__floor .after { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; padding: 20px; border-radius: 16px; background: #0c0708f5; border: 1px solid var(--hot); animation: fade .3s; }
+.after h2 { margin-bottom: 12px; font: 750 19px/1.3 Archivo, system-ui, sans-serif; }
+.after ol { display: grid; gap: 9px; }
+.after li { padding: 0 0 0 20px; border: 0; position: relative; font-size: 15px; line-height: 1.45; color: #ffd9cf; animation: note .2s ease-out; }
+.after li::before { content: '>'; position: absolute; left: 0; color: var(--hot); }
+.after__load { display: grid; gap: 7px; }
+.after__bar { height: 12px; border: 1px solid var(--hot); border-radius: 3px; overflow: hidden; }
+.after__bar i { display: block; height: 100%; background: var(--hot); transform-origin: 0 50%; animation: load 1.6s cubic-bezier(.3, .1, .4, 1); }
+@keyframes load { from { transform: scaleX(0); } 35% { transform: scaleX(.3); } 60% { transform: scaleX(.72); } }
+.after p { margin-top: 14px; font: 14px/1.4 Archivo, system-ui, sans-serif; color: var(--dim); }
+.result__side .after { margin-bottom: 24px; padding: 16px; border: 1px solid var(--edge); border-radius: 14px; background: #0c0708; }
+.result__side .after li { padding: 0 0 0 20px; border: 0; }
+
+@media (min-width: 820px) {
+  .room__floor .after { padding: 32px 48px; }
+  .room__floor .after h2 { font-size: 26px; }
+  .room__floor .after li { font-size: 18px; }
+}
 
 /* Buttons */
 .room .btn { border-color: var(--text); background: none; color: var(--text); }

@@ -30,6 +30,7 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
   const version = level.versions[device];
   const lines = buildReplay(events, timings);
   const escaped = events.at(-1)?.type === EVENT.SCAM;
+  const blocked = events.at(-1)?.button === 'block';
   const wroteClipboard = events.some((e) => e.type === EVENT.STEP && e.clipboard === 'written');
 
   let state = initialState(version);
@@ -80,7 +81,10 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
     pace = fast ? 2.5 : 1;
     player.setSpeed(pace);
   } }, 'Speed up');
-  const skip = h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => (afterId === null ? player.skip() : finish()) }, 'Skip to result');
+  const skip = h('button', { type: 'button', class: 'btn btn--ghost', onclick: () => {
+    player.skip(); // shows every line that is left
+    finish();
+  } }, 'Skip to result');
   const controls = h('div', { class: 'room__controls' }, speed, skip);
 
   // --- the result ---
@@ -93,7 +97,7 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
   const result = h('section', { class: 'result', hidden: true },
     h('div', { class: 'result__main' },
       headline,
-      h('p', { class: 'result__time' }, escaped ? `You called it at ${total}. ${escapedNote}` : `It took ${total}. ${version.trappedNote}`),
+      h('p', { class: 'result__time' }, escaped ? `You called it at ${total}. ${escapedNote}` : `It took ${total}. ${blocked ? version.blockedNote : version.trappedNote}`),
       h('p', { class: 'result__lesson' }, LESSON),
       h('button', { type: 'button', class: 'btn btn--main', onclick: onAgain }, icon('again', 22), 'Play again')),
     h('div', { class: 'result__side' },
@@ -106,12 +110,14 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
         h('a', { href: version.source.href, target: '_blank', rel: 'noopener noreferrer' }, 'Read their report')),
       h('p', { class: 'result__credits' }, `Photos, cropped, CC BY 2.0: ${TILES.map((t) => t.by).join(', ')}.`)));
 
-  // --- what one tap leads to (phone): fake messages, one after another ---
-  const aftermath = escaped ? null : version.aftermath;
-  const messages = (aftermath?.notes ?? []).map((n) =>
-    h('li', { class: 'message', hidden: true }, icon('bell', 22), h('div', {}, h('strong', {}, n.from), h('span', {}, n.text))));
-  const after = aftermath && h('section', { class: 'after', hidden: true, 'aria-label': 'Simulated messages' },
-    h('h2', {}, aftermath.title), h('ul', { role: 'log' }, messages));
+  // --- what the last tap set off: a made-up console, line by line ---
+  const lineFor = (item) => (typeof item === 'string'
+    ? h('li', { hidden: true }, item.replace('{button}', blocked ? 'Block' : 'Allow'))
+    : h('li', { class: 'after__load', hidden: true }, h('span', {}, item.file), h('span', { class: 'after__bar' }, h('i'))));
+  const steps = escaped ? [] : version.aftermath.map((item) => ({ el: lineFor(item), ms: typeof item === 'string' ? timings.aftermathGapMs : timings.aftermathLoadMs }));
+  const after = escaped ? null : h('section', { class: 'after', hidden: true, 'aria-label': 'What happened behind the page (simulated)' },
+    h('h2', {}, 'Behind the page'), h('ol', { role: 'log' }, steps.map((x) => x.el)),
+    h('p', {}, 'Simulation. No file was downloaded.'));
 
   const title = h('h1', { class: 'room__title', tabindex: '-1' }, 'The scammer’s side');
   const el = h('main', { class: `room room--${device}` },
@@ -136,7 +142,7 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
       view.update(state);
       view.tick(state, line.t);
       const step = line.events.find((e) => e.type === EVENT.STEP);
-      if (step) view.mark(step.step);
+      if (step) view.mark(step);
 
       mood.textContent = moodOf(line, state);
       time.textContent = line.clock;
@@ -152,14 +158,15 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
   });
 
   function playAfter(i) {
-    const wait = i === 0 ? timings.replayEndHoldMs : i < messages.length ? timings.aftermathGapMs : timings.aftermathHoldMs;
+    // Wait for the line before this one, then show it.
+    const wait = i === 0 ? timings.replayEndHoldMs : i < steps.length ? steps[i - 1].ms : timings.aftermathHoldMs;
     afterId = timers.set(() => {
-      if (i >= messages.length) {
+      if (i >= steps.length) {
         finish();
         return;
       }
       after.hidden = false;
-      messages[i].hidden = false;
+      steps[i].el.hidden = false;
       playAfter(i + 1);
     }, wait / pace);
   }
@@ -168,8 +175,8 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
     if (afterId !== null) timers.clear(afterId);
     afterId = null;
     if (after) {
-      // The messages stay on the result, next to the explanation.
-      messages.forEach((m) => { m.hidden = false; });
+      // The console stays on the result, next to the explanation.
+      steps.forEach((x) => { x.el.hidden = false; });
       after.hidden = false;
       result.querySelector('.result__side').prepend(after);
     }

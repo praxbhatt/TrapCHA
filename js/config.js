@@ -25,7 +25,7 @@ export const TIMINGS = Object.freeze({
 
   // Scene changes
   clipboardWaitMs: 500, // stop waiting for the clipboard after this
-  endHoldMs: 900, // pause on the last screen before the flip
+  endHoldMs: 1700, // the "download" is seen for this long before the flip
   flipMs: 900,
 
   // Replay. Real gaps are squeezed between these two values.
@@ -34,8 +34,9 @@ export const TIMINGS = Object.freeze({
   replayMaxTotalMs: 13000,
   replayFloorGapMs: 450, // never faster than this at normal speed
   replayEndHoldMs: 1100,
-  aftermathGapMs: 800, // between the fake notifications
-  aftermathHoldMs: 1900,
+  aftermathGapMs: 700, // between the lines of the fake console
+  aftermathLoadMs: 1700, // the fake progress bar
+  aftermathHoldMs: 2000,
 });
 
 // Adaptive rules: plain data, read from top to bottom.

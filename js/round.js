@@ -3,6 +3,7 @@
 //   createRound()  joins the engine, the recorder and the reducer.
 
 import { createEngine } from './engine.js';
+import { gradeImages } from './levels.js';
 import { createRecorder, EVENT } from './recorder.js';
 
 export function initialState(version) {
@@ -12,6 +13,8 @@ export function initialState(version) {
     busy: false,
     tiles: Object.freeze([]), // order of the nine images
     picked: Object.freeze([]), // images the player chose
+    retry: null, // wrong images are being "checked": {tiles} for the next try
+    tries: 0, // how many times the images were wrong
     tricks: Object.freeze([]), // [{trick, t}]
     timerEnded: false,
     outcome: null, // null | 'trapped' | 'escaped'
@@ -34,8 +37,17 @@ export function reduce(state, event) {
       const picked = event.picked ? Object.freeze([...event.picked]) : state.picked;
       return next({ index, picked, busy: step.busyMs > 0 });
     }
+    case EVENT.RETRY:
+      if (state.busy || state.steps[state.index]?.id !== 'images') return state;
+      return next({
+        busy: true,
+        picked: Object.freeze([...event.picked]),
+        retry: Object.freeze({ tiles: Object.freeze([...event.tiles]) }),
+      });
     case EVENT.READY:
-      return state.busy ? next({ busy: false }) : state;
+      if (!state.busy) return state;
+      if (!state.retry) return next({ busy: false });
+      return next({ busy: false, retry: null, tries: state.tries + 1, tiles: state.retry.tiles, picked: Object.freeze([]) });
     case EVENT.TRICK:
       if (state.tricks.some((x) => x.trick === event.trick)) return state;
       return next({
@@ -56,12 +68,15 @@ export const currentStep = (state) => (state.outcome ? null : (state.steps[state
 /** True while the page is asking for the unsafe thing. */
 export const isAsking = (state) => !state.busy && currentStep(state)?.trap === true;
 export const lastStep = (state) => state.steps[state.index - 1] ?? null;
+/** The step the page is pretending to work on. */
+export const busyStep = (state) => (!state.busy ? null : state.retry ? state.steps[state.index] : lastStep(state));
 
 /**
  * timers: { set(fn, ms) -> id, clear(id) }, passed in so that tests control time.
+ * shuffle() gives a new order for the nine images.
  * onChange(state, event) runs after every event that was recorded.
  */
-export function createRound({ version, tiles = [], rules, timings, now, timers, onChange = () => {} }) {
+export function createRound({ version, shuffle, rules, timings, now, timers, onChange = () => {} }) {
   const engine = createEngine(rules);
   const recorder = createRecorder(now);
   const pending = new Set();
@@ -91,13 +106,22 @@ export function createRound({ version, tiles = [], rules, timings, now, timers, 
   const canUse = (trick) =>
     version.tricks.includes(trick) && (trick !== 'skip' || state.index < state.steps.length - 1);
 
-  commit(EVENT.START, { tiles: Object.freeze([...tiles]) });
+  commit(EVENT.START, { tiles: Object.freeze(shuffle()) });
 
   return {
-    /** The player did what the page asked. Returns false when it is not that step's turn. */
+    /** The player did what the page asked. Returns false when it was not accepted. */
     step(id, data = {}) {
       const step = currentStep(state);
       if (!step || state.busy || step.id !== id) return false;
+      if (id === 'images') {
+        // The images are really checked: all bicycles, and nothing else.
+        const grade = gradeImages(data.picked ?? []);
+        if (grade.wrong + grade.missed > 0) {
+          if (commit(EVENT.RETRY, { ...grade, tiles: Object.freeze(shuffle()) })) later(() => commit(EVENT.READY), step.busyMs);
+          return false;
+        }
+        data = { picked: grade.picked };
+      }
       const done = commit(EVENT.STEP, { ...data, step: id });
       if (done && state.busy) later(() => commit(EVENT.READY), step.busyMs);
       return done;
@@ -113,9 +137,8 @@ export function createRound({ version, tiles = [], rules, timings, now, timers, 
       if (decision.trick === 'timer') later(() => commit(EVENT.TIMER_END), timings.countdownMs);
       return decision;
     },
-    /** how: the scam button, or Block on the fake permission box. */
-    callScam(how = 'button') {
-      return state.outcome ? false : commit(EVENT.SCAM, { how });
+    callScam() {
+      return state.outcome ? false : commit(EVENT.SCAM);
     },
     /** Stop everything, for example when the player leaves the screen. */
     dispose: stopTimers,

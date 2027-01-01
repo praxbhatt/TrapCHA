@@ -4,16 +4,19 @@
 
 export const EVENT = Object.freeze({
   START: 'start', // {tiles} the order of the nine images
-  STEP: 'step', // the player did what the page asked   {step, clipboard?, picked?, wrong?, missed?}
+  STEP: 'step', // the player did what the page asked   {step, clipboard?, picked?, button?}
+  RETRY: 'retry', // wrong images, so the page asks again  {picked, wrong, missed, tiles}
   READY: 'ready', // the page finished its "checking" animation
   SIGNAL: 'signal', // something the sensor noticed       {signal, ms?, how?}
   TRICK: 'trick', // the engine reacted                  {trick, signal, count, rule, reason}
   TIMER_END: 'timer_end',
-  SCAM: 'scam', // the player said no             {how: 'button' | 'block'}
+  SCAM: 'scam', // the player pressed "This is a scam"
 });
 
 const TYPES = new Set(Object.values(EVENT));
-const MAX_EVENTS = 200;
+const MAX_EVENTS = 400;
+// These can repeat for ever, so only they stop at the limit. A round can always go on and end.
+const REPEATABLE = new Set([EVENT.SIGNAL, EVENT.TRICK, EVENT.RETRY]);
 
 export function createRecorder(now) {
   if (typeof now !== 'function') throw new TypeError('recorder needs a clock');
@@ -25,7 +28,7 @@ export function createRecorder(now) {
       if (!TYPES.has(type)) throw new Error(`unknown event: ${type}`);
       if (events.length === 0 && type !== EVENT.START) throw new Error('a round begins with start');
       if (events.length > 0 && type === EVENT.START) throw new Error('round already started');
-      if (events.length >= MAX_EVENTS) return null;
+      if (events.length >= MAX_EVENTS && REPEATABLE.has(type)) return null;
 
       const clock = now();
       if (origin === null) origin = clock;
