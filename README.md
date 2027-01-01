@@ -15,7 +15,8 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 1. **Start.** One button.
 2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
 3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. On a phone: answer a simulated notification box. The page drew that box, so Allow and Block do the same thing. Only "This is a scam" gets the player out. "This is a scam" and "Looks fine, continue" are always visible.
-4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
+4. **More levels.** The next level starts at once, on the same page, as in one real visit. Calling a scam does not end it: the page changes its story.
+5. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
 
 ### The levels are one story
 
@@ -24,7 +25,7 @@ Each level starts with more trust than the one before, and asks for more.
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
 - **Level 2, the virus warning.** "Malicious code detected. Update your browser." The warning names the file from Level 1, if the player was trapped there. *Update browser* sends a picture called `browser-update.apk.jpg` on phones and `browser-update-setup.jpg` on laptops. *Not now* leads to a second road, a "Browser Shield", which is also a trap and sends its own picture, `browser-shield.apk.jpg` or `browser-shield-setup.jpg`. Only "This is a scam" gets the player out.
 
-To open Level 2 directly, add `#level-2` to the address and press Start.
+To start at Level 2, add `#level-2` to the address and press Start.
 
 Everything that happens in a round is stored as one event in a timeline. The live screen and the replay are both drawn from those events by the same function, so the replay can only show what really happened.
 
