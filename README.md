@@ -10,7 +10,7 @@ The bait is a made-up offer, "AI Student Pass: Premium AI, free for 12 months". 
 
 TrapCHA trains people. It does **not** detect or block scam websites.
 
-**Status:** Levels 1 and 2 are built, each in a phone and a laptop version.
+**Status:** Levels 1, 2 and 3 are built, each in a phone and a laptop version.
 
 ## How it works
 
@@ -26,8 +26,9 @@ Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
 - **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. Anything typed there is accepted, right or wrong. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only "This is a scam" gets the player out.
+- **Level 3, the phone number.** The key must be "activated", one per student, so the page asks for a mobile number. On the chat app road, the page shows a code and a simulated chat app asks for it: typing it in would link the scammer's device. On the SMS road, a simulated message brings the chat app's login code, which says "do not share", and the page asks for it. Then "Key activated", and messages from friends and Mom show what the scammer did with the account. Both roads are traps. Only "This is a scam" gets the player out.
 
-To start at Level 2, add `#level-2` to the address and press Start.
+To start at a later level, add `#level-2` or `#level-3` to the address and press Start.
 
 Everything that happens in a round is stored as one event in a timeline. The live screen and the replay are both drawn from those events by the same function, so the replay can only show what really happened.
 
@@ -73,6 +74,8 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - The only files ever sent are three plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
 - Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.
 - The second website has two login fields, so that it feels real. No code reads them, nothing is sent or stored, and they are emptied when the round ends. Tests check this.
+- Level 3 has a phone number field and two code fields. No code reads them either. The browser only tells the page whether a field is empty, or whether it matches the made-up code. Any text works as a number, so nobody has to type a real one.
+- No message is sent, no chat app is opened and no device is linked in Level 3. The phone, the messages and the names are drawn by the page.
 - No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - "Safe simulation" stays visible on every trap screen.
@@ -104,6 +107,7 @@ npm run stamp
 
 - No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.
 - The story around the download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
+- Level 3 is simplified. A real chat app may show more warnings before it links a device, and the page checks nothing about the number.
 - The Block button of a real browser prompt is safe. Only the box drawn by the page is not. The result screen says this too.
 - The automatic tests use Chromium only. Safari and Firefox are not tested.
 - "Leaving the tab" is tested with an imitated browser event.
@@ -114,6 +118,8 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 
 ## Sources
 
+- Gen, 15 December 2025, [GhostPairing Attacks](https://www.gendigital.com/blog/insights/research/ghostpairing-whatsapp-attack): fake pages ask for a phone number, show a pairing code, and get people to type it into their chat app. The accounts then send the same lure to friends.
+- OpenAI, [phone verification](https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like), read on 1 January 2027: a real AI service also asks for a phone number before the first API key. This is why the step in Level 3 feels normal.
 - Island, 12 November 2026, [TypoPrompting](https://www.island.io/blog/typoprompting-from-ai-typos-to-malware): 186 lookalike domains of 27 AI brands, some leading to ClickFix pages.
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
 - Netskope Threat Labs, [FakeCaptcha](https://threatlabs.netskope.com/library/malware/fakecaptcha): fake CAPTCHA pages trick people into enabling notifications or downloading malware.
