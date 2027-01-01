@@ -18,3 +18,15 @@ Order: left to right, top to bottom.
 | 7 | [Yellow stripe](https://www.flickr.com/photos/31216636@N00/20454161022) | David Evers |
 | 8 | [Stop!](https://www.flickr.com/photos/barto/62400988) | barto |
 | 9 | [Auxiliar Capitan Jano](https://www.flickr.com/photos/aherrero/1715774406) | aherrero |
+
+## The surprise picture
+
+`surprise-from-the-scammer.jpg` uses four more photos from the same source, under the same licence,
+cropped and with captions added.
+
+| | Photo | Photographer |
+| --- | --- | --- |
+| 1 | [DSC01551.jpg](https://www.flickr.com/photos/mayuki/15837810787) | Mayuki Sawatari |
+| 2 | [Yoshi 3](https://www.flickr.com/photos/thecrazyfilmgirl/3209962531) | thecrazyfilmgirl |
+| 3 | [Meahh!](https://www.flickr.com/photos/bitterjug/4867832109) | Mark Skipper |
+| 4 | [WR - Great Horned Owl 4](https://www.flickr.com/photos/vastateparksstaff/5761398799) | Virginia State Parks |
