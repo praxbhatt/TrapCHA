@@ -4,10 +4,10 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=9410bfa09e';
-import { h, icon } from '../dom.js?v=9410bfa09e';
-import { answerLines, QUESTIONS } from '../levels.js?v=9410bfa09e';
-import { put } from './site.js?v=9410bfa09e';
+import { buzz } from '../alerts.js?v=ae03171a9c';
+import { h, icon } from '../dom.js?v=ae03171a9c';
+import { answerLines, QUESTIONS } from '../levels.js?v=ae03171a9c';
+import { put } from './site.js?v=ae03171a9c';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
@@ -23,6 +23,7 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
   const field = h('textarea', { class: 'ai__field', rows: 1, required: true, autocomplete: 'off', placeholder: 'Ask me anything', 'aria-label': 'Your question' });
   const send = control('ask', h('button', { type: 'button', class: 'ai__send', 'aria-label': 'Send' }, icon('send', 24)), 'send');
   field.addEventListener('keydown', (e) => { 
+    if (e.key === ' ' && field.textLength === 0) e.preventDefault();
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     e.preventDefault();
     send.click();
@@ -58,7 +59,8 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
     overlays: [],
 
     refuses(step, choice) {
-      if (choice !== 'send' || field.validity.valid) return false;
+      // Only the length is looked at, never the words.
+      if (choice !== 'send' || field.textLength >= 2) return false;
       put(hint, 'Write a question, or tap one above.');
       return true;
     },
@@ -67,7 +69,10 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
       const was = at;
       at = state.outcome === 'trapped' ? 'done' : 'ask';
       put(hello, {
-        trapped: 'Hi! Sorry for the long wait. I am your premium AI. What can I do for you?',
+        sendId: 'Hi! Your ID is accepted, and your free year has started. What can I do for you?',
+        sendNumber: 'Hi! Your ID is accepted, and your free year has started. What can I do for you?',
+        sendSelfie: 'Hi! Nice to see you. Your free year has started. What can I do for you?',
+      }[state.road] ?? {
         escaped: 'Hi! No more checks. I am your premium AI, and I am free for you. What can I do for you?',
       }[state.after] ?? 'Hi! I am your premium AI. What can I do for you?');
       warn.hidden = at === 'done' || !state.tricks.some((x) => x.trick === 'last');

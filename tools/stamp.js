@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const list = (dir, end) => readdirSync(new URL(dir, root)).filter((f) => f.endsWith(end)).map((f) => dir + f);
-const files = ['index.html', ...list('js/', '.js'), ...list('js/parts/', '.js'), ...list('css/', '.css')].sort();
+const files = ['index.html', ...list('js/', '.js'), ...list('js/parts/', '.js'), ...list('js/vision/', '.js'), ...list('css/', '.css')].sort();
 
 const clean = (text) => text.replace(/\?v=[0-9a-f]+/g, '');
 const mark = (text, v) => text
-  .replace(/(from '\.{1,2}\/[^'?]+\.js)'/g, `$1?v=${v}'`)
+  .replace(/((?:from |import\()'\.{1,2}\/[^'?]+\.js)'/g, `$1?v=${v}'`)
   .replace(/((?:src|href)="(?:js|css)\/[^"?]+\.(?:js|css))"/g, `$1?v=${v}"`);
 
 export function stamp({ write }) {

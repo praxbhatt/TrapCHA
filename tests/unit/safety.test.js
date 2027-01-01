@@ -8,7 +8,7 @@ import { DEMO_TEXT, LESSON } from '../../js/config.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
-const site = ['index.html', ...['js', 'js/parts', 'css'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.includes('.')).map((f) => `${d}/${f}`))];
+const site = ['index.html', ...['js', 'js/parts', 'js/vision', 'css'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.includes('.')).map((f) => `${d}/${f}`))];
 
 test('the copied text is the harmless demo text', () => assert.equal(DEMO_TEXT, 'TRAPCHA-DEMO-TEXT'));
 
@@ -30,13 +30,23 @@ test('no real company is named on the trap screens', () => {
 test('what is typed into a field is never read; fields can only be filled by us or emptied', () => {
   const code = site.filter((f) => f.endsWith('.js')).map(read).join('\n');
   const fields = [...code.matchAll(/h\('(?:input|textarea|select)', \{([^}]*)\}/g)].map((m) => m[1]);
-  assert.equal(fields.length, 9, 'the simulated Run box, two login fields, the country, the phone number, the code, the photo field (used twice), an ID number and the question for the AI');
+  assert.equal(fields.length, 11, 'the simulated Run box, two login fields, the country, the phone number, the email, two codes, the photo field (used twice), an ID number and the question for the AI');
   assert.equal(fields.filter((f) => /readonly: true/.test(f)).length, 1);
   assert.ok(fields.every((f) => !/name:/.test(f)));
   assert.doesNotMatch(code, /\.value\b(?!\s*=[^=])/);
-  // The browser may say whether a field is empty or matches our own code, and nothing more.
+  // The browser may say whether a field fits its pattern, and how long a text is, and nothing more.
   assert.equal([...code.matchAll(/validity|validationMessage/g)].length, [...code.matchAll(/\.validity\.valid\b/g)].length);
-  assert.doesNotMatch(code, /\.files\b|FileReader|createObjectURL|createImageBitmap|arrayBuffer|selectedIndex|selectedOptions|FormData|valueAsNumber|h\('form'|addEventListener\('(before)?input'|getSelection/);
+  // The country, not the number, is looked up, to know what a number of that country looks like.
+  assert.equal([...code.matchAll(/selectedIndex/g)].length, [...code.matchAll(/\bcountry\.selectedIndex\b/g)].length);
+  assert.doesNotMatch(code, /FileReader|createObjectURL|arrayBuffer|selectedOptions|FormData|valueAsNumber|h\('form'|addEventListener\('(before)?input'|getSelection/);
+});
+
+test('a photo is looked at in one place only, and nothing but one word comes out', () => {
+  const holds = (pattern) => site.filter((f) => f.endsWith('.js') && pattern.test(read(f)));
+  assert.deepEqual(holds(/\.files\b/), ['js/parts/prove.js'], 'only the student check takes a file');
+  assert.deepEqual(holds(/createImageBitmap|getImageData/), ['js/vision/photo.js'], 'only the photo check opens it');
+  assert.doesNotMatch(read('js/parts/prove.js'), /file\.name|lastModified|webkitRelativePath/, 'its name and date do not matter');
+  for (const file of site.filter((f) => f.startsWith('js/vision/'))) assert.doesNotMatch(read(file), /toDataURL|toBlob|convertToBlob|append\(|replaceChildren|console\./, file);
 });
 
 test('every file the site loads is its own, by relative path', () => {

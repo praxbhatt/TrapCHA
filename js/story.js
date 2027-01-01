@@ -47,14 +47,18 @@ export const STORY = Object.freeze({
       return { text: 'Victim opened my page.', why: 'I tell them that their AI only needs to be unlocked.' };
     },
     ready: {
-      number: { text: 'I gave them a code.', why: 'I asked their chat app to link my computer to that number. The code is from there.' },
+      'contact:phone': { text: 'I gave them a code.', why: 'I asked their chat app to link my computer to that number. The code is from there.' },
+      'contact:mail': { text: 'Their photo app sent them a code.', why: 'I tapped “Forgot password?” with their address. The code in that mail is all I need.' },
     },
     steps: {
-      number: { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
+      'contact:phone': { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
+      'contact:mail': { text: 'Victim gave me their email instead.', why: 'They keep their number safe. But most accounts can be opened with an email and a code.' },
       'open:open': { text: 'Victim opened the message.', why: 'It is a real message from their own app. That is why they trust it.' },
-      'open:back': { text: 'Victim changed the number.', why: 'Any number is fine, as long as they type in my code.' },
-      'link:send': { text: 'Victim linked my computer. Done.', why: 'The app said what the code does. Nobody reads that far. I say thank you and go on.' },
+      'open:back': { text: 'Victim went back to change it.', why: 'Number or email, I take both.' },
+      'link:sendLink': { text: 'Victim linked my computer. Done.', why: 'The app said what the code does. Nobody reads that far. I say thank you and go on.' },
       'link:back': { text: 'Victim closed the app.', why: 'My code is still on the page, and the message is still there.' },
+      'code:sendMail': { text: 'Victim gave me the code. Done.', why: 'The mail said “do not share”. Nobody reads that far. I say thank you and go on.' },
+      'code:back': { text: 'Victim went back to change it.', why: 'Number or email, I take both.' },
     },
   },
   'prove-you-study': {

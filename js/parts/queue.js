@@ -3,11 +3,13 @@
 // Nothing here opens another website. The login can be typed, but never leaves the
 // two fields: no code reads them, and they are emptied as soon as the round ends.
 
-import { h, icon } from '../dom.js?v=9410bfa09e';
-import { busyStep, currentStep } from '../round.js?v=9410bfa09e';
+import { h, icon } from '../dom.js?v=ae03171a9c';
+import { busyStep, currentStep } from '../round.js?v=ae03171a9c';
 
 const PLACE = 1482;
 const WAIT_S = 300;
+// Something, an @, and a name with an ending.
+export const EMAIL = '[^\\s@]+@[^\\s@.]+(\\.[^\\s@.]+)*\\.[A-Za-z]{2,}';
 const SECOND_SITE = 'free-ai-keys.example';
 
 const minutes = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -42,12 +44,15 @@ export function queuePart({ level, control, tricks, live }) {
       control('queue', h('button', { type: 'button', class: 'alert__btn' }, 'Get it right now'), 'now')));
 
   // --- the second site: only the address tells that this is another place ---
-  // Empty fields, so it feels like the real thing. Any text signs in, also none.
-  const email = h('input', { class: 'site__field', type: 'email', placeholder: 'you@email.com', autocomplete: 'off', spellcheck: 'false' });
-  const password = h('input', { class: 'site__field', type: 'password', placeholder: 'Password', autocomplete: 'new-password' });
+  // Empty fields, checked like any real form: an address must be an address. Nobody can
+  // know if the password is the right one, so nobody says so.
+  const email = h('input', { class: 'site__field', type: 'email', required: true, pattern: EMAIL, placeholder: 'you@email.com', autocomplete: 'off', spellcheck: 'false' });
+  const password = h('input', { class: 'site__field', type: 'password', required: true, pattern: '.{8,}', placeholder: 'Password', autocomplete: 'new-password' });
   const signIn = control('login', h('button', { type: 'button', class: 'alert__btn' }, 'Sign in'), 'signin');
   // Enter in the password field signs in, like a real form.
   password.addEventListener('keydown', (e) => { if (e.key === 'Enter') signIn.click(); });
+  email.addEventListener('keydown', (e) => { if (e.key === 'Enter') password.focus(); });
+  const siteHint = h('p', { class: 'typed__hint', role: live ? 'alert' : null });
   const siteText = h('p', { class: 'alert__text' }, '');
   const siteSlot = h('div', {});
   const site = h('section', { class: 'site', hidden: true, tabindex: '-1', 'aria-label': `Simulated second website: ${SECOND_SITE}` },
@@ -57,6 +62,7 @@ export function queuePart({ level, control, tricks, live }) {
       siteText,
       h('label', { class: 'site__label' }, h('span', {}, 'Email'), email),
       h('label', { class: 'site__label' }, h('span', {}, 'Password'), password),
+      siteHint,
       siteSlot,
       h('div', { class: 'alert__btns' },
         control('login', h('button', { type: 'button', class: 'alert__btn' }, 'Go back'), 'back'),
@@ -67,6 +73,16 @@ export function queuePart({ level, control, tricks, live }) {
   return {
     card,
     overlays: [line, site],
+
+    /** True when the form is not filled in right. */
+    refuses(step, choice) {
+      if (choice !== 'signin') return false;
+      const [field, text] = !email.validity.valid ? [email, 'Enter a valid email address.']
+        : !password.validity.valid ? [password, 'The password needs at least 8 characters.'] : [null, ''];
+      siteHint.textContent = text;
+      field?.focus({ preventScroll: true });
+      return field !== null;
+    },
 
     update(state, before) {
       const now = currentStep(state);

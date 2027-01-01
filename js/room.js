@@ -4,13 +4,13 @@
 // rounds: [{ device, level, events, offset, size, gift }], in the order played.
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=9410bfa09e';
-import { h, icon } from './dom.js?v=9410bfa09e';
-import { endingOf, HOOK } from './levels.js?v=9410bfa09e';
-import { EVENT } from './recorder.js?v=9410bfa09e';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=9410bfa09e';
-import { initialState, isAsking, reduce } from './round.js?v=9410bfa09e';
-import { createTrapView } from './trap.js?v=9410bfa09e';
+import { LESSON, RULES } from './config.js?v=ae03171a9c';
+import { h, icon } from './dom.js?v=ae03171a9c';
+import { endingOf, HOOK } from './levels.js?v=ae03171a9c';
+import { EVENT } from './recorder.js?v=ae03171a9c';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=ae03171a9c';
+import { initialState, isAsking, reduce } from './round.js?v=ae03171a9c';
+import { createTrapView } from './trap.js?v=ae03171a9c';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 
@@ -212,8 +212,8 @@ export function createRoom({ rounds, timings, timers, onAgain }) {
         h('figcaption', {}, 'The file from the scammer. No file on your device? Tap the picture to save it.')),
       h('ul', {}, facts.map((f) => h('li', {}, f))),
       played.lesson === LESSON ? null : h('p', { class: 'report__lesson' }, played.lesson),
-      h('p', { class: 'report__source' }, h('b', {}, 'This is real. '), version.source.text, ' ',
-        h('a', { href: version.source.href, target: '_blank', rel: 'noopener noreferrer' }, 'Read their report')),
+      h('p', { class: 'report__source' }, h('b', {}, 'This is real. '), (ending?.source ?? version.source).text, ' ',
+        h('a', { href: (ending?.source ?? version.source).href, target: '_blank', rel: 'noopener noreferrer' }, 'Read their report')),
       played.credits ? h('p', { class: 'result__credits' }, played.credits) : null);
   const result = h('section', { class: 'result', hidden: true },
     h('div', { class: 'result__main' },

@@ -183,22 +183,19 @@ test('level 2: while the line is moving, no button works but the scam button doe
   assert.equal(game.round.callScam(), true);
 });
 
-test('level 3: a number, a message, a code, and the trap has closed; there is a way back from each', () => {
-  const game = begin(activate);
-  const go = (id, data) => {
-    assert.equal(game.round.step(id, data), true, id);
-    game.time.advance(2000);
+test('level 3: two roads, a code on each, and the trap has closed; there is a way back from every step', () => {
+  const roads = {
+    sendLink: [['contact', 'phone'], ['open', 'back'], ['contact', 'mail'], ['code', 'back'], ['contact', 'phone'], ['open', 'open'], ['link', 'back'], ['open', 'open'], ['link', 'sendLink']],
+    sendMail: [['contact', 'phone'], ['open', 'open'], ['link', 'back'], ['open', 'back'], ['contact', 'mail'], ['code', 'sendMail']],
   };
-  go('number');
-  go('open', { choice: 'back' });
-  assert.equal(game.round.state.steps[game.round.state.index].id, 'number');
-  go('number');
-  go('open', { choice: 'open' });
-  go('link', { choice: 'back' });
-  assert.equal(game.round.state.steps[game.round.state.index].id, 'open');
-  go('open', { choice: 'open' });
-  go('link', { choice: 'send' });
-  assert.deepEqual([game.round.state.outcome, game.round.state.choice], ['trapped', 'send']);
+  for (const [end, taps] of Object.entries(roads)) {
+    const game = begin(activate);
+    for (const [id, choice] of taps) {
+      assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`);
+      game.time.advance(2000);
+    }
+    assert.deepEqual([game.round.state.outcome, game.round.state.choice], ['trapped', end]);
+  }
 });
 
 test('levels 3 and 4 never tell the player what was taken', () => {

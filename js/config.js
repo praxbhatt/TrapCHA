@@ -31,7 +31,7 @@ export const TIMINGS = Object.freeze({
 
   // Levels 3 and 4
   messageDelayMs: 1300, // a message needs a moment to arrive
-  checkMs: 1200, // level 4: "Checking…"
+  resendMs: 30000, // "Resend in 00:30"
   // Level 5: the answer comes line by line
   answer: Object.freeze({
     firstMs: 1500, // "typing…"

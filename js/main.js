@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=9410bfa09e';
-import { copyDemoText } from './clipboard.js?v=9410bfa09e';
-import { h, icon, reducedMotion } from './dom.js?v=9410bfa09e';
-import { sendGift } from './gift.js?v=9410bfa09e';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=9410bfa09e';
-import { createRoom } from './room.js?v=9410bfa09e';
-import { createRound, currentStep, isAsking } from './round.js?v=9410bfa09e';
-import { createSensor } from './sensor.js?v=9410bfa09e';
-import { createTrapView } from './trap.js?v=9410bfa09e';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=ae03171a9c';
+import { copyDemoText } from './clipboard.js?v=ae03171a9c';
+import { h, icon, reducedMotion } from './dom.js?v=ae03171a9c';
+import { sendGift } from './gift.js?v=ae03171a9c';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=ae03171a9c';
+import { createRoom } from './room.js?v=ae03171a9c';
+import { createRound, currentStep, isAsking } from './round.js?v=ae03171a9c';
+import { createSensor } from './sensor.js?v=ae03171a9c';
+import { createTrapView } from './trap.js?v=ae03171a9c';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -39,6 +39,9 @@ function aboutDevice(device) {
   return [device === 'phone' ? 'Your phone' : 'Your computer', language, time].filter(Boolean).join(' · ');
 }
 
+// Eight digits, new every time. The mail in level 3 uses the first six.
+const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 90000000 + 10000000);
+
 // The levels follow each other without a break, as one visit to one page.
 // The scammer's side opens once, after the last level.
 function playStory(level) {
@@ -47,9 +50,10 @@ function playStory(level) {
 
 /**
  * after   how the level before ended, so that the story can go on from there
+ * road    the button that ended it: each road has its own way into the next level
  * played  the finished rounds of this story
  */
-function playRound(level, after, played) {
+function playRound(level, after, played, road = null) {
   cleanup();
   const device = pickDevice();
   const version = level.versions[device];
@@ -77,7 +81,7 @@ function playRound(level, after, played) {
   });
 
   const round = createRound({
-    version, shuffle: () => shuffleTiles(Math.random), after, about: aboutDevice(device), given: played.map((p) => p.gave).filter(Boolean), rules: RULES, timings: TIMINGS, now, timers,
+    version, shuffle: () => shuffleTiles(Math.random), after, about: aboutDevice(device), given: played.map((p) => p.gave).filter(Boolean), road, code: newCode(), rules: RULES, timings: TIMINGS, now, timers,
     onChange(state, event) {
       view.update(state);
       view.tick(state, event.t);
@@ -140,7 +144,7 @@ function playRound(level, after, played) {
     }];
     const following = nextLevel(level);
     if (!trapped) safe.replaceChildren(icon('tick', 18), 'Safe simulation. Your call is saved.');
-    const goOn = () => (following ? playRound(following, round.state.outcome, rounds) : openRoom(rounds, screen));
+    const goOn = () => (following ? playRound(following, round.state.outcome, rounds, trapped ? round.state.choice : null) : openRoom(rounds, screen));
     // Some traps go on for a moment: the player sees what the scammer does now.
     const stopEnding = trapped ? view.playEnding(round.state.choice, { timers, onDone: goOn, state: round.state }) : null;
     if (stopEnding) {
