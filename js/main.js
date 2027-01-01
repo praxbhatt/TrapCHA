@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=870b0bcceb';
-import { copyDemoText } from './clipboard.js?v=870b0bcceb';
-import { h, icon, reducedMotion } from './dom.js?v=870b0bcceb';
-import { sendGift } from './gift.js?v=870b0bcceb';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=870b0bcceb';
-import { createRoom } from './room.js?v=870b0bcceb';
-import { createRound, currentStep, isAsking } from './round.js?v=870b0bcceb';
-import { createSensor } from './sensor.js?v=870b0bcceb';
-import { createTrapView } from './trap.js?v=870b0bcceb';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=e138cc698e';
+import { copyDemoText } from './clipboard.js?v=e138cc698e';
+import { h, icon, reducedMotion } from './dom.js?v=e138cc698e';
+import { sendGift } from './gift.js?v=e138cc698e';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=e138cc698e';
+import { createRoom } from './room.js?v=e138cc698e';
+import { createRound, currentStep, isAsking } from './round.js?v=e138cc698e';
+import { createSensor } from './sensor.js?v=e138cc698e';
+import { createTrapView } from './trap.js?v=e138cc698e';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -222,5 +222,7 @@ new Image().src = 'img/tiles.jpg';
 // #level-2 starts the story there, for testing. Anything else starts at the beginning.
 const firstLevel = () => LEVELS.find((l) => location.hash === `#level-${l.number}`) ?? LEVELS[0];
 startButton.addEventListener('click', () => playStory(firstLevel()));
+// Shows which version is open, so that an old copy from the cache is easy to spot.
+document.getElementById('version').textContent = `Version ${new URL(import.meta.url).searchParams.get('v') ?? 'preview'}`;
 startButton.disabled = false;
 startScreen.classList.add('is-ready');

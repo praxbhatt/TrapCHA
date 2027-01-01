@@ -638,6 +638,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     assert.equal(stamps.size, 1, [...stamps].join(' '));
     assert.match([...stamps][0], /^\?v=[0-9a-f]{10}$/);
+    await page.goto(server.url);
+    assert.equal(await page.locator('#version').textContent(), `Version ${[...stamps][0].slice(3)}`);
     await context.close();
   });
 });

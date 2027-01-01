@@ -94,6 +94,8 @@ h1:focus, h2:focus { outline: none; }
 .btn--start:disabled { opacity: .6; cursor: wait; }
 .start__safe { margin-top: 16px; font-size: 15px; color: #2f4b45; max-width: 34em; text-wrap: pretty; }
 
+.start__version { margin-top: 8px; font-size: 14px; color: #48635d; }
+
 @media (hover: hover) {
   .btn:hover:not([aria-disabled='true']):not(:disabled) { box-shadow: 0 0 0 4px #0b6b5d40; }
 }
