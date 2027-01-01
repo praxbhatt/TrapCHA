@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=92024a86fd';
-import { GIFTS } from './gift.js?v=92024a86fd';
+import { LESSON } from './config.js?v=a22e595e33';
+import { GIFTS } from './gift.js?v=a22e595e33';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -121,14 +121,18 @@ const LEVEL_1 = {
       giveaway: 'Choosing images is normal. A human check has no use for a post, a share button or a link. Did you see the number of views jump when you copied it?',
       endings: {
         default: {
-          note: 'What happened: nobody needed that link. In some apps, a copied link is a strong sign that a post is popular, and the app then shows it to more people. So every copy brings the fake offer to more students. You lost nothing yet, but you helped to spread the bait. Here, the post, the app and its numbers were only drawn on this page.',
+          note: 'What happened: nobody needed that link. In some apps, a copied link is a strong sign that a post is popular, and the app then shows it to more people. So every copy brings the fake offer to more students. And while you were busy with the link, the page sent a file to your phone. In a real scam, it does its harm once you open it. Here, the post and its numbers were only drawn on this page, and the file is only a funny picture.',
           gave: 'You copied the link of my post. Now more students see it.',
+          chip: 'Downloading file…',
+          gift: GIFTS.surprise,
           console: [
             'link received, thrown away',
             'I never needed the link, I needed the copy',
-            { load: 'the app shows my post to more students' },
             '48.2K views, now 61.4K',
-            'the next ones are already on their way',
+            'and while they were pasting',
+            { load: GIFTS.surprise.name },
+            'file saved in Downloads',
+            'now I wait for them to open it',
           ],
         },
       },

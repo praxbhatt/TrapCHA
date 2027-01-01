@@ -19,7 +19,7 @@ export const STORY = Object.freeze({
       share: { text: 'Victim tapped Share on my post.', why: 'A human check that needs a post? They did not ask.' },
       'copylink:copy': { text: 'Victim copied the link.', why: 'That was all I wanted. To the app, my post is popular now.' },
       'copylink:back': { text: 'Victim closed the share menu.', why: 'They will open it again. My check does not go on without it.' },
-      pastelink: { text: 'Victim pasted the link. Done.', why: 'I throw it away. Pasting only makes the step feel useful.' },
+      pastelink: { text: 'Victim pasted the link. Done.', why: 'I throw it away. While they look at the link, my file goes to their phone.' },
     },
   },
   'get-your-key': {

@@ -197,7 +197,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.done();
   });
 
-  test('phone: share, copy link, paste; the views climb, nothing is shared and no file comes', async () => {
+  test('phone: share, copy link, paste; the views climb, nothing is shared, and the one picture arrives', async () => {
     const init = () => {
       const no = () => { throw new Error('something real was shared or copied'); };
       navigator.share = no;
@@ -221,6 +221,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     assert.equal(await views(), 61.4);
     await g.step('pastelink').click();
     await g.page.getByText('Thank you. You are verified.').waitFor();
+    assert.ok(await g.page.getByText('Downloading file…').isVisible());
     assert.ok(await g.page.locator('main.trap .post__paste', { hasText: 'postapp.example/ai-student-pass/post/1482' }).isVisible(), 'our own link, whatever was copied before');
     await g.button('Get your API key').waitFor();
     await g.button('This is a scam').click();
@@ -230,7 +231,9 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     assert.equal(await g.page.locator('.result__title').textContent(), `Trapped 1 out of ${levelsFrom(1)}.`);
     assert.match(await g.page.locator('.report__note >> nth=0').textContent(), /nobody needed that link/);
     assert.equal((await notes(g.page)).at(-1), 'Victim pasted the link. Done.');
-    assert.equal(g.downloads.length, 0);
+    assert.equal(g.downloads.length, 1, 'it came by itself');
+    assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL(`../../img/${GIFT}`, import.meta.url)));
+    assert.ok(g.page.url().endsWith('/trapcha/'), 'the game was not replaced');
     await g.noOverflow();
     await g.done();
   });
@@ -559,8 +562,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.button('Get it right now').click();
     await g.page.getByText('Downloading api-key-generator.apk…').first().waitFor();
     await g.toResult(`Trapped 2 out of ${levelsFrom(1)}.`);
-    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), ['api-key-generator.apk.jpg']);
-    assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL('../../img/key-generated.jpg', import.meta.url)));
+    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'api-key-generator.apk.jpg']);
+    assert.deepEqual(await readFile(await g.downloads[1].path()), await readFile(new URL('../../img/key-generated.jpg', import.meta.url)));
     assert.match(await g.page.locator('.report__lesson >> nth=0').textContent(), /Real API keys come only from the official site/);
     const lines = await notes(g.page, 2);
     assert.equal(lines[0], 'Victim is still on my page.');
@@ -626,7 +629,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     });
   }
 
-  test('phone: after both traps of level 2 in one visit, both pictures have arrived', async () => {
+  test('phone: after all three traps in one visit, all three pictures have arrived', async () => {
     const g = await open(PHONE);
     await g.start();
     await g.reachTrap();
@@ -641,7 +644,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.button('Wait').click();
     await g.signIn();
     await g.toResult(`Trapped 1 out of ${levelsFrom(1)}.`);
-    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), ['api-key-generator.apk.jpg', 'your-api-key.txt.jpg']);
+    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'api-key-generator.apk.jpg', 'your-api-key.txt.jpg']);
     await g.done();
   });
 

@@ -4,13 +4,13 @@
 // rounds: [{ device, level, events, offset, size, gift }], in the order played.
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=92024a86fd';
-import { h, icon } from './dom.js?v=92024a86fd';
-import { endingOf, HOOK } from './levels.js?v=92024a86fd';
-import { EVENT } from './recorder.js?v=92024a86fd';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=92024a86fd';
-import { initialState, isAsking, reduce } from './round.js?v=92024a86fd';
-import { createTrapView } from './trap.js?v=92024a86fd';
+import { LESSON, RULES } from './config.js?v=a22e595e33';
+import { h, icon } from './dom.js?v=a22e595e33';
+import { endingOf, HOOK } from './levels.js?v=a22e595e33';
+import { EVENT } from './recorder.js?v=a22e595e33';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=a22e595e33';
+import { initialState, isAsking, reduce } from './round.js?v=a22e595e33';
+import { createTrapView } from './trap.js?v=a22e595e33';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 

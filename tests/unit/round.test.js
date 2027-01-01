@@ -155,7 +155,7 @@ test('phone: share, copy, paste; the menu can be closed, and nothing can be jump
   assert.deepEqual([at(), game.round.state.outcome], ['pastelink', null]);
   assert.equal(game.round.step('pastelink'), true);
   assert.equal(game.round.state.outcome, 'trapped');
-  assert.equal(endingOf(phone, game.round.state.choice).gift, undefined, 'this trap sends no file');
+  assert.ok(endingOf(phone, game.round.state.choice).gift, 'the funny picture comes in the background');
 });
 
 test('level 2: both roads end in the trap, and Go back leads to the line again', () => {
