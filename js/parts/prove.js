@@ -6,8 +6,8 @@
 // sign-up would: a selfie needs a face, a card needs print and a face. js/vision/ does
 // that inside this page. The photo is not shown, kept or sent, and is let go at once.
 
-import { h, icon } from '../dom.js?v=57fe963e64';
-import { put, sitePage } from './site.js?v=57fe963e64';
+import { h, icon } from '../dom.js?v=eeb2914a10';
+import { put, sitePage } from './site.js?v=eeb2914a10';
 
 const SAYS = {
   sendSelfie: {
@@ -23,7 +23,7 @@ const SAYS = {
   },
 };
 const BROKEN = 'We cannot open this photo. Take a new one, or choose a JPG.';
-const SHORTEST_MS = 900; // a check that takes no time does not feel like one
+const SHORTEST_MS = 1500; // a check that takes no time does not feel like one
 
 export function provePart({ level, control, tricks, onPick, live }) {
   const button = (step, choice, text) => control(step, h('button', { type: 'button', class: 'alert__btn' }, text), choice);
@@ -33,10 +33,12 @@ export function provePart({ level, control, tricks, onPick, live }) {
   const lead = h('p', { class: 'check__lead' }, '');
   const status = h('p', { class: 'check__status', role: live ? 'status' : null });
   const wait = h('span', { class: 'wait' }, h('i'));
+  // While a photo is checked: an empty card or face with a line of light. Not the photo itself.
+  const scan = h('div', { class: 'scan', 'aria-hidden': 'true' }, icon('card', 104), icon('face', 104), h('i', {}));
   const wayHint = hintLine();
 
   // The code that looks at photos is only needed here, so it is fetched here.
-  const eyes = live ? import('../vision/photo.js?v=57fe963e64').catch(() => null) : null;
+  const eyes = live ? import('../vision/photo.js?v=eeb2914a10').catch(() => null) : null;
   let approved = null; // the choice whose photo has passed
   let turn = 0; // a new photo, or the end of the level, makes older checks worthless
 
@@ -46,6 +48,7 @@ export function provePart({ level, control, tricks, onPick, live }) {
     const [file] = field.files;
     if (!file) return;
     put(wayHint, '');
+    scan.dataset.for = choice;
     card.classList.add('is-looking');
     put(status, 'Checking your photo…');
     const [answer] = await Promise.all([
@@ -97,8 +100,9 @@ export function provePart({ level, control, tricks, onPick, live }) {
 
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const card = h('section', { class: 'check activate prove', 'aria-label': 'Student check (simulated)' },
-    doneTick, title, lead, ways, typedView, tricks, status, wait);
-  const { page, sayAbout } = sitePage(2, card);
+    doneTick, title, lead, ways, scan, typedView, tricks, status, wait);
+  const site = sitePage(2, card, live);
+  const { page, sayAbout } = site;
   let at = null;
 
   return {
@@ -135,6 +139,7 @@ export function provePart({ level, control, tricks, onPick, live }) {
       doneTick.hidden = !done;
       tricks.hidden = done;
       page.dataset.at = at;
+      site.reach(done ? 6 : 5);
       sayAbout(state.about);
       if (moved) [wayHint, numberHint].forEach((el) => put(el, ''));
       if (state.outcome) {
@@ -145,5 +150,7 @@ export function provePart({ level, control, tricks, onPick, live }) {
       }
       return before && !state.outcome && moved ? (at === 'typed' ? cardNumber : title) : null;
     },
+
+    tick: (state, t) => site.tick(t),
   };
 }

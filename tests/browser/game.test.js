@@ -376,13 +376,25 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.button('Close this page').click();
     await g.button('Get code').waitFor();
     assert.deepEqual(await signs(g, '.act__ai'), six);
+    // Level 3 and 4 are alive: a question types itself, and every step lights up one more AI.
+    const lit = (n) => g.page.waitForFunction((want) => document.querySelectorAll('main.trap .act__ai .is-lit').length === want, n);
+    const asked = () => g.page.locator('main.trap .peek__ask').textContent();
+    await lit(3);
+    const first = await asked();
+    await g.page.waitForFunction((was) => document.querySelector('main.trap .peek__ask').textContent !== was, first);
+    await g.page.getByLabel('Mobile number', { exact: true }).fill('98765 43210');
+    await g.button('Get code').click();
+    await lit(4);
+    await g.button('Close this page').click();
+    await g.page.getByText('Last step').waitFor();
+    await lit(5);
     await g.done();
 
     const chat = await open(PHONE, { at: '?level=5' });
     await chat.start();
     assert.deepEqual(await signs(chat, '.ai__picks'), six);
     await chat.button('Baleen').click();
-    assert.equal(await chat.page.locator('main.trap .ai__who').textContent(), 'Baleen');
+    assert.equal(await chat.page.locator('main.trap .ai__who').textContent(), 'BaleenReads long PDFs');
     assert.equal(await chat.button('Baleen').getAttribute('aria-pressed'), 'true');
     assert.equal(await chat.page.locator('main.trap [aria-pressed="true"]').count(), 1);
     await chat.noOverflow();
@@ -1150,7 +1162,9 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     test(`level 5, ${name}: the doubt goes to the scammer too, and every line can be read`, async () => {
       const g = await open({ viewport, ...(viewport.width < 800 ? { isMobile: true, hasTouch: true } : {}) }, { at: '?level=5' });
       await g.start();
-      await g.page.waitForTimeout(400);
+      // Everything comes in one after the other. Measure once it has all arrived.
+      await g.page.evaluate(() => Promise.all(document.querySelector('main.trap').getAnimations({ subtree: true })
+        .filter((x) => x.effect.getComputedTiming().iterations !== Infinity).map((x) => x.finished)));
       const hidden = await g.page.locator('main.trap :is(.ai__idea, .ai__send, .ai__field, .say, .trap__close)').evaluateAll((all) => all.filter((el) => {
         const box = el.getBoundingClientRect();
         return box.height < 40 || !el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));

@@ -308,7 +308,7 @@ button.notice { cursor: pointer; }
 .ways .typed__hint { margin: 0; }
 .ways .typed__hint:empty { display: none; }
 .prove .alert__btns { grid-template-columns: 2fr 3fr; }
-.prove.is-looking :is(.ways, .tricks) { opacity: .35; pointer-events: none; }
+.prove.is-looking .tricks { opacity: .35; pointer-events: none; }
 .prove:not(.is-looking) .wait { display: none; }
 .wait { display: block; height: 6px; margin: 10px 0 2px; border-radius: 3px; background: #ededef; overflow: hidden; }
 .wait i { display: block; height: 100%; background: #ff6a3d; transform-origin: 0 50%; animation: load 1.6s ease-out infinite; }
@@ -316,13 +316,75 @@ button.notice { cursor: pointer; }
 .act__steps li { opacity: .62; }
 .act__steps :is(.is-done, .is-now) { opacity: 1; }
 .act__steps li:not(.is-done, .is-now) i { background: #ffc4a8; }
-.act__ai { position: relative; display: grid; place-items: center; flex: 0 1 132px; width: min(420px, 100%); min-height: 96px; margin-top: 12px; border-radius: 14px; background: #f1f1f3; overflow: hidden; }
-.act__ai { align-content: center; gap: 12px; }
-.act__ai .signs { width: min(340px, 100% - 28px); opacity: .55; }
+.act__ai { position: relative; display: grid; justify-items: center; align-content: center; gap: 11px; flex: 0 1 auto; width: min(420px, 100%); min-height: 96px; margin-top: 12px; padding: 14px; border-radius: 14px; background: #f1f1f3; overflow: hidden; transition: background .5s; }
+.act__ai .signs { width: min(340px, 100%); }
 .act__ai .signs span { display: none; }
-.act__lock { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 20px; background: #141416; color: #fff; font-size: 15px; }
-.act[data-at='done'] .act__ai { display: none; }
-.scene--laptop .act__ai { grid-area: 3 / 1; width: 100%; height: 170px; margin-top: 22px; }
+.act__ai .sign { opacity: .3; filter: grayscale(1); transition: opacity .5s, filter .5s, transform .35s cubic-bezier(.2, .9, .3, 1.5); }
+.act__ai .is-lit .sign { opacity: 1; filter: none; }
+.act__ai .is-active .sign { transform: translateY(-5px) scale(1.1); }
+.peek { display: grid; gap: 7px; width: min(340px, 100%); }
+.peek__ask { justify-self: end; min-height: 35px; min-width: 40px; padding: 6px 13px; border-radius: 15px 5px 15px 15px; background: #ff6a3d; color: #fff; font-size: 15px; font-weight: 600; }
+.peek__answer { display: grid; align-content: center; gap: 6px; padding: 11px 13px; border-radius: 5px 15px 15px; background: #fff; }
+.peek__answer i { height: 9px; border-radius: 5px; background: #c9c9d1; filter: blur(2.5px); transform: scaleX(0); transform-origin: 0 50%; }
+.peek__answer i:nth-child(2) { width: 88%; } .peek__answer i:nth-child(3) { width: 61%; }
+.is-answering i { transform: none; transition: transform .45s ease-out; }
+.is-answering i:nth-child(2) { transition-delay: .35s; } .is-answering i:nth-child(3) { transition-delay: .7s; }
+.act__lock { display: flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 20px; background: #141416; color: #fff; font-size: 15px; transition: background .4s; }
+.act__lock .icon:nth-child(2), .is-open .act__lock .icon:first-child { display: none; }
+.is-open .act__lock .icon:nth-child(2) { display: block; stroke-width: 3; }
+.is-open .act__lock { background: #1a6b3c; }
+.act__ai.is-open { background: #e3f3e9; }
+.scene--laptop .act__ai { grid-area: 3 / 1; width: 100%; height: clamp(170px, 100vh - 380px, 300px); margin-top: 22px; gap: 14px; }
+.scene--laptop .act__ai :is(.signs, .peek) { width: min(440px, 100%); }
+/* The way fills up below the steps */
+.act__steps { position: relative; }
+.act__steps::before, .act__steps::after { content: ''; position: absolute; inset: auto 4px 3px; height: 3px; border-radius: 2px; background: #ededef; }
+.act__steps::after { background: #ff6a3d; transform: scaleX(.38); transform-origin: 0 50%; transition: transform .7s cubic-bezier(.3, .8, .3, 1); }
+.act[data-at='open'] .act__steps::after, .act[data-at='code'] .act__steps::after { transform: scaleX(.5); }
+.act[data-at='done'] .act__steps::after { transform: scaleX(.64); }
+.act[data-step='2'] .act__steps::after { transform: scaleX(.64); }
+.act[data-step='2'][data-at='done'] .act__steps::after { transform: scaleX(1); }
+
+/* Small movements of the live page only: the replay on the scammer's monitor stays still.
+   A button never moves by itself, it only glows: a target that moves is hard to hit. */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes glow { from { box-shadow: 0 0 0 0 #ff6a3d88; } to { box-shadow: 0 0 0 13px #ff6a3d00; } }
+@keyframes stamp { from { opacity: 0; transform: scale(.3) rotate(-25deg); } 60% { opacity: 1; transform: scale(1.14); } }
+@keyframes reveal { from { opacity: 0; filter: blur(9px); letter-spacing: .5em; } }
+@keyframes ring { 0%, 100% { rotate: 0deg; } 20%, 60% { rotate: -14deg; } 40%, 80% { rotate: 14deg; } }
+@keyframes scan { from { top: 8%; } to { top: 88%; } }
+.trap :is(.act .check, .act__plan > *, .act__ai) { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+.trap .act__plan > :nth-child(2) { animation-delay: .07s; }
+.trap .act__plan > :nth-child(3) { animation-delay: .14s; }
+.trap .act__plan > :nth-child(4) { animation-delay: .21s; }
+.trap .act__ai { animation-delay: .25s; }
+.trap .act__steps .is-done i { animation: stamp .5s .2s backwards; }
+.trap .act__steps .is-now i { animation: stamp .5s .45s backwards; }
+.trap .activate > :is(.to-app, .otp) { animation: rise .4s .12s cubic-bezier(.2, .8, .2, 1) backwards; }
+.trap .code strong { display: inline-block; animation: reveal .7s ease-out; }
+.trap .activate .ready__tick { animation: stamp .55s; }
+.trap .to-app.is-next { animation: rise .4s .12s cubic-bezier(.2, .8, .2, 1) backwards, glow 1.5s 1s infinite; }
+.trap .phone:has(input:not([hidden]):valid) ~ .act__go.is-next, .trap .phone:has(input:not([hidden]):valid) ~ .act__go[data-other] { animation: glow 1.5s infinite; }
+.trap .notice__app { animation: ring .7s .4s; }
+.activate .site__field { transition: border-color .25s, background-color .25s; }
+.phone:not(.is-fixed) input.site__field:valid, .prove .site__field:valid { border-color: #1a6b3c; background: #f0f8f3; }
+.otp__cells:has(:valid) { border-color: #1a6b3c; }
+.way { transition: transform .2s, box-shadow .2s; }
+.way:active, .trap .alert__btn:active { transform: scale(.97); }
+@media (hover: hover) {
+  .way:hover { transform: translateY(-3px); box-shadow: 0 10px 22px #14141626; }
+  .way:hover .icon { animation: ring .6s; }
+  .trap :is(.act, .ai) :is(.alert__btn, .ai__idea, .ai__pick, .ai__send):hover { filter: brightness(.95); }
+  .ai__pick:hover .sign { transform: rotate(-8deg) scale(1.12); }
+}
+.scan { position: relative; display: none; place-items: center; height: 158px; margin-top: 13px; border-radius: 13px; background: #141416; color: #ffffff8c; overflow: hidden; }
+.scan .icon { stroke-width: 1; }
+.scan[data-for='sendId'] .icon:nth-child(2), .scan[data-for='sendSelfie'] .icon:first-child { display: none; }
+.scan i { position: absolute; left: 12%; right: 12%; height: 3px; border-radius: 2px; background: #ff6a3d; box-shadow: 0 0 18px 5px #ff6a3d99; animation: scan .75s ease-in-out infinite alternate; }
+.prove.is-looking .scan { display: grid; }
+.prove.is-looking .ways { display: none; }
+.scene--phone .act__lock { order: -1; }
+@media (max-height: 720px) and (max-width: 819px) { .peek__answer { display: none; } }
 @media (max-height: 620px) and (max-width: 819px), (max-height: 500px) { .act__ai { display: none; } }
 
 /* Level 5: the AI */
@@ -337,6 +399,19 @@ button.notice { cursor: pointer; }
 .ai__pick[aria-pressed='true'] { border-color: #141416; background: #f3f3f5; }
 .ai__pick:focus-visible { outline-offset: -3px; }
 .ai__who { display: flex; align-items: center; gap: 9px; font-size: 16px; }
+.ai__who span { color: #6a6a72; font-size: 15px; }
+.sign { transition: transform .2s; }
+/* The AIs wake up one after the other, then the first words, then the ideas */
+@keyframes wake { from { opacity: .2; filter: grayscale(1); transform: scale(.8); } 60% { transform: scale(1.06); } }
+.trap .ai__pick { animation: wake .5s backwards; }
+.trap .ai__pick:nth-child(2) { animation-delay: .08s; } .trap .ai__pick:nth-child(3) { animation-delay: .16s; }
+.trap .ai__pick:nth-child(4) { animation-delay: .24s; } .trap .ai__pick:nth-child(5) { animation-delay: .32s; }
+.trap .ai__pick:nth-child(6) { animation-delay: .4s; }
+.trap .ai__who .sign { animation: stamp .45s; }
+.trap .ai__who span { animation: fade .4s .15s backwards; }
+.trap .ai__who + .say { animation-delay: .45s; animation-fill-mode: backwards; }
+.trap .ai__idea { animation: rise .4s .75s backwards; }
+.trap .ai__idea:nth-child(2) { animation-delay: .87s; } .trap .ai__idea:nth-child(3) { animation-delay: .99s; }
 .ai__chat { flex: 1; display: flex; flex-direction: column; gap: 9px; padding: 14px 16px; overflow: hidden auto; }
 .say { align-self: flex-start; max-width: 86%; padding: 9px 14px; border-radius: 5px 17px 17px; background: #f1f1f3; font-size: 16.5px; line-height: 1.38; animation: drop .28s ease-out; transition: background .9s, color .9s; }
 .say--me { align-self: flex-end; border-radius: 17px 5px 17px 17px; background: #ff6a3d; color: #fff; }
@@ -406,6 +481,7 @@ button.notice { cursor: pointer; }
   .trap--phone { grid-template-columns: minmax(0, 1fr) 60px; }
   .scene--phone .check.is-choosing { margin-top: 8px; width: fit-content; }
   .scene--phone .signs { max-width: 400px; }
+  .scan { height: 120px; }
   .tray { right: 8px; }
   .scene--phone .tray:has(.linker:not([hidden])) { inset: 8px calc(50% + 4px) auto 8px; }
   .scene--phone .check.is-long { width: min(720px, 100% - 24px); margin: 8px 0 4px; }

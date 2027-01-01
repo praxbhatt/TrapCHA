@@ -4,11 +4,11 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=57fe963e64';
-import { h, icon } from '../dom.js?v=57fe963e64';
-import { answerLines, QUESTIONS } from '../levels.js?v=57fe963e64';
-import { AIS, signOf } from './ais.js?v=57fe963e64';
-import { put } from './site.js?v=57fe963e64';
+import { buzz } from '../alerts.js?v=eeb2914a10';
+import { h, icon } from '../dom.js?v=eeb2914a10';
+import { answerLines, QUESTIONS } from '../levels.js?v=eeb2914a10';
+import { AIS, signOf } from './ais.js?v=eeb2914a10';
+import { put } from './site.js?v=eeb2914a10';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
@@ -23,7 +23,7 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
   const who = h('li', { class: 'ai__who' });
   const picks = AIS.map((ai) => h('button', { type: 'button', class: 'ai__pick', 'aria-pressed': 'false', onclick: () => choose(ai) }, signOf(ai, 28), ai.name));
   const choose = (ai) => {
-    who.replaceChildren(signOf(ai, 30), h('b', {}, ai.name));
+    who.replaceChildren(signOf(ai, 30), h('b', {}, ai.name), h('span', {}, ai.does));
     picks.forEach((el, i) => el.setAttribute('aria-pressed', String(AIS[i] === ai)));
   };
   choose(AIS[0]);

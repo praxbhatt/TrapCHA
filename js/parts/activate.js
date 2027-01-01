@@ -9,10 +9,10 @@
 // address, and only the code of this round is right. The browser itself checks the fields
 // against these patterns, so no code of ours reads what was typed.
 
-import { buzz, unread } from '../alerts.js?v=57fe963e64';
-import { h, icon } from '../dom.js?v=57fe963e64';
-import { EMAIL } from './queue.js?v=57fe963e64';
-import { put, sitePage } from './site.js?v=57fe963e64';
+import { buzz, unread } from '../alerts.js?v=eeb2914a10';
+import { h, icon } from '../dom.js?v=eeb2914a10';
+import { EMAIL } from './queue.js?v=eeb2914a10';
+import { put, sitePage } from './site.js?v=eeb2914a10';
 
 // Mobile numbers: what they look like without spaces, and how to ask for one.
 const COUNTRIES = [
@@ -95,7 +95,8 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const card = h('section', { class: 'check activate', 'aria-label': 'Sign-up page (simulated)' },
     doneTick, title, lead, shown, toApp, tabRow, phone, hint, ask.phone, ask.mail, codeView, tricks, status);
-  const { page, sayAbout } = sitePage(1, card);
+  const site = sitePage(1, card, live);
+  const { page, sayAbout } = site;
 
   const appHead = (name, right) => h('span', { class: 'notice__head' }, h('b', {}, name), h('span', {}, right));
   const mailText = h('span', { class: 'notice__text' }, '');
@@ -218,6 +219,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
       doneTick.hidden = !done;
       tricks.hidden = done;
       page.dataset.at = at;
+      site.reach(done ? 5 : at === 'contact' ? 3 : 4);
 
       // The phone keyboard closes now, so that the message is not pushed off the screen.
       if (live && busy && document.activeElement === fields[way]) fields[way].blur();
@@ -251,6 +253,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
 
     tick(state, t) {
       clock = t;
+      site.tick(t);
       if (!live || state.outcome || state.busy || !messages[at]) return;
       if (t - sentAt >= timings.messageDelayMs && messages[at].hidden) arrive();
       if (at !== 'code') return;

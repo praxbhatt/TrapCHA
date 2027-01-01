@@ -2,15 +2,15 @@
 // No sign copies the one of a real AI. Each is a drawing of ours of a thing: a knot, a
 // prompt by night, a planet, a whale, two flames, the wind.
 
-import { h } from '../dom.js?v=57fe963e64';
+import { h } from '../dom.js?v=eeb2914a10';
 
 export const AIS = Object.freeze([
-  { id: 'askwell', name: 'Askwell' },
-  { id: 'nightpatch', name: 'Nightpatch' },
-  { id: 'farside', name: 'Farside' },
-  { id: 'baleen', name: 'Baleen' },
-  { id: 'twinlight', name: 'Twinlight' },
-  { id: 'galewise', name: 'Galewise' },
+  { id: 'askwell', name: 'Askwell', does: 'Answers anything', ask: 'Explain recursion like I am ten' },
+  { id: 'nightpatch', name: 'Nightpatch', does: 'Writes and fixes code', ask: 'Why does my loop never stop?' },
+  { id: 'farside', name: 'Farside', does: 'Makes hard topics easy', ask: 'Black holes, in five lines' },
+  { id: 'baleen', name: 'Baleen', does: 'Reads long PDFs', ask: 'Sum up this 40-page PDF' },
+  { id: 'twinlight', name: 'Twinlight', does: 'Makes images and video', ask: 'A poster for our college fest' },
+  { id: 'galewise', name: 'Galewise', does: 'Plans your work', ask: 'Plan my week before the exams' },
 ].map(Object.freeze));
 
 export const signOf = (ai, size) => h('img', { class: 'sign', src: `img/ai-${ai.id}.svg`, alt: '', width: size, height: size });
