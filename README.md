@@ -1,0 +1,99 @@
+# TrapCHA
+
+An adaptive simulator for fake CAPTCHA scams.
+
+Scammers show fake CAPTCHAs that make people paste and run a command, or install an app. The attack is called ClickFix. TrapCHA shows a harmless one, changes its tricks based on how you react, then flips the screen and replays your round from the scammer's side.
+
+> A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.
+
+TrapCHA trains people. It does **not** detect or block scam websites.
+
+**Status: Phase 1.** One level, in a phone and a laptop version, with four tricks.
+
+## How it works
+
+1. **Start.** One button.
+2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Any answer passes, because the scammer never checks it.
+3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. On a phone: tap Allow on a simulated notification box. "This is a scam" and "Looks fine, continue" are always visible.
+4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. On a phone it ends with the fake messages that one tap on Allow could lead to.
+
+Everything that happens in a round is stored as one event in a timeline. The live screen and the replay are both drawn from those events by the same function, so the replay can only show what really happened.
+
+| File | Job |
+| --- | --- |
+| `js/config.js` | all timings and rules |
+| `js/sensor.js` | notices pauses, fast taps, leaving |
+| `js/engine.js` | picks the trick |
+| `js/recorder.js` | the timeline |
+| `js/round.js` | the state of one round |
+| `js/replay.js` | the scammer's notes and their pace |
+| `js/levels.js` | level content |
+| `js/trap.js`, `js/room.js` | the two screens |
+| `js/clipboard.js` | the harmless copy |
+
+The engine, recorder, round and replay have no screen code, so they can be tested alone.
+
+## The adaptive rules
+
+Plain rules, not AI. The engine reads them from top to bottom.
+
+| Signal | Trick | Reason |
+| --- | --- | --- |
+| first pause (about 4 seconds without a tap or key) | countdown timer | a pause is time to think |
+| second pause | "1,482 people verified in the last hour" | people trust a crowd |
+| leaving the tab, or the mouse leaving from the top | "Only one step left" | people stay when the end looks close |
+| a step taken in under about 1 second | jump to the last step | quick taps leave little time to notice |
+
+- A trick is used at most once per round.
+- Each decision stores its signal and its reason.
+- When the timer ends, nothing happens. You can still choose.
+- Tricks start only when the page asks for something unsafe. Looking at nine photos takes time, and that is not a pause worth reacting to.
+- The phone version has one unsafe step, so there is nothing to jump over.
+- The timings in `js/config.js` are guesses, to be tuned by playing.
+
+## Safety
+
+- The only text ever copied is `TRAPCHA-DEMO-TEXT`, and only after a tap.
+- The clipboard is never read. A paste is noticed only in the simulated Run box, and its content is ignored.
+- No login, personal data, downloads, permission requests, cookies, storage, analytics or trackers.
+- A strict Content Security Policy blocks all outside scripts, fonts and network calls.
+- "Safe simulation" stays visible on every trap screen.
+- All brands, pages and apps shown are fictional.
+
+## Run and test
+
+You need [Node.js](https://nodejs.org) 22 or newer. The site itself has no build step.
+
+```bash
+npm start
+```
+
+Then open `http://localhost:8080/trapcha/`.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+## Limits
+
+- The notification trick is mostly an Android and computer scam. iPhones do not normally let a website ask this way.
+- The automatic tests use Chromium only. Safari and Firefox are not tested.
+- "Leaving the tab" is tested with an imitated browser event.
+- The rules react to simple signals. They do not know why someone paused.
+- Playing this has not been studied as a training method.
+
+Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers already exist. What this project tries is combining live adaptation with a replay from the scammer's side.
+
+## Sources
+
+- ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
+- Push Security, 6 November 2025, [The most advanced ClickFix yet?](https://pushsecurity.com/blog/the-most-advanced-clickfix-yet/): a real scam page used a countdown timer and a "users verified in the last hour" counter.
+- Microsoft, 2026 [Digital Defense Report](https://www.microsoft.com/en-us/security/security-insider/threat-landscape/2026-digital-defense-report): between February and early May 2026, Microsoft Defender observed ClickFix-style commands executed on more than 1.1 million devices.
+- Swiss NCSC, 7 August 2026, [Increase in compromised websites with fake CAPTCHAs](https://www.bacs.admin.ch/en/clickfix-en): more than 100,000 websites affected worldwide.
+- Netskope Threat Labs, 8 December 2026, [The ClickFix Year-End Surge](https://threatlabs.netskope.com/blog/2026/12/clickfix_surge): most targeted organisations were in the United States, India, Brazil, Australia and the United Kingdom.
+
+## Licence
+
+Code: [MIT](LICENSE). Font: Archivo, [SIL Open Font License 1.1](fonts/OFL.txt), subset to the characters used here. Photos: [CC BY 2.0, see credits](img/CREDITS.md).

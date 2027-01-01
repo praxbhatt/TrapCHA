@@ -1,0 +1,81 @@
+// Every timing and every adaptive rule lives here.
+// The timings are guesses. Change them, play, and change them again.
+
+export const SIGNALS = Object.freeze({
+  PAUSE: 'pause', // no tap or key press for a while
+  FAST: 'fast', // a step taken almost at once
+  LEAVE: 'leave', // tab hidden, or mouse left from the top
+  RETURN: 'return', // tab visible again
+});
+
+export const TIMINGS = Object.freeze({
+  // Signals
+  pauseMs: 4000, // no action for this long counts as a pause
+  fastTapMs: 1000, // a step taken quicker than this is a fast tap
+
+  // Limits, so that a long round still gives a short replay
+  maxPauses: 3,
+  maxFast: 1,
+  maxLeaves: 4,
+
+  // Tricks
+  countdownMs: 15000, // length of the fake timer
+  crowdStart: 1482, // the made-up "people verified" number
+  crowdTickMs: 1700, // how often the made-up number grows
+
+  // Scene changes
+  clipboardWaitMs: 500, // stop waiting for the clipboard after this
+  endHoldMs: 900, // pause on the last screen before the flip
+  flipMs: 900,
+
+  // Replay. Real gaps are squeezed between these two values.
+  replayMinGapMs: 750,
+  replayMaxGapMs: 1400,
+  replayMaxTotalMs: 13000,
+  replayFloorGapMs: 450, // never faster than this at normal speed
+  replayEndHoldMs: 1100,
+  aftermathGapMs: 800, // between the fake notifications
+  aftermathHoldMs: 1900,
+});
+
+// Adaptive rules: plain data, read from top to bottom.
+// "nth" means: from the nth time this signal is seen.
+// A trick is used at most once per round. The engine enforces that.
+// Rules apply only while the page is asking for something unsafe. Looking at
+// nine images takes time, and that is not a pause worth reacting to.
+export const RULES = Object.freeze([
+  Object.freeze({
+    id: 'pause-1-timer',
+    signal: SIGNALS.PAUSE,
+    nth: 1,
+    trick: 'timer',
+    reason: 'A pause is time to think. A countdown takes that time away.',
+  }),
+  Object.freeze({
+    id: 'pause-2-crowd',
+    signal: SIGNALS.PAUSE,
+    nth: 2,
+    trick: 'crowd',
+    reason: 'The timer was not enough. People trust what a crowd does.',
+  }),
+  Object.freeze({
+    id: 'leave-1-last',
+    signal: SIGNALS.LEAVE,
+    nth: 1,
+    trick: 'last',
+    reason: 'People stay when the end looks close.',
+  }),
+  Object.freeze({
+    id: 'fast-1-skip',
+    signal: SIGNALS.FAST,
+    nth: 1,
+    trick: 'skip',
+    reason: 'Quick taps leave little time to notice. So I did the steps in between.',
+  }),
+]);
+
+// The only text this project ever copies. It does nothing anywhere.
+export const DEMO_TEXT = 'TRAPCHA-DEMO-TEXT';
+
+export const LESSON =
+  'A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.';

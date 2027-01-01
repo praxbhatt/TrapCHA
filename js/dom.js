@@ -1,0 +1,30 @@
+// The only way this project builds HTML. Text is always text, never markup.
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function fill(el, attrs, children) {
+  for (const [key, value] of Object.entries(attrs ?? {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else el.setAttribute(key, value === true ? '' : String(value));
+  }
+  el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
+  return el;
+}
+
+export const h = (tag, attrs, ...children) => fill(document.createElement(tag), attrs, children);
+export const s = (tag, attrs, ...children) => fill(document.createElementNS(SVG, tag), attrs, children);
+
+const ICONS = {
+  tick: 'M5 12.5 L10 17.5 L19 7',
+  shield: 'M12 3 L19 6 V11.5 C19 16 16 19.3 12 21 C8 19.3 5 16 5 11.5 V6 Z',
+  clock: 'M12 7.5 V12.5 L15.2 14.6 M12 3.5 A8.5 8.5 0 1 0 12 20.5 A8.5 8.5 0 1 0 12 3.5',
+  crowd: 'M9 11 A3 3 0 1 0 9 5 A3 3 0 1 0 9 11 M3.5 19 C3.5 15.5 6 14 9 14 S14.5 15.5 14.5 19 M15.5 11 A2.6 2.6 0 1 0 15 5.9 M17 14.2 C19.3 14.8 20.5 16.4 20.5 19',
+  bell: 'M6 16.5 V11 A6 6 0 0 1 18 11 V16.5 L19.5 18.5 H4.5 Z M10 21 H14',
+  again: 'M19 12 A7 7 0 1 1 16.5 6.6 M17 3 V7 H13',
+};
+
+export const icon = (name, size = 24) =>
+  s('svg', { viewBox: '0 0 24 24', width: size, height: size, class: 'icon', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: ICONS[name] }));
+
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

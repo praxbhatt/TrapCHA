@@ -1,0 +1,175 @@
+// Joins the screens: start -> trap -> flip -> control room.
+
+import { RULES, SIGNALS, TIMINGS } from './config.js';
+import { copyDemoText } from './clipboard.js';
+import { h, icon, reducedMotion } from './dom.js';
+import { getLevel, gradeImages, shuffleTiles } from './levels.js';
+import { createRoom } from './room.js';
+import { createRound, currentStep, isAsking } from './round.js';
+import { createSensor } from './sensor.js';
+import { createTrapView } from './trap.js';
+
+const app = document.getElementById('app');
+const startScreen = document.getElementById('start');
+const timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
+const now = () => performance.now();
+
+let cleanup = () => {};
+
+// A small screen, or a phone held sideways, gets the phone version.
+const pickDevice = () =>
+  matchMedia('(max-width: 819px), (pointer: coarse) and (max-height: 500px)').matches ? 'phone' : 'laptop';
+
+function show(el, side) {
+  app.replaceChildren(el);
+  document.documentElement.dataset.side = side;
+  scrollTo(0, 0);
+}
+
+function playRound() {
+  cleanup();
+  const device = pickDevice();
+  const level = getLevel('one-last-step');
+  const version = level.versions[device];
+
+  let over = false;
+  let copying = false;
+  let frame = 0;
+  const startedAt = now();
+
+  const view = createTrapView({
+    device, timings: TIMINGS, onStep: takeStep, onBlock: () => round.callScam('block'),
+  });
+  const scam = h('button', { type: 'button', class: 'btn btn--scam', onclick: () => round.callScam() }, 'This is a scam');
+  const fine = h('button', { type: 'button', class: 'btn btn--fine', onclick: () => {
+    const step = currentStep(round.state);
+    if (step) takeStep(step.id);
+  } }, 'Looks fine, continue');
+  const screen = h('main', { class: `trap trap--${device}` },
+    h('h1', { class: 'sr-only' }, 'Is this human check real?'),
+    view.el,
+    h('div', { class: 'verdict' },
+      h('p', { class: 'verdict__safe' }, icon('shield', 18), 'Safe simulation'),
+      h('div', { class: 'verdict__btns' }, scam, fine)));
+
+  const sensor = createSensor({
+    doc: document, timings: TIMINGS, now, timers,
+    onSignal: (signal, data) => round.signal(signal, data),
+  });
+
+  const round = createRound({
+    version, tiles: shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now, timers,
+    onChange(state, event) {
+      view.update(state);
+      view.tick(state, event.t);
+      if (state.outcome) finish();
+      else if (state.busy) sensor.suspend();
+      else if (event.type === 'step' || event.type === 'ready') sensor.stepReady(isAsking(state));
+    },
+  });
+
+  async function takeStep(id) {
+    if (over || copying || currentStep(round.state)?.id !== id || round.state.busy) return;
+    const fastMs = sensor.stepTaken();
+    const take = (data) => {
+      // The step comes first, then the scammer notices how quick it was.
+      if (round.step(id, data) && fastMs !== null) round.signal(SIGNALS.FAST, { ms: fastMs });
+    };
+    if (id === 'images') {
+      take(gradeImages(view.picks()));
+      return;
+    }
+    if (id !== 'copy') {
+      take();
+      return;
+    }
+    // This runs straight from the player's tap, which is when browsers allow it.
+    copying = true;
+    const clipboard = await copyDemoText({ clipboard: navigator.clipboard, waitMs: TIMINGS.clipboardWaitMs });
+    copying = false;
+    take({ clipboard });
+  }
+
+  const paint = () => {
+    view.tick(round.state, now() - startedAt);
+    frame = requestAnimationFrame(paint);
+  };
+  const stop = () => {
+    over = true;
+    cancelAnimationFrame(frame);
+    sensor.stop();
+    round.dispose();
+  };
+
+  function finish() {
+    if (over) return;
+    stop();
+    const size = { width: view.el.offsetWidth, height: view.el.offsetHeight };
+    scam.setAttribute('aria-disabled', 'true');
+    fine.setAttribute('aria-disabled', 'true');
+    const hold = round.state.outcome === 'trapped' ? TIMINGS.endHoldMs : 250;
+    const id = timers.set(() => openRoom({ device, level, events: round.events, size, from: screen }), hold);
+    cleanup = () => timers.clear(id);
+  }
+
+  cleanup = stop;
+  view.update(round.state);
+  show(screen, 'player');
+  sensor.start();
+  frame = requestAnimationFrame(paint);
+  view.el.querySelector('.check__box').focus({ preventScroll: true });
+}
+
+async function openRoom({ device, level, events, size, from }) {
+  const room = createRoom({ device, level, events, size, timings: TIMINGS, timers, onAgain: playRound });
+  let gone = false;
+  cleanup = () => {
+    gone = true;
+    room.dispose();
+  };
+  await flip(from, () => show(room.el, 'scammer'), room.el);
+  if (!gone) room.play();
+}
+
+// The flip: the page turns edge-on, the other side takes its place, and it turns open.
+async function flip(from, swap, to) {
+  const half = TIMINGS.flipMs / 2;
+  const turn = async (el, frames, easing) => {
+    if (typeof el.animate !== 'function') return;
+    const animation = el.animate(frames, { duration: half, easing, fill: 'both' });
+    // The timeout is a safety net: a hidden tab may never finish an animation.
+    await Promise.race([animation.finished.catch(() => {}), new Promise((r) => setTimeout(r, half + 250))]);
+    animation.cancel();
+  };
+  if (reducedMotion()) {
+    swap();
+    return;
+  }
+  document.documentElement.classList.add('is-flipping');
+  await turn(from, [
+    { transform: 'perspective(1400px) rotateY(0deg) scale(1)' },
+    { transform: 'perspective(1400px) rotateY(-90deg) scale(.82)' },
+  ], 'cubic-bezier(.6,0,.9,.5)');
+  swap();
+  await turn(to, [
+    { transform: 'perspective(1400px) rotateY(90deg) scale(.82)' },
+    { transform: 'perspective(1400px) rotateY(0deg) scale(1)' },
+  ], 'cubic-bezier(.1,.5,.3,1)');
+  document.documentElement.classList.remove('is-flipping');
+}
+
+// If something unexpected breaks, the player gets a way out, not a dead page.
+function showProblem() {
+  cleanup();
+  show(h('main', { class: 'problem' },
+    h('h1', {}, 'Something went wrong in the game.'),
+    h('p', {}, 'Nothing happened to your device. Reload the page to start again.'),
+    h('button', { type: 'button', class: 'btn btn--main', onclick: () => location.reload() }, 'Reload')), 'player');
+}
+addEventListener('error', showProblem);
+addEventListener('unhandledrejection', showProblem);
+
+const startButton = document.getElementById('start-button');
+startButton.addEventListener('click', playRound);
+startButton.disabled = false;
+startScreen.classList.add('is-ready');

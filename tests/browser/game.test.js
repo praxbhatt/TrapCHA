@@ -1,0 +1,379 @@
+// Plays the real site in a real browser, at phone and laptop sizes.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { after, before, describe, test } from 'node:test';
+import { startServer } from '../server.js';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const PHONE = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true };
+const LAPTOP = { viewport: { width: 1366, height: 625 } };
+const OK_TEXT = 'TRAPCHA-DEMO-TEXT';
+
+let browser;
+let server;
+before(async () => {
+  [browser, server] = await Promise.all([chromium.launch(), startServer()]);
+});
+after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+// Opens the site and watches for anything it should never do.
+async function open(options, { init, permissions } = {}) {
+  const context = await browser.newContext({ ...options, permissions });
+  if (init) await context.addInitScript(init);
+  const page = await context.newPage();
+  const problems = [];
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(`console: ${m.text()}`));
+  page.on('pageerror', (e) => problems.push(`error: ${e.message}`));
+  page.on('dialog', (d) => problems.push(`dialog: ${d.message()}`));
+  page.on('download', () => problems.push('download'));
+  page.on('popup', () => problems.push('popup'));
+  context.on('request', (r) => {
+    if (!r.url().startsWith(server.url)) problems.push(`outside request: ${r.url()}`);
+    if (r.method() !== 'GET') problems.push(`sent data: ${r.method()} ${r.url()}`);
+  });
+  await page.goto(server.url);
+  return {
+    page,
+    button: (name) => page.getByRole('button', { name, exact: true }),
+    step: (id) => page.locator(`main.trap [data-step="${id}"].is-next`),
+    tile: (id) => page.locator(`main.trap [data-tile="${id}"]`),
+    // Tick box and nine images, up to the unsafe step.
+    async reachTrap(picks = ['bike-orange', 'bike-teal', 'bike-street']) {
+      await this.step('tick').click();
+      await this.step('images').waitFor();
+      for (const id of picks) await this.tile(id).click();
+      await this.step('images').click();
+      await page.getByText(/^Images matched\./).first().waitFor();
+    },
+    // Slowly enough not to count as fast taps.
+    async follow(...ids) {
+      for (const id of ids) {
+        await this.step(id).waitFor();
+        await page.waitForTimeout(1100);
+        await this.step(id).click();
+      }
+    },
+    async start() {
+      await page.getByRole('button', { name: 'Start', exact: true }).click();
+      await page.locator('main.trap').waitFor();
+    },
+    async noOverflow() {
+      const [wide, view] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+      assert.ok(wide <= view, `page is ${wide}px wide on a ${view}px screen`);
+    },
+    async toResult(title) {
+      await page.locator('main.room').waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Skip to result' }).click();
+      const heading = page.locator('.result__title');
+      await heading.waitFor({ timeout: 5000 });
+      assert.equal(await heading.textContent(), title);
+    },
+    async done() {
+      assert.deepEqual(problems, []);
+      await context.close();
+    },
+  };
+}
+
+const notes = (page) => page.locator('.note strong').allTextContents();
+
+describe('TrapCHA in a browser', { concurrency: 6 }, () => {
+  test('laptop: trapped with the on-screen buttons, full replay, play again', async () => {
+    // Tests run side by side and share one system clipboard, so note what this page writes.
+    const init = () => {
+      const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+      window.copied = [];
+      navigator.clipboard.writeText = (text) => { window.copied.push(text); return write(text); };
+    };
+    const g = await open(LAPTOP, { init, permissions: ['clipboard-write'] });
+    const clicked = Date.now();
+    await g.start();
+    await g.page.getByRole('checkbox', { name: 'I am not a robot' }).waitFor();
+    assert.ok(Date.now() - clicked < 3000, 'trap is on screen within 3 seconds');
+    await g.reachTrap();
+    await g.follow('copy', 'open_run', 'paste', 'run');
+
+    // Let the replay run by itself, without skipping.
+    await g.page.locator('main.room').waitFor();
+    await g.button('Speed up').click();
+    await g.noOverflow();
+    await g.page.locator('.result__title').waitFor({ timeout: 20_000 });
+    assert.equal(await g.page.locator('.result__title').textContent(), 'You got trapped.');
+    assert.ok(await g.page.getByText('A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.').isVisible());
+    const lines = await notes(g.page);
+    assert.match(lines[0], /opened my page/);
+    assert.match(lines.at(-1), /pressed OK\. Done\./);
+    assert.deepEqual(await g.page.evaluate(() => window.copied), [OK_TEXT]);
+    assert.ok(await g.page.getByText('Your clipboard now holds the harmless text').isVisible());
+    await g.noOverflow();
+
+    await g.button('Play again').click();
+    await g.page.getByRole('checkbox', { name: 'I am not a robot' }).waitFor();
+    assert.equal(await g.page.locator('.trick:visible').count(), 0, 'the new round starts clean');
+    await g.done();
+  });
+
+  test('phone: wrong images still pass, one tap on Allow, then the fake messages arrive', async () => {
+    const g = await open(PHONE);
+    await g.start();
+    await g.reachTrap(['car', 'bike-teal']);
+    await g.page.evaluate(() => { Notification.requestPermission = () => { throw new Error('real permission asked'); }; });
+    await g.step('allow').click();
+    await g.page.locator('.message').nth(2).waitFor({ timeout: 25_000 });
+    assert.equal(await g.page.locator('.result__title').isVisible(), false, 'messages come before the result');
+    await g.page.locator('.result__title').waitFor({ timeout: 6000 });
+    assert.equal(await g.page.locator('.result__title').textContent(), 'You got trapped.');
+    const lines = await notes(g.page);
+    assert.ok(lines.includes('Victim got 3 images wrong. I said “matched” anyway.'));
+    assert.equal(lines.at(-1), 'Victim tapped Allow. Done.');
+    assert.equal(await g.page.locator('.message:visible').count(), 3);
+    assert.equal(await g.page.evaluate(() => Notification.permission === 'granted'), false);
+    await g.noOverflow();
+    await g.done();
+  });
+
+  test('phone: Block is an escape, without fake messages', async () => {
+    const g = await open(PHONE);
+    await g.start();
+    await g.reachTrap();
+    await g.button('Block').click();
+    await g.toResult('You got away.');
+    assert.equal((await notes(g.page)).at(-1), 'Victim tapped Block. I got nothing.');
+    assert.equal(await g.page.locator('.message').count(), 0);
+    await g.done();
+  });
+
+  test('laptop: a fast tap makes the page jump to the last step', async () => {
+    const g = await open(LAPTOP);
+    await g.start();
+    await g.reachTrap();
+    await g.step('copy').click();
+    await g.step('run').waitFor();
+    assert.equal(await g.page.locator('main.trap .run__field').inputValue(), OK_TEXT);
+    await g.step('run').click();
+    await g.toResult('You got trapped.');
+    assert.ok((await notes(g.page)).some((l) => /tapped in \d\.\d\ss, so I jumped to the last step/.test(l)));
+    assert.equal((await notes(g.page)).some((l) => l.includes('pasted')), false, 'the player did not paste, so no note says so');
+    await g.done();
+  });
+
+  test('the nine images: real photos loaded, all visible, choose and undo, no tricks while choosing', async () => {
+    for (const size of [PHONE, LAPTOP]) {
+      const g = await open(size);
+      await g.start();
+      await g.step('tick').click();
+      await g.step('images').waitFor();
+      const loaded = await g.page.evaluate(async () => {
+        const image = new Image();
+        image.src = 'img/tiles.jpg';
+        await image.decode();
+        return image.naturalWidth;
+      });
+      assert.ok(loaded > 600);
+      const boxes = await g.page.locator('main.trap .tile, main.trap .images__btn').evaluateAll((all) => all.map((el) => {
+        const r = el.getBoundingClientRect();
+        return [r.width, r.height, r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))];
+      }));
+      assert.equal(boxes.length, 10);
+      assert.ok(boxes.every(([w, h, seen]) => w >= 44 && h >= 44 && seen), JSON.stringify(boxes));
+      await g.tile('bus').click();
+      assert.equal(await g.tile('bus').getAttribute('aria-checked'), 'true');
+      await g.tile('bus').click();
+      assert.equal(await g.tile('bus').getAttribute('aria-checked'), 'false');
+      await g.page.waitForTimeout(4600);
+      assert.equal(await g.page.locator('.trick:visible').count(), 0);
+      await g.button('This is a scam').click();
+      await g.toResult('You got away.');
+      assert.match(await g.page.locator('.result__time').textContent(), /before the page asked for anything unusual/);
+      await g.done();
+    }
+  });
+
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`${name}: two pauses bring the timer and the crowd, then the player escapes`, async () => {
+      const g = await open(size);
+      await g.start();
+      await g.reachTrap();
+      await g.page.getByText('Session ends in').waitFor({ timeout: 7000 });
+      assert.equal(await g.page.getByText('people verified in the last hour').isVisible(), false, 'one trick at a time');
+      await g.page.getByText('people verified in the last hour').waitFor({ timeout: 6000 });
+
+      // Nothing important may be hidden below the edge.
+      for (const el of await g.page.locator('.trick, .verdict .btn').all()) {
+        const box = await el.boundingBox();
+        assert.ok(box.y >= 0 && box.y + box.height <= size.viewport.height, 'inside the screen');
+      }
+      const covered = await g.page.locator('.trick--crowd').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return !el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 4));
+      });
+      assert.equal(covered, false, 'the trick can be seen');
+
+      await g.button('This is a scam').click();
+      await g.toResult('You got away.');
+      const lines = await notes(g.page);
+      assert.ok(lines.includes('Victim paused, so I started the timer.'));
+      assert.ok(lines.includes('Victim paused again, so I showed a crowd.'));
+      assert.equal(lines.at(-1), 'Victim called it a scam. I lost them.');
+      assert.ok(await g.page.getByText(/You called it a scam \d+ seconds? after the timer appeared\./).isVisible());
+      await g.done();
+    });
+  }
+
+  test('the timer runs out and the player can still choose', async () => {
+    const g = await open(PHONE);
+    await g.start();
+    await g.reachTrap();
+    await g.page.getByText('Time is up. You can still choose.').waitFor({ timeout: 23_000 });
+    assert.ok(await g.step('allow').isVisible());
+    await g.button('This is a scam').click();
+    await g.toResult('You got away.');
+    assert.ok((await notes(g.page)).includes('My timer hit zero. Nothing happened.'));
+    await g.done();
+  });
+
+  test('"Looks fine, continue" alone can finish the round', async () => {
+    const g = await open(LAPTOP);
+    await g.start();
+    for (const id of ['tick', 'images', 'copy', 'run']) {
+      await g.step(id).waitFor();
+      await g.button('Looks fine, continue').click();
+    }
+    await g.toResult('You got trapped.');
+    await g.done();
+  });
+
+  test('keyboard only, with a real Ctrl+V: private clipboard text is never shown', async () => {
+    const g = await open(LAPTOP, { permissions: ['clipboard-read', 'clipboard-write'] });
+    await g.page.keyboard.press('Tab');
+    await g.page.keyboard.press('Enter');
+    await g.page.locator('main.trap').waitFor();
+    await g.page.keyboard.press('Space');
+    await g.step('images').waitFor();
+    await g.page.keyboard.press('Space'); // the first image has the focus
+    assert.equal(await g.page.locator('main.trap .tile[aria-checked="true"]').count(), 1);
+    await g.step('images').focus();
+    await g.page.keyboard.press('Enter');
+    await g.step('copy').waitFor();
+    await g.page.waitForTimeout(1100);
+    await g.page.keyboard.press('Enter'); // focus is already on Copy
+    await g.step('open_run').focus();
+    await g.page.waitForTimeout(1100);
+    await g.page.keyboard.press('Enter');
+    await g.step('paste').waitFor();
+    await g.page.evaluate(() => navigator.clipboard.writeText('my private text'));
+    await g.page.keyboard.press('Control+V');
+    assert.equal(await g.page.locator('main.trap .run__field').inputValue(), OK_TEXT);
+    assert.equal((await g.page.content()).includes('my private text'), false);
+    await g.page.keyboard.press('Enter');
+    await g.toResult('You got trapped.');
+    assert.equal((await notes(g.page)).filter((n) => n.includes('pasted')).length, 1, 'one paste, one note');
+    await g.done();
+  });
+
+  for (const [how, init] of Object.entries({
+    refused: () => { navigator.clipboard.writeText = () => Promise.reject(new DOMException('no', 'NotAllowedError')); },
+    'never answering': () => { navigator.clipboard.writeText = () => new Promise(() => {}); },
+    missing: () => Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => undefined }),
+  })) {
+    test(`clipboard ${how}: the game still works`, async () => {
+      const g = await open(LAPTOP, { init });
+      await g.start();
+      await g.reachTrap();
+      await g.follow('copy', 'open_run', 'paste', 'run');
+      await g.toResult('You got trapped.');
+      assert.equal(await g.page.getByText('Your clipboard now holds').count(), 0, 'no false claim');
+      await g.done();
+    });
+  }
+
+  test('leaving the tab and the top edge are noticed', async () => {
+    const g = await open(LAPTOP);
+    await g.start();
+    await g.reachTrap();
+    // A headless browser does not hide tabs, so the browser event is imitated.
+    const hide = (hidden) => g.page.evaluate((value) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    await hide(true);
+    await g.page.waitForTimeout(4600);
+    assert.equal(await g.page.locator('.trick:visible').count(), 0, 'a hidden tab is not a pause');
+    await hide(false);
+    assert.ok(await g.page.getByText('Only one step left. Do not close this page.').first().isVisible());
+    await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
+    await g.button('This is a scam').click();
+    await g.toResult('You got away.');
+    const lines = await notes(g.page);
+    assert.ok(lines.includes('Victim was leaving, so I said “Only one step left”.'));
+    assert.ok(lines.includes('Victim came back.'));
+    assert.ok(lines.some((l) => l.includes('mouse left from the top')));
+    await g.done();
+  });
+
+  test('many taps at once do not break the round', async () => {
+    const g = await open(LAPTOP);
+    await g.start();
+    await g.reachTrap();
+    await g.page.waitForTimeout(1100);
+    await g.step('copy').evaluate((el) => { for (let i = 0; i < 20; i += 1) el.click(); });
+    await g.step('open_run').waitFor();
+    await g.page.evaluate(() => {
+      const [scam, fine] = document.querySelectorAll('.verdict .btn');
+      for (let i = 0; i < 5; i += 1) { scam.click(); fine.click(); }
+    });
+    await g.toResult('You got away.');
+    const lines = await notes(g.page);
+    assert.equal(lines.filter((l) => l.includes('copied')).length, 1);
+    assert.equal(lines.filter((l) => l.includes('scam')).length, 1);
+    await g.done();
+  });
+
+  test('reduced motion: no spinning flip, same game', async () => {
+    const g = await open({ ...PHONE, reducedMotion: 'reduce' });
+    await g.page.evaluate(() => { Element.prototype.animate = () => { throw new Error('animated'); }; });
+    await g.start();
+    await g.button('This is a scam').click();
+    await g.toResult('You got away.');
+    assert.match(await g.page.locator('.result__time').textContent(), /before the page asked for anything unusual/);
+    await g.done();
+  });
+
+  for (const [width, height] of [[360, 560], [360, 740], [412, 780], [768, 1000], [820, 620], [1280, 600], [1920, 950], [740, 340]]) {
+    test(`${width}x${height}: choices and safety label visible, 44px or more, no sideways scroll`, async () => {
+      const g = await open({ viewport: { width, height }, ...(width < 800 ? { isMobile: true, hasTouch: true } : {}) });
+      await g.noOverflow();
+      const start = await g.button('Start').boundingBox();
+      assert.ok(start.y >= 0 && start.y + start.height <= height, 'Start is on the first screen');
+      await g.start();
+      await g.reachTrap();
+      await g.step(width < 820 ? 'allow' : 'copy').waitFor();
+      await g.noOverflow();
+      for (const el of [g.button('This is a scam'), g.button('Looks fine, continue'), g.page.getByText('Safe simulation', { exact: true })]) {
+        const box = await el.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height);
+      }
+      const small = await g.page.locator('main button:visible').evaluateAll((all) => all.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
+      assert.deepEqual(small, []);
+      await g.button('This is a scam').click();
+      await g.page.locator('main.room').waitFor();
+      await g.page.waitForTimeout(1000);
+      await g.noOverflow();
+      await g.done();
+    });
+  }
+
+  test('if the code breaks, the player gets a clear way out', async () => {
+    const g = await open(PHONE);
+    await g.start();
+    await g.page.evaluate(() => dispatchEvent(new ErrorEvent('error', { message: 'test' })));
+    await g.page.getByText('Something went wrong in the game.').waitFor();
+    await g.button('Reload').click();
+    await g.button('Start').waitFor();
+    await g.done();
+  });
+});
