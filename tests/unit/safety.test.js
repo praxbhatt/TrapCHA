@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { copyDemoText } from '../../js/clipboard.js';
+import { GIFT_URL } from '../../js/gift.js';
 import { DEMO_TEXT, LESSON } from '../../js/config.js';
 
 const root = new URL('../../', import.meta.url);
@@ -31,6 +32,15 @@ test('every file the site loads is its own, by relative path', () => {
   for (const file of site.filter((f) => f.endsWith('.css'))) {
     for (const [, url] of read(file).matchAll(/url\(([^)]+)\)/g)) assert.match(url, /^\.\.\//);
   }
+});
+
+test('the only file ever sent is one plain JPEG picture', () => {
+  for (const file of site.filter((f) => f.endsWith('.js') && !/gift|room/.test(f))) assert.doesNotMatch(read(file), /\.download\b|download:/, file);
+  assert.match(GIFT_URL, /^img\/[a-z-]+\.jpg$/);
+  const bytes = readFileSync(new URL(GIFT_URL, root));
+  assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], 'starts like a JPEG');
+  assert.deepEqual([...bytes.subarray(-2)], [0xff, 0xd9], 'and nothing is hidden after its end');
+  assert.ok(bytes.length < 500_000);
 });
 
 test('the security policy is strict', () => {
