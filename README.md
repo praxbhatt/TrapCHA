@@ -26,7 +26,7 @@ Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
 - **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. Anything typed there is accepted, right or wrong. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only "This is a scam" gets the player out.
-- **Level 3, the phone number.** The key must be "activated", one per student, so the page asks for a mobile number. On the chat app road, the page shows a code and a simulated chat app asks for it: typing it in would link the scammer's device. On the SMS road, a simulated message brings the chat app's login code, which says "do not share", and the page asks for it. Then "Key activated", and messages from friends and Mom show what the scammer did with the account. Both roads are traps. Only "This is a scam" gets the player out.
+- **Level 3, the phone number.** The key must be "activated", one per student, so the page asks for a mobile number. On the chat app road, the page shows a code and a simulated chat app asks for it: typing it in would link the scammer's device. Then "Key activated", a message from Mom, and in that chat the player finds messages sent in their name, with more going out. On the SMS road, a simulated message brings the chat app's login code, which says "do not share", and the page asks for it. Then the player is logged out of the chat app and cannot get back in. Both roads are traps. Only "This is a scam" gets the player out.
 
 To start at a later level, add `#level-2` or `#level-3` to the address and press Start.
 
@@ -46,6 +46,7 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/parts/` | what each level shows on the trap screen |
 | `js/clipboard.js` | the harmless copy |
 | `js/gift.js` | the funny pictures |
+| `js/alerts.js` | the buzz and the name of the tab |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.
 
@@ -74,8 +75,8 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - The only files ever sent are three plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
 - Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.
 - The second website has two login fields, so that it feels real. No code reads them, nothing is sent or stored, and they are emptied when the round ends. Tests check this.
-- Level 3 has a phone number field and two code fields. No code reads them either. The browser only tells the page whether a field is empty, or whether it matches the made-up code. Any text works as a number, so nobody has to type a real one.
-- No message is sent, no chat app is opened and no device is linked in Level 3. The phone, the messages and the names are drawn by the page.
+- Level 3 has a country list, a phone number field and two code fields. No code reads them either. The number shown again on the next screen is the same field, locked. The browser only tells the page whether a field is empty, or whether it matches the made-up code. Any text works as a number, so nobody has to type a real one.
+- No message is sent, no chat app is opened and no device is linked in Level 3. The messages, the chats and the names are drawn by the page. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
 - No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - "Safe simulation" stays visible on every trap screen.
@@ -107,6 +108,7 @@ npm run stamp
 
 - No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.
 - The story around the download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
+- The buzz in Level 3 works in Chrome on Android. Browsers on iPhones do not offer it.
 - Level 3 is simplified. A real chat app may show more warnings before it links a device, and the page checks nothing about the number.
 - The Block button of a real browser prompt is safe. Only the box drawn by the page is not. The result screen says this too.
 - The automatic tests use Chromium only. Safari and Firefox are not tested.
