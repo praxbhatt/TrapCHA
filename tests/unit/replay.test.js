@@ -94,7 +94,7 @@ test('level 3 is told in a few short lines, by the road the player took', () => 
     { type: 'ready', t: 2500 },
     ...(way === 'phone' ? [{ type: 'step', step: 'open', choice: 'open', t: 6000 }, { type: 'step', step: 'link', choice: 'sendLink', t: 9000 }] : [{ type: 'step', step: 'code', choice: 'sendMail', t: 9000 }]),
   ], TIMINGS, LEVELS[2]).map((l) => l.text);
-  assert.deepEqual(tell('trapped'), ['Victim has my key, but no AI.', 'Victim gave me their number.', 'I gave them a code.', 'Victim opened the message.', 'Victim linked my computer. Done.']);
+  assert.deepEqual(tell('trapped'), ['Victim has my key, but no AI.', 'Victim gave me their number.', 'I gave them a code.', 'Victim opened their chat app.', 'Victim linked my computer. Done.']);
   assert.deepEqual(tell('trapped', 'mail').slice(1), ['Victim gave me their email instead.', 'Their photo app sent them a code.', 'Victim gave me the code. Done.']);
   assert.equal(tell('escaped')[0], 'I took the queue away and said sorry.');
 });

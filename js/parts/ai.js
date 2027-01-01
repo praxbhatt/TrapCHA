@@ -4,11 +4,11 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=da75a6ef54';
-import { h, icon } from '../dom.js?v=da75a6ef54';
-import { answerLines, QUESTIONS } from '../levels.js?v=da75a6ef54';
-import { AIS, signOf } from './ais.js?v=da75a6ef54';
-import { put } from './site.js?v=da75a6ef54';
+import { buzz } from '../alerts.js?v=57fe963e64';
+import { h, icon } from '../dom.js?v=57fe963e64';
+import { answerLines, QUESTIONS } from '../levels.js?v=57fe963e64';
+import { AIS, signOf } from './ais.js?v=57fe963e64';
+import { put } from './site.js?v=57fe963e64';
 
 const ORDER = ['homework', 'resume', 'safe'];
 

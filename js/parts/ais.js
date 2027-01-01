@@ -2,7 +2,7 @@
 // No sign copies the one of a real AI. Each is a drawing of ours of a thing: a knot, a
 // prompt by night, a planet, a whale, two flames, the wind.
 
-import { h } from '../dom.js?v=da75a6ef54';
+import { h } from '../dom.js?v=57fe963e64';
 
 export const AIS = Object.freeze([
   { id: 'askwell', name: 'Askwell' },

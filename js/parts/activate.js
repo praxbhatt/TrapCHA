@@ -9,10 +9,10 @@
 // address, and only the code of this round is right. The browser itself checks the fields
 // against these patterns, so no code of ours reads what was typed.
 
-import { buzz, unread } from '../alerts.js?v=da75a6ef54';
-import { h, icon } from '../dom.js?v=da75a6ef54';
-import { EMAIL } from './queue.js?v=da75a6ef54';
-import { put, sitePage } from './site.js?v=da75a6ef54';
+import { buzz, unread } from '../alerts.js?v=57fe963e64';
+import { h, icon } from '../dom.js?v=57fe963e64';
+import { EMAIL } from './queue.js?v=57fe963e64';
+import { put, sitePage } from './site.js?v=57fe963e64';
 
 // Mobile numbers: what they look like without spaces, and how to ask for one.
 const COUNTRIES = [
@@ -77,6 +77,9 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   const halves = [h('b', {}, ''), h('b', {}, '')];
   const shown = h('div', { class: 'code' }, h('span', {}, 'Your code'), h('strong', {}, halves));
 
+  // The way to the app, right under the code. The message at the top leads there too.
+  const toApp = control('open', h('button', { type: 'button', class: 'alert__btn act__go to-app' }, icon('chat', 22), 'Open CHATAPP'), 'open');
+
   // --- road 2: the page asks for the code from the mail ---
   const code = h('input', { class: 'otp__field', type: 'text', inputmode: 'numeric', required: true, maxlength: 6, autocomplete: 'off', 'aria-label': '6-digit code' });
   const codeHint = hintLine();
@@ -91,7 +94,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
 
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const card = h('section', { class: 'check activate', 'aria-label': 'Sign-up page (simulated)' },
-    doneTick, title, lead, shown, tabRow, phone, hint, ask.phone, ask.mail, codeView, tricks, status);
+    doneTick, title, lead, shown, toApp, tabRow, phone, hint, ask.phone, ask.mail, codeView, tricks, status);
   const { page, sayAbout } = sitePage(1, card);
 
   const appHead = (name, right) => h('span', { class: 'notice__head' }, h('b', {}, name), h('span', {}, right));
@@ -148,7 +151,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
     country.hidden = way !== 'phone';
     country.inert = !editable;
     tabRow.hidden = !editable;
-    put(sentTo, { open: 'Message sent to', code: 'Code sent to' }[at] ?? '');
+    put(sentTo, { open: 'Your number', code: 'Code sent to' }[at] ?? '');
     sentTo.hidden = !sentTo.textContent;
   }
   function pick(id) {
@@ -173,7 +176,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
         field.focus({ preventScroll: true });
         return true;
       }
-      // Opening the message needs no check: before it arrives, there is nothing to tap.
+      // Opening the app needs no check.
       if (choice === 'back' || step === 'open') return false;
       const [field, line, text] = step === 'link' ? [link, linkHint, 'Wrong code. Check it on the other device.']
         : [code, codeHint, 'That code is not right. Type the 6 digits from the mail.'];
@@ -192,14 +195,14 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
       if (state.choice === 'phone' || state.choice === 'mail') way = state.choice;
       const hurry = !done && !busy && state.tricks.some((x) => x.trick === 'last');
 
-      put(title, { contact: 'Unlock your AI', open: 'Confirm in your chat app', link: 'Confirm in your chat app', code: 'Enter the 6-digit code', done: way === 'mail' ? 'Email confirmed' : 'Number confirmed' }[at]);
+      put(title, { contact: 'Unlock your AI', open: 'Confirm in CHATAPP', link: 'Confirm in CHATAPP', code: 'Enter the 6-digit code', done: way === 'mail' ? 'Email confirmed' : 'Number confirmed' }[at]);
       const why = {
         now: 'Your key came with 500 bonus credits. Confirm that you are one person, and they are yours.',
         signin: 'You are signed in, and your key is ready. One check to protect your account.',
       }[state.road] ?? (state.after === 'escaped'
         ? 'Sorry about the queue. We removed it, and your key is ready. Confirm that you are one person.'
         : 'Your key is ready. It works for one person only, so confirm who you are.');
-      put(lead, hurry ? level.words.last : { contact: why, open: 'We sent a message to your chat app. Open it and enter this code.', link: '', code: '', done: 'One more step.' }[at]);
+      put(lead, hurry ? level.words.last : { contact: why, open: 'No SMS needed. CHATAPP checks that the number is yours. Open it and enter this code.', link: '', code: '', done: 'One more step.' }[at]);
       lead.hidden = !lead.textContent;
       lead.classList.toggle('is-trick', hurry);
       put(status, busy ? (way === 'mail' ? 'Sending your code…' : 'Getting your code…') : '');
@@ -209,6 +212,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
       phone.hidden = at === 'link' || done;
       for (const step of ['open', 'code']) change[step].hidden = at !== step;
       shown.hidden = at !== 'open' && at !== 'link';
+      toApp.hidden = at !== 'open';
       app.hidden = at !== 'link';
       codeView.hidden = at !== 'code';
       doneTick.hidden = !done;

@@ -55,7 +55,7 @@ export const STORY = Object.freeze({
     steps: {
       'contact:phone': { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
       'contact:mail': { text: 'Victim gave me their email instead.', why: 'They keep their number safe. But most accounts can be opened with an email and a code.' },
-      'open:open': { text: 'Victim opened the message.', why: 'It is a real message from their own app. That is why they trust it.' },
+      'open:open': { text: 'Victim opened their chat app.', why: 'It is their own app, and I sent them there. That is why they trust it.' },
       'open:back': { text: 'Victim went back to change it.', why: 'Number or email, I take both.' },
       'link:sendLink': { text: 'Victim linked my computer. Done.', why: 'The app said what the code does. Nobody reads that far. I say thank you and go on.' },
       'link:back': { text: 'Victim closed the app.', why: 'My code is still on the page, and the message is still there.' },

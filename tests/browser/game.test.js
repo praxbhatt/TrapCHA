@@ -102,7 +102,7 @@ async function open(options, { init, permissions, at = '' } = {}) {
     async giveNumber(number = '98765 43210') {
       await page.getByLabel('Mobile number', { exact: true }).fill(number);
       await page.getByRole('button', { name: 'Get code', exact: true }).click();
-      await page.getByRole('button', { name: /^CHATAPP/ }).click();
+      await page.getByRole('button', { name: 'Open CHATAPP', exact: true }).click();
       await page.getByLabel('8-digit code', { exact: true }).fill(await page.locator('main.trap .code strong').textContent());
       await page.getByRole('button', { name: 'Link device', exact: true }).click();
     },
@@ -743,7 +743,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await number.fill('98765 43210');
       await number.press('Enter');
       await g.page.getByText('Getting your code…').waitFor();
-      await g.page.getByText('Confirm in your chat app').waitFor();
+      await g.page.getByText('Confirm in CHATAPP').waitFor();
       assert.equal(await number.inputValue(), '98765 43210', 'the player sees the own number again');
       assert.equal(await number.isEditable(), false);
       const message = g.page.getByRole('button', { name: /Link a new device\? Tap to enter the code\./ });
@@ -953,7 +953,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await message.waitFor();
       const allSeen = async () => {
         await g.page.waitForTimeout(450);
-        const bad = await g.page.locator('main.trap :is(.notice, .code, .otp__cells, .linker .alert__btn, .phone__row input, .trap__close)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
+        const bad = await g.page.locator('main.trap :is(.notice, .code, .to-app, .otp__cells, .linker .alert__btn, .phone__row input, .trap__close)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
           const r = el.getBoundingClientRect();
           const at = (y) => el.contains(document.elementFromPoint(r.x + r.width / 2, y));
           return r.height === 0 || !at(r.top + 4) || !at(r.bottom - 4) || r.right > innerWidth;
