@@ -4,13 +4,13 @@
 // rounds: [{ device, level, events, offset, size, gift }], in the order played.
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=e138cc698e';
-import { h, icon } from './dom.js?v=e138cc698e';
-import { endingOf } from './levels.js?v=e138cc698e';
-import { EVENT } from './recorder.js?v=e138cc698e';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=e138cc698e';
-import { initialState, isAsking, reduce } from './round.js?v=e138cc698e';
-import { createTrapView } from './trap.js?v=e138cc698e';
+import { LESSON, RULES } from './config.js?v=b98107d321';
+import { h, icon } from './dom.js?v=b98107d321';
+import { endingOf, HOOK } from './levels.js?v=b98107d321';
+import { EVENT } from './recorder.js?v=b98107d321';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=b98107d321';
+import { initialState, isAsking, reduce } from './round.js?v=b98107d321';
+import { createTrapView } from './trap.js?v=b98107d321';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 
@@ -220,6 +220,7 @@ export function createRoom({ rounds, timings, timers, onAgain }) {
       headline,
       sum ? h('p', { class: 'result__sum' }, sum) : null,
       h('p', { class: 'result__lesson' }, LESSON),
+      h('p', { class: 'result__hook' }, HOOK.text, ' ', h('a', { href: HOOK.href, target: '_blank', rel: 'noopener noreferrer' }, 'Read the report')),
       h('div', { class: 'result__btns' }, h('button', { type: 'button', class: 'btn btn--main', onclick: onAgain }, icon('again', 22), 'Play again'))),
     h('div', { class: 'result__reports' }, read.map((r, i) => report(r, rounds[i]))));
 

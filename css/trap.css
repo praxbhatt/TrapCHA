@@ -1,7 +1,7 @@
 /* The player's side: one calm, believable, fictional page.
    .scene sizes come from its box, so the same scene can be shrunk into the monitor. */
 .trap { height: 100vh; height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--mist); }
-.scene { position: relative; overflow: hidden; background: #7fb0a3; color: var(--ink); }
+.scene { position: relative; overflow: hidden; background: #ecebff; color: var(--ink); }
 
 /* The player's two choices: always visible, same size, no hint */
 .verdict { display: grid; gap: 8px; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--ink); }
@@ -12,16 +12,19 @@
   .verdict { grid-template-columns: auto minmax(0, 560px); justify-content: space-between; align-items: center; padding-inline: 28px; }
 }
 
-/* The fictional page */
-.portal { position: relative; display: grid; background: #f6faf8; overflow: hidden auto; }
-.portal__head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 16px; background: #174d6b; color: #fff; align-self: start; }
-.portal__head strong { font-size: 18px; }
-.portal__head span { font-size: 14px; }
-.portal > * { grid-area: 1 / 1; }
-.portal__sheet { margin: 66px 18px 0; filter: blur(5px); opacity: .6; }
-.portal__row { display: flex; justify-content: space-between; align-items: center; padding: 13px 4px; border-bottom: 1px solid var(--line); font-size: 20px; }
-.portal__row i { height: 13px; border-radius: 4px; background: #7d958e; }
-.w72 { width: 52%; } .w54 { width: 38%; } .w83 { width: 60%; } .w61 { width: 44%; } .w77 { width: 56%; } .w48 { width: 34%; }
+/* The fictional page: a free AI offer for students */
+.portal { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #ecebff; overflow: hidden auto; }
+.portal__head { grid-area: 1 / 1; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #fff; color: #17123d; }
+.portal__head strong { font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.portal__head span { font-size: 15px; }
+.portal__tag { padding: 3px 11px; border-radius: 7px; background: #17123d; color: #fff; font-weight: 650; }
+.offer { grid-area: 2 / 1; padding: 18px 18px 20px; color: #17123d; }
+.offer h2 { font-size: 31px; line-height: 1.08; font-weight: 820; letter-spacing: -.03em; text-wrap: balance; }
+.offer p { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+.offer__price s { color: #5d5987; }
+.offer__price b { margin-left: 6px; font-size: 25px; font-weight: 820; color: #4a2fd6; }
+.offer ul { display: none; }
+.portal > .check { grid-area: 1 / 1 / -1 / 1; z-index: 1; }
 
 .check {
   position: relative;
@@ -90,12 +93,18 @@
 .win { position: absolute; display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 22px 60px #06201d66, 0 0 0 1px #0f2b2733; }
 .win__bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #dce8e4; font-size: 14px; font-weight: 600; }
 .scene--laptop .portal { height: 100%; }
-.scene--laptop .portal__head { gap: 36px; padding: 15px max(28px, (100% - 1120px) / 2); }
+.scene--laptop .portal__head { gap: 36px; padding: 15px max(28px, (100% - 1180px) / 2); }
+.scene--laptop .offer { align-self: center; width: min(560px, 46%); margin-left: max(28px, (100% - 1180px) / 2); padding: 0 0 34px; }
+.scene--laptop .offer h2 { font-size: clamp(34px, 4vw, 56px); }
+.scene--laptop .offer p { margin-top: 14px; font-size: 19px; }
+.scene--laptop .offer__price b { font-size: 34px; }
+.scene--laptop .offer ul { display: grid; gap: 9px; margin-top: 20px; font-size: 17px; }
+.scene--laptop .offer li { display: flex; align-items: center; gap: 10px; }
+.offer .icon { color: #4a2fd6; stroke-width: 3; }
 .scene--laptop .portal__head strong { font-size: 21px; }
 .portal__nav { display: flex; gap: 26px; margin-right: auto; }
 .portal__nav i { font-style: normal; }
-.scene--laptop .portal__sheet { width: min(1120px, 100% - 56px); margin: 78px auto 0; }
-.scene--laptop .check { width: min(540px, 100% - 48px); margin-block: 74px 10px; padding-block: 14px; }
+.scene--laptop .check { justify-self: end; width: min(540px, 48%); margin: 82px max(28px, (100% - 1180px) / 2) 10px 0; padding-block: 14px; }
 .scene--laptop .check.is-choosing { width: fit-content; padding-block: 10px; margin-top: 66px; }
 .scene--laptop .images { --side: min(360px, 100vh - 306px); }
 .scene--laptop .step { min-height: 48px; padding-block: 2px; }
@@ -112,7 +121,11 @@
 .run__ok.is-next { background: var(--trust); color: #fff; }
 
 /* Phone */
-.scene--phone { display: flex; flex-direction: column; background: #f6faf8; }
+.scene--phone { display: flex; flex-direction: column; }
+/* At first the offer is seen above the check. Later the check needs the room. */
+.scene--phone .check { margin-top: clamp(150px, 100vh - 385px, 268px); }
+.scene--phone .check.is-long { margin-top: 58px; }
+.scene--phone .check.is-choosing { margin-top: 12px; }
 .scene--phone .portal { flex: 1; }
 .permission { position: absolute; inset: auto 12px 12px; padding: 16px; background: #fff; border-radius: 18px; box-shadow: 0 10px 50px #0f2b2770, 0 0 0 1px #a9beb7; animation: rise .28s cubic-bezier(.2, .8, .2, 1); }
 @keyframes rise { from { transform: translateY(60%); opacity: 0; } }
@@ -185,7 +198,7 @@
 .check__intro.is-trick { margin-top: 8px; padding: 7px 11px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; animation: drop .35s cubic-bezier(.2, .9, .3, 1.25); }
 /* Short phones, and phones held sideways */
 @media (max-height: 640px) and (max-width: 819px), (pointer: coarse) and (max-height: 500px) {
-  .scene--phone   .scene--phone .check { margin-top: 50px; }
+  .scene--phone   .scene--phone .check.is-long { margin-top: 52px; }
   .scene--phone .check.is-choosing { margin-top: 10px; }
   .verdict { grid-template-columns: 1fr; gap: 6px; padding-block: 8px; }
 }
@@ -209,11 +222,16 @@
   .alert__btns { margin-top: 9px; }
   .alert__btn { min-height: 46px; }
 }
-/* The Run box stands on the left, so the check makes room for it */
-@media (min-width: 820px) and (max-width: 1290px) {
-  .scene--laptop .check.is-beside { justify-self: end; margin-right: 24px; }
-}
+/* On narrow laptops the Run box and the check share the width */
 @media (min-width: 820px) and (max-width: 940px) {
-  .scene--laptop .check.is-beside { width: 460px; }
+  .scene--laptop .check.is-beside { width: 460px; margin-right: 20px; }
   .run { left: 16px; width: 300px; }
+}
+@media (min-width: 820px) and (max-width: 1120px) {
+  .scene--laptop .offer { width: 42%; }
+}
+@media (max-width: 819px) and (max-height: 640px) {
+  .offer { padding-top: 12px; }
+  .offer h2 { font-size: 27px; }
+  .offer > p:not(.offer__price) { display: none; }
 }

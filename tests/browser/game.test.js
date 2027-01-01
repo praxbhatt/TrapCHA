@@ -75,7 +75,7 @@ async function open(options, { init, permissions, at = '' } = {}) {
     },
     // Goes on to the result. If level 2 starts on the way, it is called a scam at once.
     async toResult(title) {
-      const two = page.getByRole('button', { name: 'Open my result', exact: true });
+      const two = page.getByRole('button', { name: 'Activate Premium', exact: true });
       const room = page.locator('main.room');
       await two.or(room).first().waitFor({ timeout: 6000 });
       if (await two.isVisible()) {
@@ -119,7 +119,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.reachTrap();
     await g.follow('copy', 'open_run', 'paste', 'run');
 
-    await g.button('Open my result').waitFor();
+    await g.button('Activate Premium').waitFor();
     await g.button('This is a scam').click();
 
     // Let the replay run by itself, without skipping.
@@ -158,7 +158,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.page.evaluate(() => { Notification.requestPermission = () => { throw new Error('real permission asked'); }; });
       await g.button(button).click();
       await g.page.getByText('Downloading file…').first().waitFor();
-      await g.button('Open my result').waitFor();
+      await g.button('Activate Premium').waitFor();
       await g.button('This is a scam').click();
       await g.page.locator('.after li').last().waitFor({ timeout: 25_000 });
       assert.equal(await g.page.locator('.result__title').isVisible(), false, 'the console comes before the result');
@@ -276,7 +276,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       const g = await open(size);
       await g.start();
       await g.reachTrap();
-      await g.page.getByText('Session ends in').waitFor({ timeout: 7000 });
+      await g.page.getByText('Offer ends in').waitFor({ timeout: 7000 });
       assert.equal(await g.page.getByText('people verified in the last hour').isVisible(), false, 'one trick at a time');
       await g.page.getByText('people verified in the last hour').waitFor({ timeout: 6000 });
 
@@ -449,7 +449,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       const small = await g.page.locator('main button:visible').evaluateAll((all) => all.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
       assert.deepEqual(small, []);
       await g.button('This is a scam').click();
-      await g.button('Open my result').waitFor();
+      await g.button('Activate Premium').waitFor();
       await g.noOverflow();
       await g.button('This is a scam').click();
       await g.page.locator('main.room').waitFor();
@@ -466,7 +466,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.start();
     await g.reachTrap();
     await g.button('Allow').click();
-    await g.button('Open my result').click();
+    await g.button('Activate Premium').click();
     assert.equal(await g.page.locator('main.room').count(), 0, 'no scammer screen between the levels');
     await g.page.getByText('Malicious code detected').waitFor();
     assert.ok(await g.page.getByText(`${GIFT} is running in the background`).isVisible(), 'it names the file from level 1');
@@ -494,7 +494,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   test('laptop: no to the update, round the circle, then the Shield sends its own picture', async () => {
     const g = await open(LAPTOP, { at: '#level-2' });
     await g.start();
-    await g.button('Open my result').click();
+    await g.button('Activate Premium').click();
     await g.button('Not now').click();
     await g.page.getByText('No update? No problem.').waitFor();
     await g.button('Cancel').click();
@@ -517,13 +517,13 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.start();
     await g.reachTrap();
     await g.button('Block').click();
-    await g.button('Open my result').click();
+    await g.button('Activate Premium').click();
     await g.button('Update browser').click();
     await g.toResult('You got trapped.');
     await g.button('Play again').click();
     await g.button('This is a scam').click();
     await g.page.getByText('We removed the check.').waitFor();
-    await g.button('Open my result').click();
+    await g.button('Activate Premium').click();
     await g.button('Not now').click();
     await g.button('Add Shield').click();
     await g.page.getByText('Downloading browser-shield.apk…').first().waitFor();
@@ -536,7 +536,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     test(`level 2, ${name}: everything fits on both boxes with all tricks on, then the player escapes`, async () => {
       const g = await open(size, { at: '#level-2' });
       await g.start();
-      await g.button('Open my result').click();
+      await g.button('Activate Premium').click();
       await g.page.getByText('people updated in the last hour').waitFor({ timeout: 13_000 });
       await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
       const fits = async (title) => {
@@ -599,7 +599,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.start();
     await g.reachTrap();
     await g.button('Allow').click();
-    await g.button('Open my result').click();
+    await g.button('Activate Premium').click();
     await g.button('Update browser').click();
     await g.page.locator('main.room').waitFor();
     await g.page.setViewportSize({ width: 900, height: 600 });
@@ -617,7 +617,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     test(`${name} before the replay: nothing is covered or cut off`, async () => {
       const g = await open({ viewport: from }, { at: '#level-2' });
       await g.start();
-      await g.button('Open my result').click();
+      await g.button('Activate Premium').click();
       await g.button('Update browser').click();
       await g.page.locator('main.room').waitFor();
       await g.page.setViewportSize(to);

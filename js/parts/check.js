@@ -1,21 +1,21 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=e138cc698e';
-import { h, icon } from '../dom.js?v=e138cc698e';
-import { TILES } from '../levels.js?v=e138cc698e';
-import { busyStep, currentStep, isAsking } from '../round.js?v=e138cc698e';
+import { DEMO_TEXT } from '../config.js?v=b98107d321';
+import { h, icon } from '../dom.js?v=b98107d321';
+import { TILES } from '../levels.js?v=b98107d321';
+import { busyStep, currentStep, isAsking } from '../round.js?v=b98107d321';
 
 // What the page asks for once the images are right.
 const ASK = {
   laptop: {
-    intro: 'Images matched. Finish these steps to open your result.',
+    intro: 'Images matched. Finish these steps to unlock your free year.',
     rows: [
       { steps: ['copy'], text: 'Copy your check code', button: 'Copy code', to: 'copy' },
       { steps: ['open_run'], text: 'Open the Run box', button: 'Open it', to: 'open_run', label: 'Open the Run box on this page' },
       { steps: ['paste', 'run'], text: 'Paste the code, then OK', button: 'Paste', to: 'paste', label: 'Paste the code into the Run box' },
     ],
   },
-  phone: { intro: 'Images matched. Answer the box below to finish.', rows: [] },
+  phone: { intro: 'Images matched. Answer the box below to unlock your free year.', rows: [] },
 };
 
 export function checkPart({ device, level, site, control, tricks, onStep, live }) {
@@ -62,7 +62,7 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
   const status = h('p', { class: 'check__status', role: live ? 'status' : null });
   const card = h('section', { class: 'check', 'aria-label': 'Human check (simulated)' },
     h('h2', {}, 'Quick human check'),
-    h('p', { class: 'check__lead' }, 'Confirm you are human to open your result.'),
+    h('p', { class: 'check__lead' }, 'Confirm you are human to claim your free year.'),
     box, images, steps, tricks, status);
 
   let field = null;

@@ -6,6 +6,8 @@ Scammers show fake CAPTCHAs that make people paste and run a command, or install
 
 > A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.
 
+The bait is a made-up offer, "AI Student Pass: Premium AI, free for 12 months". It was chosen because real scams use it: in November 2026, Island counted 186 lookalike sites of 27 AI brands, and some of them led to fake human checks.
+
 TrapCHA trains people. It does **not** detect or block scam websites.
 
 **Status:** Levels 1 and 2 are built, each in a phone and a laptop version.
@@ -111,6 +113,7 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 
 ## Sources
 
+- Island, 12 November 2026, [TypoPrompting](https://www.island.io/blog/typoprompting-from-ai-typos-to-malware): 186 lookalike domains of 27 AI brands, some leading to ClickFix pages.
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
 - Netskope Threat Labs, [FakeCaptcha](https://threatlabs.netskope.com/library/malware/fakecaptcha): fake CAPTCHA pages trick people into enabling notifications or downloading malware.
 - DomainTools, December 2026, [BTMOB Android RAT](https://dti.domaintools.com/securitysnacks/securitysnack-btmob-android-rat-targeting-spanish-speakers): a fake browser update page downloads an APK as soon as it opens.

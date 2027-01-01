@@ -2,17 +2,17 @@
 // The warning uses what really happened in Level 1, and a few things that
 // every website can see about a device. Nothing is scanned.
 
-import { h, icon } from '../dom.js?v=e138cc698e';
-import { GIFTS } from '../gift.js?v=e138cc698e';
-import { busyStep, currentStep } from '../round.js?v=e138cc698e';
+import { h, icon } from '../dom.js?v=b98107d321';
+import { GIFTS } from '../gift.js?v=b98107d321';
+import { busyStep, currentStep } from '../round.js?v=b98107d321';
 
 export function alertPart({ level, control, tricks, live }) {
-  // --- the calm start: the result is one tap away ---
+  // --- the calm start: the offer is one tap away ---
   const readyTitle = h('h2', {}, '');
   const readyLead = h('p', { class: 'check__lead' }, '');
-  const open = control('open', h('button', { type: 'button', class: 'ready__btn' }, 'Open my result'));
+  const open = control('open', h('button', { type: 'button', class: 'ready__btn' }, 'Activate Premium'));
   const status = h('p', { class: 'check__status', role: live ? 'status' : null });
-  const card = h('section', { class: 'check ready', 'aria-label': 'Result page (simulated)' },
+  const card = h('section', { class: 'check ready', 'aria-label': 'Offer page (simulated)' },
     h('span', { class: 'ready__tick' }, icon('tick', 30)),
     readyTitle, readyLead,
     open, h('span', { class: 'ready__bar' }, h('i')), status);
@@ -29,7 +29,7 @@ export function alertPart({ level, control, tricks, live }) {
     h('ul', { class: 'alert__list' },
       h('li', {}, cause),
       h('li', {}, 'Your browser is out of date'),
-      h('li', {}, 'Your result is blocked until this is fixed')),
+      h('li', {}, 'Premium is blocked until this is fixed')),
     warnText, warnSlot,
     h('div', { class: 'alert__btns' },
       control('alert', h('button', { type: 'button', class: 'alert__btn' }, 'Not now'), 'later'),
@@ -63,7 +63,7 @@ export function alertPart({ level, control, tricks, live }) {
       // After "This is a scam" the page changes its tone. It does not give up.
       const sorry = state.after === 'escaped';
       readyTitle.textContent = sorry ? 'Sorry about that' : 'You are verified';
-      readyLead.textContent = sorry ? 'We removed the check. Your Semester 4 result is ready.' : 'Your Semester 4 result is ready.';
+      readyLead.textContent = sorry ? 'We removed the check. Your free year of Premium is ready.' : 'Your free year of Premium is ready.';
       cause.textContent = state.after === 'trapped'
         ? `${GIFTS.surprise.name} is running in the background`
         : 'An unsafe page was opened on this device';
@@ -75,7 +75,7 @@ export function alertPart({ level, control, tricks, live }) {
         if (el.textContent !== shownText) el.textContent = shownText;
         el.classList.toggle('is-trick', hurry);
       };
-      say(warnText, 'Update your browser so that this site runs smoothly and nothing gets blocked.');
+      say(warnText, 'Update your browser so that Premium runs smoothly and nothing gets blocked.');
       say(shieldText, 'If you do not want to update, raise the security of your browser instead. It is one small step.');
 
       warning.hidden = at !== 'alert';

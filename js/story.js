@@ -7,7 +7,7 @@ export const STORY = Object.freeze({
   'one-last-step': {
     last: 'Only one step left',
     readyAfter: null,
-    start: () => ({ text: 'Victim opened my page.', why: 'They want what is behind it. The check stands in the way.' }),
+    start: () => ({ text: 'Victim opened my page.', why: 'They want premium AI for free. My check stands in the way.' }),
     steps: {
       tick: { text: 'Victim ticked my box.', why: 'The box checks nothing. It only makes the page feel familiar.' },
       images: { text: 'Victim picked the right images.', why: 'Now they feel that the hard part is over. That is when I ask.' },
@@ -26,13 +26,13 @@ export const STORY = Object.freeze({
     start: ({ after }) => {
       if (after === 'trapped') return { text: 'Victim is still on my page.', why: 'They fell for the check, so they trust this page a little more.' };
       if (after === 'escaped') return { text: 'I took the check away and said sorry.', why: 'They saw through it. An apology makes me look honest.' };
-      return { text: 'Victim opened my page.', why: 'I tell them that their result is ready.' };
+      return { text: 'Victim opened my page.', why: 'I tell them that their free year is ready.' };
     },
     ready: ({ after }) => (after === 'trapped'
       ? { text: 'I showed a virus warning.', why: 'I named the file that I sent them myself. That makes it look true.' }
       : { text: 'I showed a virus warning.', why: 'I found nothing. I only wrote it on the page.' }),
     steps: {
-      open: { text: 'Victim opened the result.', why: 'There is no result. There never was.' },
+      open: { text: 'Victim pressed Activate Premium.', why: 'There is no free year. There never was.' },
       'alert:update': { text: 'Victim tapped Update browser. Done.', why: 'They think they are fixing a problem. I made the problem up.' },
       'alert:later': { text: 'Victim said no to the update.', why: 'Fine. I have a second road, and it sounds safer.' },
       'shield:add': { text: 'Victim added my Shield. Done.', why: 'Saying no once made them feel careful. So they said yes.' },

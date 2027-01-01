@@ -4,11 +4,12 @@
 //   choices where each button leads: a step id, or 'end' for the trap closing.
 //           The first choice is what the page wants. Without choices, the next step follows.
 //
+// The bait is free premium AI for students. People really are caught this way: see HOOK.
 // The levels are one story. Level 2 knows how Level 1 ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=e138cc698e';
-import { GIFTS } from './gift.js?v=e138cc698e';
+import { LESSON } from './config.js?v=b98107d321';
+import { GIFTS } from './gift.js?v=b98107d321';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -49,6 +50,12 @@ export function gradeImages(picked) {
   };
 }
 
+/** Why the page offers free AI. Shown with the result. */
+export const HOOK = freeze({
+  text: 'Why free AI? In November 2026, Island counted 186 lookalike sites of 27 AI brands. Some of them led to fake human checks that ask people to paste a command.',
+  href: 'https://www.island.io/blog/typoprompting-from-ai-typos-to-malware',
+});
+
 const TICK = { id: 'tick', busyMs: 900, busyText: 'Checking…' };
 const IMAGES = { id: 'images', busyMs: 900, busyText: 'Checking images…' };
 
@@ -62,7 +69,7 @@ const LEVEL_1 = {
   lesson: LESSON,
   beforeNote: 'That was before the page asked for anything unusual. A tick box and images look the same on a real CAPTCHA.',
   words: {
-    timer: 'Session ends in',
+    timer: 'Offer ends in',
     crowd: ' people verified in the last hour',
     last: 'Only one step left. Do not close this page.',
   },
@@ -140,7 +147,7 @@ const LEVEL_1 = {
 // Level 2: a fake virus warning pushes a fake browser update. Whoever says no
 // is offered something that sounds safer. Both roads belong to the scammer.
 const updateSteps = [
-  { id: 'open', busyMs: 1700, busyText: 'Opening your result…' },
+  { id: 'open', busyMs: 1700, busyText: 'Activating Premium…' },
   { id: 'alert', busyMs: 0, trap: true, choices: { update: 'end', later: 'shield' } },
   { id: 'shield', busyMs: 0, trap: true, choices: { add: 'end', cancel: 'alert' } },
 ];

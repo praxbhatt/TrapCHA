@@ -5,14 +5,14 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=e138cc698e';
-import { endingOf } from './levels.js?v=e138cc698e';
-import { alertPart } from './parts/alert.js?v=e138cc698e';
-import { checkPart } from './parts/check.js?v=e138cc698e';
-import { clock } from './replay.js?v=e138cc698e';
-import { currentStep } from './round.js?v=e138cc698e';
+import { h, icon } from './dom.js?v=b98107d321';
+import { endingOf } from './levels.js?v=b98107d321';
+import { alertPart } from './parts/alert.js?v=b98107d321';
+import { checkPart } from './parts/check.js?v=b98107d321';
+import { clock } from './replay.js?v=b98107d321';
+import { currentStep } from './round.js?v=b98107d321';
 
-const SITE = 'results.campus.example';
+const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, alert: alertPart };
 
 export function createTrapView({ device, level, timings, onStep = () => {}, live = true }) {
@@ -41,13 +41,16 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
 
   const part = PARTS[level.look]({ device, level, site: SITE, control, tricks, onStep, live });
 
-  // --- the made-up page. It fills the screen, as any website does. ---
+  // --- the made-up page: a free AI offer for students. It fills the screen, as any website does. ---
   const portal = h('div', { class: 'portal' },
-    h('div', { class: 'portal__head' }, h('strong', {}, 'Campus Results'),
-      device === 'laptop' ? h('span', { class: 'portal__nav', 'aria-hidden': 'true' }, ['Home', 'Results', 'Notices', 'Help'].map((n) => h('i', {}, n))) : null,
-      h('span', {}, 'Semester 4')),
-    h('div', { class: 'portal__sheet', 'aria-hidden': 'true' },
-      [72, 54, 83, 61, 77, 48, 72, 54].map((w, i) => h('div', { class: 'portal__row' }, h('i', { class: `w${w}` }), h('b', {}, String([81, 74, 92, 67, 88, 79, 85, 71][i]))))),
+    h('div', { class: 'portal__head' }, h('strong', {}, 'AI Student Pass'),
+      device === 'laptop' ? h('span', { class: 'portal__nav', 'aria-hidden': 'true' }, ['What you get', 'How it works', 'Help'].map((n) => h('i', {}, n))) : null,
+      h('span', { class: 'portal__tag' }, 'Student offer')),
+    h('div', { class: 'offer' },
+      h('h2', {}, 'Premium AI, free for 12 months'),
+      h('p', {}, 'Every premium feature, unlocked for students. No card needed.'),
+      h('p', { class: 'offer__price' }, h('s', {}, '₹1,999 a month'), ' ', h('b', {}, '₹0')),
+      h('ul', {}, ['Unlimited answers, in Hindi and English', 'Notes and quizzes from any PDF', 'Images and video from a few words', 'Help with code and projects'].map((x) => h('li', {}, icon('tick', 18), x)))),
     part.card);
   const el = h('div', { class: `scene scene--${device}` }, portal, part.overlays);
 

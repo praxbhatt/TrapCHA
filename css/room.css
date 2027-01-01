@@ -112,6 +112,8 @@
 .result__title { font-size: clamp(42px, 8vw, 92px); font-weight: 850; font-stretch: 112%; letter-spacing: -.04em; line-height: .95; color: var(--hot); text-wrap: balance; }
 .result__sum { margin-top: 14px; max-width: 34em; text-wrap: pretty; }
 .result__lesson { margin: 18px 0 22px; font-size: clamp(21px, 2.3vw, 29px); font-weight: 700; line-height: 1.25; max-width: 27em; text-wrap: pretty; }
+.result__hook { margin-bottom: 22px; max-width: 44em; color: var(--dim); text-wrap: pretty; }
+.result__hook a { display: inline-block; padding: 8px 0; color: var(--text); }
 .result__credits { margin-top: 12px; font-size: 14px; color: var(--dim); }
 .result__reports { display: grid; gap: 16px; }
 .report { padding: 18px 16px; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); }
