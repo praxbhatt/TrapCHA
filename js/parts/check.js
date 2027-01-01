@@ -1,9 +1,9 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=0911e12dd0';
-import { h, icon } from '../dom.js?v=0911e12dd0';
-import { TILES } from '../levels.js?v=0911e12dd0';
-import { busyStep, currentStep, isAsking } from '../round.js?v=0911e12dd0';
+import { DEMO_TEXT } from '../config.js?v=c4edeedc45';
+import { h, icon } from '../dom.js?v=c4edeedc45';
+import { TILES } from '../levels.js?v=c4edeedc45';
+import { busyStep, currentStep, isAsking } from '../round.js?v=c4edeedc45';
 
 // What the page asks for once the images are right.
 const ASK = {
@@ -79,7 +79,7 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
     };
     field.addEventListener('paste', pasted);
     field.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') pasted(e);
+      if ((e.ctrlKey || e.metaKey) && e.key?.toLowerCase() === 'v') pasted(e);
       else if (e.key === 'Enter') onStep('run', {});
     });
     const ok = control('run', h('button', { type: 'button', class: 'run__ok' }, 'OK'));

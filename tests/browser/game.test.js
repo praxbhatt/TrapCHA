@@ -109,6 +109,13 @@ async function open(options, { init, permissions, at = '' } = {}) {
       await page.getByLabel('6-digit code', { exact: true }).fill(await this.codeFrom('new PHOTOAPP password'));
       await page.getByRole('button', { name: 'Confirm', exact: true }).click();
     },
+    // As a browser fills in saved data: all at once, and with key events that name no key.
+    async autofill(label, text) {
+      await page.getByLabel(label, { exact: true }).evaluate((el, value) => {
+        el.value = value;
+        for (const type of ['keydown', 'input', 'keyup', 'change']) el.dispatchEvent(new Event(type, { bubbles: true }));
+      }, text);
+    },
     async givePhoto(way, picture) {
       await page.getByLabel(way).setInputFiles(typeof picture === 'string' ? await photo(picture) : picture);
     },
@@ -655,7 +662,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
         assert.ok(await number.isEditable(), 'also by the other button');
       }
       // Right and wrong numbers of the other countries.
-      for (const [country, right, wrong] of [['Nepal +977', '984-1234567', '1841234567'], ['Bangladesh +880', '01712 345678', '01212345678'], ['Sri Lanka +94', '071 234 5678', '0912345678'], ['UAE +971', '050 123 4567', '0401234567'], ['Singapore +65', '9123 4567', '61234567'], ['United Kingdom +44', '07123 456789', '01234567890'], ['United States +1', '212-555-0123', '1125550123'], ['India +91', '98765 43210', '4876543210']]) {
+      for (const [country, right, wrong] of [['Nepal +977', '984-1234567', '1841234567'], ['Bangladesh +880', '01712 345678', '01212345678'], ['Sri Lanka +94', '071 234 5678', '0912345678'], ['UAE +971', '050 123 4567', '0401234567'], ['Singapore +65', '9123 4567', '61234567'], ['United Kingdom +44', '07123 456789', '01234567890'], ['United States +1', '(212) 555-0123', '(112) 555-0123'], ['United States +1', '+1 212 555 0123', '+1 112 555 0123'], ['Nepal +977', '+977 984-1234567', '+91 9841234567'], ['India +91', '+919876543210', '+91 9999999999'], ['India +91', '0091 98765 43210', '+91 4876543210'], ['India +91', '098765 43210', '+977 9876543210'], ['India +91', '9198765432', '91 9876543'], ['India +91', '98765 43210', '4876543210']]) {
         await g.page.getByLabel('Country').selectOption(country);
         assert.equal(await refused.isVisible(), false, 'the hint goes away');
         for (const [text, good] of [[right, true], [wrong, false], [right.slice(0, -1), false]]) {
@@ -748,6 +755,38 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       assert.match(await g.page.locator('.report__note >> nth=0').textContent(), /lock you out/);
       assert.ok((await notes(g.page, 3)).includes('Victim gave me their email instead.'));
       assert.equal((await notes(g.page, 3)).at(-1), 'Victim gave me the code. Done.');
+      await g.done();
+    });
+  }
+
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`${name}: saved data filled in by the browser works in every field`, async () => {
+      const g = await open(size, { at: '?level=2' });
+      await g.start();
+      await g.button('Get your API key').click();
+      await g.button('Wait').click();
+      await g.button('Sign in').waitFor({ timeout: 8000 });
+      await g.autofill('Email', 'someone@mail.example');
+      await g.autofill('Password', 'a-saved-password');
+      await g.button('Sign in').click();
+      await g.page.getByText('You are signed in, and your key is ready.').waitFor();
+      await g.autofill('Mobile number', '+91 98765 43210');
+      await g.button('Get code').click();
+      await g.button(/^CHATAPP/).click();
+      await g.autofill('8-digit code', '1');
+      await g.button('Cancel').click();
+      await g.button('Change').click();
+      await g.page.getByRole('tab', { name: 'Email' }).click();
+      await g.autofill('Email address', 'someone@mail.example');
+      await g.button('Send code').click();
+      await g.autofill('6-digit code', await g.codeFrom('new PHOTOAPP password'));
+      await g.button('No photo? Type your ID number').click();
+      await g.autofill('ID number, as printed on your card', '220470107045');
+      await g.button('Submit').click();
+      await g.page.getByText('Your AI is open').waitFor();
+      await g.autofill('Your question', 'a saved text');
+      await g.button('Send').click();
+      await g.page.getByText('I am not an AI.').waitFor({ timeout: 10_000 });
       await g.done();
     });
   }

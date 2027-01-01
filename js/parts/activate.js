@@ -9,10 +9,10 @@
 // address, and only the code of this round is right. The browser itself checks the fields
 // against these patterns, so no code of ours reads what was typed.
 
-import { buzz, unread } from '../alerts.js?v=0911e12dd0';
-import { h, icon } from '../dom.js?v=0911e12dd0';
-import { EMAIL } from './queue.js?v=0911e12dd0';
-import { put, sitePage } from './site.js?v=0911e12dd0';
+import { buzz, unread } from '../alerts.js?v=c4edeedc45';
+import { h, icon } from '../dom.js?v=c4edeedc45';
+import { EMAIL } from './queue.js?v=c4edeedc45';
+import { put, sitePage } from './site.js?v=c4edeedc45';
 
 // Mobile numbers: what they look like without spaces, and how to ask for one.
 const COUNTRIES = [
@@ -25,10 +25,13 @@ const COUNTRIES = [
   ['United Kingdom +44', '0?7\\d{9}', 'UK mobile number'],
   ['United States +1', '[2-9]\\d{2}[2-9]\\d{6}', '10-digit US number'],
 ];
-// Spaces and dashes may stand anywhere. The same digit all the way is no number.
-const numberPattern = (digits) => {
-  const loose = digits.replace(/(\[[^\]]+\]|\\d|\d)(\{(\d+)\}|\?)?/g, (_, one, times, n) => (n ? `(?:${one}[\\s\\-]*){${n}}` : times ? `(?:${one}[\\s\\-]*)?` : `${one}[\\s\\-]*`));
-  return `(?!\\s*(\\d)(?:[\\s\\-]*\\1){6})\\s*${loose}`;
+// Spaces, dashes, dots and brackets may stand anywhere, and the country code or a 0 in
+// front: phones fill in saved numbers as +91 98765 43210. One digit all the way is no number.
+const GAP = '[\\s\\-\\.\\(\\)]*';
+const numberPattern = (name, digits) => {
+  const loose = digits.replace(/(\[[^\]]+\]|\\d|\d)(\{(\d+)\}|\?)?/g, (_, one, times, n) => (n ? `(?:${one}${GAP}){${n}}` : times ? `(?:${one}${GAP})?` : `${one}${GAP}`));
+  const abroad = [...name.split('+')[1]].join(GAP);
+  return `${GAP}(?:(?:\\+|00)?${GAP}${abroad}${GAP}|0${GAP})?(?!(\\d)(?:${GAP}\\1){6})${loose}`;
 };
 
 const minutes = (ms) => `00:${String(Math.ceil(ms / 1000)).padStart(2, '0')}`;
@@ -49,15 +52,16 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   const tabRow = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Confirm by' }, tabs.phone, tabs.mail);
 
   const country = h('select', { class: 'site__field phone__country', 'aria-label': 'Country' }, COUNTRIES.map(([name]) => h('option', {}, name)));
-  const number = h('input', { class: 'site__field', type: 'tel', required: true, maxlength: 16, autocomplete: 'off', 'aria-label': 'Mobile number' });
-  const setCountry = () => number.setAttribute('pattern', numberPattern(COUNTRIES[country.selectedIndex][1]));
+  const number = h('input', { class: 'site__field', type: 'tel', required: true, maxlength: 24, autocomplete: 'off', 'aria-label': 'Mobile number' });
+  const setCountry = () => number.setAttribute('pattern', numberPattern(...COUNTRIES[country.selectedIndex]));
   setCountry();
   country.addEventListener('change', () => {
     setCountry();
     put(hint, '');
   });
   // Letters do not belong in a phone number. Phones show a number pad anyway.
-  number.addEventListener('keydown', (e) => { if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !/[\d\s-]/.test(e.key)) e.preventDefault(); });
+  // When the browser fills in a saved number, it sends a key press without a key.
+  number.addEventListener('keydown', (e) => { if (e.key?.length === 1 && !e.ctrlKey && !e.metaKey && !/[\d\s\-+.()]/.test(e.key)) e.preventDefault(); });
   const email = h('input', { class: 'site__field', type: 'email', required: true, pattern: EMAIL, placeholder: 'you@email.com', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Email address' });
   const fields = { phone: number, mail: email };
 
