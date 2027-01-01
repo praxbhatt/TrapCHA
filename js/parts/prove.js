@@ -6,8 +6,8 @@
 // sign-up would: a selfie needs a face, a card needs print and a face. js/vision/ does
 // that inside this page. The photo is not shown, kept or sent, and is let go at once.
 
-import { h, icon } from '../dom.js?v=eeb2914a10';
-import { put, sitePage } from './site.js?v=eeb2914a10';
+import { h, icon } from '../dom.js?v=a3fc9ba637';
+import { put, sitePage } from './site.js?v=a3fc9ba637';
 
 const SAYS = {
   sendSelfie: {
@@ -38,7 +38,7 @@ export function provePart({ level, control, tricks, onPick, live }) {
   const wayHint = hintLine();
 
   // The code that looks at photos is only needed here, so it is fetched here.
-  const eyes = live ? import('../vision/photo.js?v=eeb2914a10').catch(() => null) : null;
+  const eyes = live ? import('../vision/photo.js?v=a3fc9ba637').catch(() => null) : null;
   let approved = null; // the choice whose photo has passed
   let turn = 0; // a new photo, or the end of the level, makes older checks worthless
 

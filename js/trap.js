@@ -5,16 +5,16 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=eeb2914a10';
-import { endingOf } from './levels.js?v=eeb2914a10';
-import { activatePart } from './parts/activate.js?v=eeb2914a10';
-import { provePart } from './parts/prove.js?v=eeb2914a10';
-import { queuePart } from './parts/queue.js?v=eeb2914a10';
-import { aiPart } from './parts/ai.js?v=eeb2914a10';
-import { signRow } from './parts/ais.js?v=eeb2914a10';
-import { checkPart } from './parts/check.js?v=eeb2914a10';
-import { clock } from './replay.js?v=eeb2914a10';
-import { currentStep } from './round.js?v=eeb2914a10';
+import { h, icon } from './dom.js?v=a3fc9ba637';
+import { endingOf } from './levels.js?v=a3fc9ba637';
+import { activatePart } from './parts/activate.js?v=a3fc9ba637';
+import { provePart } from './parts/prove.js?v=a3fc9ba637';
+import { queuePart } from './parts/queue.js?v=a3fc9ba637';
+import { aiPart } from './parts/ai.js?v=a3fc9ba637';
+import { aiCards, signRow } from './parts/ais.js?v=a3fc9ba637';
+import { checkPart } from './parts/check.js?v=a3fc9ba637';
+import { clock } from './replay.js?v=a3fc9ba637';
+import { currentStep } from './round.js?v=a3fc9ba637';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };
@@ -56,7 +56,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
       signRow(44),
       h('p', { class: 'offer__price' }, h('s', {}, '₹1,999 a month'), ' ', h('b', {}, '₹0')),
       h('ul', {}, ['Unlimited answers, in Hindi and English', 'Notes and quizzes from any PDF', 'Images and video from a few words', 'Help with code and projects'].map((x) => h('li', {}, icon('tick', 18), x)))),
-    part.card]);
+    part.card, aiCards('offer__cards', 'Free for 12 months').el]);
   const el = h('div', { class: `scene scene--${device}` }, portal, part.overlays);
 
   // Only a drawing. The one real file is sent by js/gift.js.
@@ -109,7 +109,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
         const left = state.timerEnded ? 0 : Math.max(0, timings.countdownMs - (t - shownTimer.t));
         const text = clock(Math.ceil(left / 1000) * 1000);
         if (timerText.textContent !== text) timerText.textContent = text;
-        const label = left === 0 ? 'Time is up. You can still choose.' : level.words.timer;
+        const label = state.timerEnded ? 'Time is up. You can still choose.' : level.words.timer;
         if (timerLabel.textContent !== label) timerLabel.textContent = label;
         timerBar.style.transform = `scaleX(${left / timings.countdownMs})`;
       }

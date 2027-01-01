@@ -1,7 +1,7 @@
 // What levels 3 and 4 share: the page of the offer, as a real site has it.
 
-import { h, icon, reducedMotion } from '../dom.js?v=eeb2914a10';
-import { AIS, signRow } from './ais.js?v=eeb2914a10';
+import { h, icon, reducedMotion } from '../dom.js?v=a3fc9ba637';
+import { AIS, aiCards, signRow } from './ais.js?v=a3fc9ba637';
 
 export const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
@@ -23,6 +23,7 @@ export function sitePage(now, card, live) {
   const lockText = h('b', {}, '');
   const lock = h('p', { class: 'act__lock' }, icon('lock', 20), icon('tick', 20), lockText);
   const ai = h('div', { class: 'act__ai', 'aria-hidden': 'true' }, signs, peek, lock);
+  const { el: cardRow, cards, states } = aiCards('act__cards', '');
   const still = !live || reducedMotion();
   if (still) peek.classList.add('is-answering');
   const about = h('p', { class: 'act__about' }, '');
@@ -35,7 +36,7 @@ export function sitePage(now, card, live) {
       h('p', {}, 'No card needed. Cancel any time.')),
     card, about,
     // What the player came for, in sight but out of reach.
-    ai,
+    ai, cardRow,
     h('p', { class: 'act__foot', 'aria-hidden': 'true' }, ['Terms', 'Privacy', 'Help', '© 2027 AI Student Pass'].map((x) => h('span', {}, x))));
   return {
     page,
@@ -46,7 +47,8 @@ export function sitePage(now, card, live) {
     },
     /** With every step one more AI lights up, so that stopping now would feel like a loss. */
     reach(n) {
-      lights.forEach((el, i) => el.classList.toggle('is-lit', i < n));
+      for (const row of [lights, cards]) row.forEach((el, i) => el.classList.toggle('is-lit', i < n));
+      states.forEach((el, i) => put(el, i < n ? 'Ready' : 'Locked'));
       ai.classList.toggle('is-open', n === AIS.length);
       put(lockText, n === AIS.length ? 'Your AI is open' : `Locked. ${n} of ${AIS.length} ready`);
     },
@@ -58,7 +60,7 @@ export function sitePage(now, card, live) {
       const { ask } = AIS[turn];
       put(asks, ask.slice(0, Math.floor(ms / PEEK.letterMs)));
       peek.classList.toggle('is-answering', ms > ask.length * PEEK.letterMs + PEEK.thinkMs);
-      lights.forEach((el, i) => el.classList.toggle('is-active', i === turn));
+      for (const row of [lights, cards]) row.forEach((el, i) => el.classList.toggle('is-active', i === turn));
     },
   };
 }

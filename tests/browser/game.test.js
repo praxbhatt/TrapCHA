@@ -401,6 +401,27 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await chat.done();
   });
 
+  test('a high laptop screen is filled down to the bottom, and the cards say what is open', async () => {
+    const size = { viewport: { width: 1630, height: 944 } };
+    const bottomOf = (g, where) => g.page.locator(`main.trap ${where}`).evaluate((el) => el.getBoundingClientRect().bottom);
+    const states = (g) => g.page.locator('main.trap .act__cards span').allTextContents();
+    const g = await open(size);
+    await g.start();
+    assert.ok(await bottomOf(g, '.offer__cards') > 900);
+    await g.done();
+    for (const [level, ready] of [[3, 3], [4, 5]]) {
+      const h = await open(size, { at: `?level=${level}` });
+      await h.start();
+      await h.page.waitForTimeout(1200);
+      assert.ok(await bottomOf(h, '.act__cards') > 840, 'no empty space above the footer');
+      const gap = await h.page.locator('main.trap .act .check').evaluate((el) => el.getBoundingClientRect().top - document.querySelector('main.trap .act__steps').getBoundingClientRect().bottom);
+      assert.ok(gap < 10, `the form stands right below the steps, not ${gap}px lower`);
+      assert.deepEqual(await states(h), Array.from({ length: 6 }, (_, i) => (i < ready ? 'Ready' : 'Locked')));
+      await h.noOverflow();
+      await h.done();
+    }
+  });
+
   test('the timer runs out and the player can still choose', async () => {
     const g = await open(PHONE);
     await g.start();
