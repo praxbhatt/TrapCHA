@@ -25,7 +25,7 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
-- **Level 2, the virus warning.** "Malicious code detected. Update your browser." The warning names the file from Level 1, if the player was trapped there. *Update browser* sends a picture called `browser-update.apk.jpg` on phones and `browser-update-setup.jpg` on laptops. *Not now* leads to a second road, a "Browser Shield", which is also a trap and sends its own picture, `browser-shield.apk.jpg` or `browser-shield-setup.jpg`. Only "This is a scam" gets the player out.
+- **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login that is already filled in with a made-up account. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only "This is a scam" gets the player out.
 
 To start at Level 2, add `#level-2` to the address and press Start.
 
@@ -72,7 +72,8 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - The clipboard is never read. A paste is noticed only in the simulated Run box, and its content is ignored.
 - The only files ever sent are three plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
 - Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.
-- No login, personal data, permission requests, cookies, storage, analytics or trackers.
+- The login on the second website is a picture of a login. There is no field to type into, and a test checks that.
+- No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - "Safe simulation" stays visible on every trap screen.
 - All brands, pages and apps shown are fictional.
@@ -116,8 +117,7 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 - Island, 12 November 2026, [TypoPrompting](https://www.island.io/blog/typoprompting-from-ai-typos-to-malware): 186 lookalike domains of 27 AI brands, some leading to ClickFix pages.
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
 - Netskope Threat Labs, [FakeCaptcha](https://threatlabs.netskope.com/library/malware/fakecaptcha): fake CAPTCHA pages trick people into enabling notifications or downloading malware.
-- DomainTools, December 2026, [BTMOB Android RAT](https://dti.domaintools.com/securitysnacks/securitysnack-btmob-android-rat-targeting-spanish-speakers): a fake browser update page downloads an APK as soon as it opens.
-- Proofpoint, [fake browser updates](https://www.proofpoint.com/us/blog/threat-insight/are-you-sure-your-browser-date-current-landscape-fake-browser-updates): hacked websites show a false update and deliver malware.
+- ANY.RUN, [fake AI tools](https://any.run/cybersecurity-blog/fake-ai-tools-us-companies/): 1,258 malware analyses linked to fake AI tool campaigns between April and October 2026.
 - Push Security, 6 November 2025, [The most advanced ClickFix yet?](https://pushsecurity.com/blog/the-most-advanced-clickfix-yet/): a real scam page used a countdown timer and a "users verified in the last hour" counter.
 - Microsoft, 2026 [Digital Defense Report](https://www.microsoft.com/en-us/security/security-insider/threat-landscape/2026-digital-defense-report): between February and early May 2026, Microsoft Defender observed ClickFix-style commands executed on more than 1.1 million devices.
 - Swiss NCSC, 7 August 2026, [Increase in compromised websites with fake CAPTCHAs](https://www.bacs.admin.ch/en/clickfix-en): more than 100,000 websites affected worldwide.

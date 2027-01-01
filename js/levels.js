@@ -8,8 +8,8 @@
 // The levels are one story. Level 2 knows how Level 1 ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=b98107d321';
-import { GIFTS } from './gift.js?v=b98107d321';
+import { LESSON } from './config.js?v=c7656ccdd2';
+import { GIFTS } from './gift.js?v=c7656ccdd2';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -144,75 +144,68 @@ const LEVEL_1 = {
   },
 };
 
-// Level 2: a fake virus warning pushes a fake browser update. Whoever says no
-// is offered something that sounds safer. Both roads belong to the scammer.
-const updateSteps = [
-  { id: 'open', busyMs: 1700, busyText: 'Activating Premium…' },
-  { id: 'alert', busyMs: 0, trap: true, choices: { update: 'end', later: 'shield' } },
-  { id: 'shield', busyMs: 0, trap: true, choices: { add: 'end', cancel: 'alert' } },
+// Level 2: the free API key. First a made-up line, then two roads. Who cannot
+// wait gets a fake app. Who waits is moved to a second site that wants a login.
+const keySteps = [
+  { id: 'open', busyMs: 1500, busyText: 'Creating your key…' },
+  { id: 'queue', busyMs: 5000, busyText: 'The line is moving…', trap: true, choices: { now: 'end', wait: 'login' } },
+  { id: 'login', busyMs: 0, trap: true, choices: { signin: 'end', back: 'queue' } },
 ];
-const shieldEnding = (gift, shownName) => ({
-  note: `Saying no to the update was right. But the “safer” offer came from the same page. A real add-on like this could read every page you open. Here, it is only a funny picture. Read its name to the end: ${gift.name}.`,
-  chip: `Downloading ${shownName}…`,
-  gift,
-  console: [
-    'they said no to the update',
-    'so I offered a shield',
-    { load: gift.name },
-    'a real one could read every page they open',
-    'now I wait for them to log in somewhere',
-  ],
-});
-const updateEnding = (gift, shownName, opened, note) => ({
+const appEnding = (gift, shownName, note) => ({
   note,
   chip: `Downloading ${shownName}…`,
   gift,
-  console: ['there was no virus, only my warning', 'they asked for the update themselves', { load: gift.name }, 'file saved in Downloads', opened],
+  console: ['there was no line, they were the only one', 'they wanted to skip it anyway', { load: gift.name }, 'file saved in Downloads', 'now I wait for them to open it'],
 });
+const loginEnding = {
+  note: 'Waiting felt safe. But the page moved you to another address and asked for a login. In a real scam, that account would now be stolen. Here, the login was made up and nothing was sent.',
+  chip: 'Downloading your-api-key.txt…',
+  gift: GIFTS.waited,
+  console: ['they waited, so I moved them to my second site', 'the address changed, they stayed', 'login received', { load: GIFTS.waited.name }, 'the key is fake, a real login would not be'],
+};
+const KEY_SOURCE = {
+  text: 'Between April and October 2026, ANY.RUN linked 1,258 malware analyses to fake AI tools. Many of the fake pages offered a download.',
+  href: 'https://any.run/cybersecurity-blog/fake-ai-tools-us-companies/',
+};
+const KEY_GIVEAWAY = 'The line, the number and the waiting time were only text on the page. They were there to make you choose fast.';
 
 const LEVEL_2 = {
-  id: 'update-now',
+  id: 'get-your-key',
   number: 2,
-  name: 'The virus warning',
-  look: 'alert',
+  name: 'The waiting line',
+  look: 'queue',
   trust: 2,
   isScam: true,
-  lesson: 'A web page cannot scan your device. If a page says it found a virus, close the page. Update your browser only from its own settings or your app store.',
+  lesson: 'Real API keys come only from the official site, after you sign in there. If a page rushes you, or moves you to a new address, close it.',
   beforeNote: 'That was before the page asked for anything.',
   words: {
-    timer: 'Files at risk in',
-    crowd: ' people updated in the last hour',
-    last: 'Do not leave. The code is still running.',
+    timer: 'Your key is held for',
+    crowd: ' students got their key in the last hour',
+    last: 'Do not leave. You will lose your place.',
   },
   credits: null,
   versions: {
     laptop: {
-      steps: updateSteps,
+      steps: keySteps,
       tricks: ['timer', 'crowd', 'last'],
-      giveaway: 'Nothing was scanned. The warning was only text on the page.',
+      giveaway: KEY_GIVEAWAY,
       endings: {
-        update: updateEnding(GIFTS.updateLaptop, 'browser-update-setup', 'now I wait for them to open it',
-          'In a real scam, this file would be a program that takes over once you open it. Here, it is only a funny picture, and your browser is as old as before.'),
-        add: shieldEnding(GIFTS.shieldLaptop, 'browser-shield-setup'),
+        now: appEnding(GIFTS.appLaptop, 'api-key-generator-setup',
+          'In a real scam, this file would be a program that takes over once you open it. An API key is a line of text. It never needs a program. Here, the file is only a funny picture.'),
+        signin: loginEnding,
       },
-      source: {
-        text: 'Proofpoint describes hacked websites that show a fake browser update. Whoever clicks gets malware, not an update.',
-        href: 'https://www.proofpoint.com/us/blog/threat-insight/are-you-sure-your-browser-date-current-landscape-fake-browser-updates',
-      },
+      source: KEY_SOURCE,
     },
     phone: {
-      steps: updateSteps,
+      steps: keySteps,
       tricks: ['timer', 'crowd', 'last'],
-      giveaway: 'Nothing was scanned. The warning was only text on the page.',
+      giveaway: KEY_GIVEAWAY,
       endings: {
-        update: updateEnding(GIFTS.updatePhone, 'browser-update.apk', 'now I wait for them to install it',
-          'In a real scam, this would be an app that can take over the phone once installed. Here, it is only a funny picture. Read its name to the end: browser-update.apk.jpg.'),
-        add: shieldEnding(GIFTS.shieldPhone, 'browser-shield.apk'),
+        now: appEnding(GIFTS.appPhone, 'api-key-generator.apk',
+          'In a real scam, this would be an app that can take over the phone once installed. An API key is a line of text. It never needs an app. Here, it is only a funny picture. Read its name to the end: api-key-generator.apk.jpg.'),
+        signin: loginEnding,
       },
-      source: {
-        text: 'In December 2026, DomainTools described a fake browser update page that downloads an APK as soon as it opens. The app inside can watch the screen and read messages.',
-        href: 'https://dti.domaintools.com/securitysnacks/securitysnack-btmob-android-rat-targeting-spanish-speakers',
-      },
+      source: KEY_SOURCE,
     },
   },
 };

@@ -2,9 +2,9 @@
 //   reduce()       (state, event) -> next state. Used live and in the replay.
 //   createRound()  joins the engine, the recorder and the reducer.
 
-import { createEngine } from './engine.js?v=b98107d321';
-import { gradeImages } from './levels.js?v=b98107d321';
-import { createRecorder, EVENT } from './recorder.js?v=b98107d321';
+import { createEngine } from './engine.js?v=c7656ccdd2';
+import { gradeImages } from './levels.js?v=c7656ccdd2';
+import { createRecorder, EVENT } from './recorder.js?v=c7656ccdd2';
 
 export function initialState(version) {
   return Object.freeze({
@@ -12,6 +12,7 @@ export function initialState(version) {
     after: null, // how the level before ended: null | 'trapped' | 'escaped'
     about: '', // what the page can see about this device
     choice: null, // the last button, where a step has several
+    since: 0, // when the last step was taken, for anything that counts while the page is busy
     usedKey: false, // the real Windows key was pressed for the Run box
     index: 0, // the step the page is asking for now
     busy: false,
@@ -53,7 +54,7 @@ export function reduce(state, event) {
       const usedKey = state.usedKey || event.key === true;
       if (index === state.steps.length) return next({ index, choice, usedKey, outcome: 'trapped' });
       const picked = event.picked ? Object.freeze([...event.picked]) : state.picked;
-      return next({ index, choice, usedKey, picked, busy: step.busyMs > 0 });
+      return next({ index, choice, usedKey, since: event.t, picked, busy: step.busyMs > 0 });
     }
     case EVENT.RETRY:
       if (state.busy || state.steps[state.index]?.id !== 'images') return state;

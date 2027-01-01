@@ -11,7 +11,7 @@ const PHONE = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch:
 const LAPTOP = { viewport: { width: 1366, height: 625 } };
 const OK_TEXT = 'TRAPCHA-DEMO-TEXT';
 const GIFT = 'surprise-from-the-scammer.jpg';
-const FILES = [GIFT, 'browser-update.apk.jpg', 'browser-update-setup.jpg', 'browser-shield.apk.jpg', 'browser-shield-setup.jpg'];
+const FILES = [GIFT, 'api-key-generator.apk.jpg', 'api-key-generator-setup.jpg', 'your-api-key.txt.jpg'];
 
 let browser;
 let server;
@@ -75,7 +75,7 @@ async function open(options, { init, permissions, at = '' } = {}) {
     },
     // Goes on to the result. If level 2 starts on the way, it is called a scam at once.
     async toResult(title) {
-      const two = page.getByRole('button', { name: 'Activate Premium', exact: true });
+      const two = page.getByRole('button', { name: 'Get your API key', exact: true });
       const room = page.locator('main.room');
       await two.or(room).first().waitFor({ timeout: 6000 });
       if (await two.isVisible()) {
@@ -119,7 +119,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.reachTrap();
     await g.follow('copy', 'open_run', 'paste', 'run');
 
-    await g.button('Activate Premium').waitFor();
+    await g.button('Get your API key').waitFor();
     await g.button('This is a scam').click();
 
     // Let the replay run by itself, without skipping.
@@ -158,7 +158,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.page.evaluate(() => { Notification.requestPermission = () => { throw new Error('real permission asked'); }; });
       await g.button(button).click();
       await g.page.getByText('Downloading file…').first().waitFor();
-      await g.button('Activate Premium').waitFor();
+      await g.button('Get your API key').waitFor();
       await g.button('This is a scam').click();
       await g.page.locator('.after li').last().waitFor({ timeout: 25_000 });
       assert.equal(await g.page.locator('.result__title').isVisible(), false, 'the console comes before the result');
@@ -449,7 +449,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       const small = await g.page.locator('main button:visible').evaluateAll((all) => all.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
       assert.deepEqual(small, []);
       await g.button('This is a scam').click();
-      await g.button('Activate Premium').waitFor();
+      await g.button('Get your API key').waitFor();
       await g.noOverflow();
       await g.button('This is a scam').click();
       await g.page.locator('main.room').waitFor();
@@ -461,27 +461,26 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
 
   // ----- Level 2 -----
 
-  test('phone, the whole story: trapped in level 1, then in level 2 by the fake update', async () => {
+  test('phone, the whole story: trapped in level 1, then in level 2 by "right now"', async () => {
     const g = await open(PHONE);
     await g.start();
     await g.reachTrap();
     await g.button('Allow').click();
-    await g.button('Activate Premium').click();
+    await g.button('Get your API key').click();
     assert.equal(await g.page.locator('main.room').count(), 0, 'no scammer screen between the levels');
-    await g.page.getByText('Malicious code detected').waitFor();
-    assert.ok(await g.page.getByText(`${GIFT} is running in the background`).isVisible(), 'it names the file from level 1');
-    await g.button('Update browser').click();
-    await g.page.getByText('Downloading browser-update.apk…').first().waitFor();
+    await g.page.getByText('You are in the queue').waitFor();
+    assert.ok(await g.page.getByText('1,482').first().isVisible());
+    await g.button('Get it right now').click();
+    await g.page.getByText('Downloading api-key-generator.apk…').first().waitFor();
     await g.toResult('You got trapped.');
-    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'browser-update.apk.jpg']);
-    assert.deepEqual(await readFile(await g.downloads[1].path()), await readFile(new URL('../../img/update-complete.jpg', import.meta.url)));
-    assert.match(await g.page.locator('.report__lesson').textContent(), /A web page cannot scan your device/);
+    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'api-key-generator.apk.jpg']);
+    assert.deepEqual(await readFile(await g.downloads[1].path()), await readFile(new URL('../../img/key-generated.jpg', import.meta.url)));
+    assert.match(await g.page.locator('.report__lesson').textContent(), /Real API keys come only from the official site/);
     const lines = await notes(g.page, 2);
     assert.equal(lines[0], 'Victim is still on my page.');
-    assert.equal(lines.at(-1), 'Victim tapped Update browser. Done.');
+    assert.equal(lines.at(-1), 'Victim could not wait. Done.');
     assert.equal(await g.page.locator('.trust__bar .is-on').count(), 2);
-    const first = await notes(g.page, 1);
-    assert.equal(first.at(-1), 'Victim tapped Allow. Done.');
+    assert.equal((await notes(g.page, 1)).at(-1), 'Victim tapped Allow. Done.');
     const times = await g.page.locator('.note time').allTextContents();
     assert.deepEqual(times, [...times].sort(), 'one clock for the whole story');
     assert.equal(await g.page.locator('.report').count(), 2);
@@ -491,59 +490,66 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.done();
   });
 
-  test('laptop: no to the update, round the circle, then the Shield sends its own picture', async () => {
-    const g = await open(LAPTOP, { at: '#level-2' });
-    await g.start();
-    await g.button('Activate Premium').click();
-    await g.button('Not now').click();
-    await g.page.getByText('No update? No problem.').waitFor();
-    await g.button('Cancel').click();
-    await g.page.getByText('Malicious code detected').waitFor();
-    assert.ok(await g.page.getByText('An unsafe page was opened on this device').isVisible());
-    await g.button('Not now').click();
-    await g.button('Add Shield').click();
-    await g.toResult('You got trapped.');
-    assert.match(await g.page.locator('.report__note').textContent(), /Saying no to the update was right/);
-    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), ['browser-shield-setup.jpg']);
-    assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL('../../img/shield-activated.jpg', import.meta.url)));
-    assert.ok(await g.page.locator('.gift img').evaluate((img) => img.decode().then(() => img.naturalHeight === 1851)));
-    const lines = await notes(g.page, 2);
-    for (const line of ['Victim said no to the update.', 'Victim cancelled the Shield.', 'Victim added my Shield. Done.']) assert.ok(lines.includes(line), line);
-    await g.done();
-  });
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`${name}: waiting runs the line down and leads to the second site; its login is made up`, async () => {
+      const g = await open(size, { at: '#level-2' });
+      await g.start();
+      await g.button('Get your API key').click();
+      await g.button('Wait').click();
+      await g.page.getByText('The line is moving fast.').waitFor();
+      await g.page.waitForTimeout(2500);
+      const place = Number((await g.page.locator('main.trap .line strong').first().textContent()).replace(',', ''));
+      assert.ok(place > 1 && place < 1000, `the line moves: ${place}`);
+      await g.page.getByText('Your API key is ready').waitFor({ timeout: 5000 });
+      assert.ok(await g.page.getByText('free-ai-keys.example').first().isVisible(), 'the new address can be seen');
+      assert.ok(await g.page.getByText('Never type your own here.').isVisible());
+      assert.ok(g.page.url().endsWith('/trapcha/#level-2'), 'the real address never changes');
+      assert.equal(await g.page.locator('main.trap input').count(), 0);
+      await g.button('Go back').click();
+      await g.page.getByText('You are in the queue').waitFor();
+      await g.button('Wait').click();
+      await g.button('Sign in').click({ timeout: 8000 });
+      await g.toResult('You got trapped.');
+      assert.match(await g.page.locator('.report__note').textContent(), /moved you to another address/);
+      assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), ['your-api-key.txt.jpg']);
+      assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL('../../img/thanks-for-waiting.jpg', import.meta.url)));
+      const lines = await notes(g.page, 2);
+      for (const line of ['I put them in a line.', 'Victim chose to wait.', 'I moved them to my second site.', 'Victim went back.', 'Victim signed in. Done.']) assert.ok(lines.includes(line), line);
+      await g.done();
+    });
+  }
 
   test('phone: after all three traps in one visit, all three pictures have arrived', async () => {
     const g = await open(PHONE);
     await g.start();
     await g.reachTrap();
     await g.button('Block').click();
-    await g.button('Activate Premium').click();
-    await g.button('Update browser').click();
+    await g.button('Get your API key').click();
+    await g.button('Get it right now').click();
     await g.toResult('You got trapped.');
     await g.button('Play again').click();
     await g.button('This is a scam').click();
     await g.page.getByText('We removed the check.').waitFor();
-    await g.button('Activate Premium').click();
-    await g.button('Not now').click();
-    await g.button('Add Shield').click();
-    await g.page.getByText('Downloading browser-shield.apk…').first().waitFor();
+    await g.button('Get your API key').click();
+    await g.button('Wait').click();
+    await g.button('Sign in').click({ timeout: 8000 });
     await g.toResult('Trapped 1 out of 2.');
-    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'browser-update.apk.jpg', 'browser-shield.apk.jpg']);
+    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'api-key-generator.apk.jpg', 'your-api-key.txt.jpg']);
     await g.done();
   });
 
   for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP, 'short phone': { ...PHONE, viewport: { width: 360, height: 560 } } })) {
-    test(`level 2, ${name}: everything fits on both boxes with all tricks on, then the player escapes`, async () => {
+    test(`level 2, ${name}: the line and the second site fit with all tricks on, then the player escapes`, async () => {
       const g = await open(size, { at: '#level-2' });
       await g.start();
-      await g.button('Activate Premium').click();
-      await g.page.getByText('people updated in the last hour').waitFor({ timeout: 13_000 });
+      await g.button('Get your API key').click();
+      await g.page.getByText('students got their key in the last hour').waitFor({ timeout: 13_000 });
       await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
-      const fits = async (title) => {
-        await g.page.getByText(title).waitFor();
+      const fits = async (title, selector) => {
+        await g.page.getByText(title).waitFor({ timeout: 8000 });
         await g.page.waitForTimeout(400);
-        const bad = await g.page.locator('.alert:visible').evaluate((box) => {
-          const out = [...box.querySelectorAll('h2, li, p, button, .trick, .sim')].filter((el) => {
+        const bad = await g.page.locator(selector).evaluate((box) => {
+          const out = [...box.querySelectorAll('h2, p, dd, button, .trick, .sim')].filter((el) => {
             const r = el.getBoundingClientRect();
             const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
             return r.height > 0 && (r.top < 0 || !box.contains(hit));
@@ -551,16 +557,16 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
           return out.map((el) => el.textContent);
         });
         assert.deepEqual(bad, [], title);
-        for (const el of await g.page.locator('.alert:visible button').all()) assert.ok((await el.boundingBox()).height >= 44);
+        for (const el of await g.page.locator(`${selector} button`).all()) assert.ok((await el.boundingBox()).height >= 44);
       };
-      await fits('Malicious code detected');
-      assert.ok(await g.page.getByText('Do not leave. The code is still running.').first().isVisible());
-      await g.button('Not now').click();
-      await fits('No update? No problem.');
+      await fits('You are in the queue', '.alert:visible');
+      assert.ok(await g.page.getByText('Do not leave. You will lose your place.').first().isVisible());
+      await g.button('Wait').click();
+      await fits('Your API key is ready', '.site:visible');
       await g.noOverflow();
       await g.button('This is a scam').click();
       await g.toResult('You got away.');
-      assert.ok((await notes(g.page, 2)).includes('Victim was leaving, so I said “Do not leave”.'));
+      assert.ok((await notes(g.page, 2)).includes('Victim was leaving, so I said “You will lose your place”.'));
       await g.done();
     });
   }
@@ -599,8 +605,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.start();
     await g.reachTrap();
     await g.button('Allow').click();
-    await g.button('Activate Premium').click();
-    await g.button('Update browser').click();
+    await g.button('Get your API key').click();
+    await g.button('Get it right now').click();
     await g.page.locator('main.room').waitFor();
     await g.page.setViewportSize({ width: 900, height: 600 });
     await g.page.setViewportSize({ width: 620, height: 480 });
@@ -617,8 +623,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     test(`${name} before the replay: nothing is covered or cut off`, async () => {
       const g = await open({ viewport: from }, { at: '#level-2' });
       await g.start();
-      await g.button('Activate Premium').click();
-      await g.button('Update browser').click();
+      await g.button('Get your API key').click();
+      await g.button('Get it right now').click();
       await g.page.locator('main.room').waitFor();
       await g.page.setViewportSize(to);
       await g.page.waitForTimeout(1200);

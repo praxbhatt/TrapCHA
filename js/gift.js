@@ -10,29 +10,23 @@ export const GIFTS = Object.freeze({
     height: 1777,
     alt: 'The surprise picture: a cat, a dog, a sheep and an owl. “Thanks for using our website. You got something to learn today.”',
   }),
-  updatePhone: Object.freeze({
-    url: 'img/update-complete.jpg',
-    name: 'browser-update.apk.jpg',
-    height: 1814,
-    alt: 'The update picture: two cats, a dog and a goat. “Update complete. Your browser is exactly as old as it was before.”',
+  appPhone: Object.freeze({
+    url: 'img/key-generated.jpg',
+    name: 'api-key-generator.apk.jpg',
+    height: 1656,
+    alt: 'The key picture: two cats, a dog and a goat. “Key generated. It opens absolutely nothing.”',
   }),
-  updateLaptop: Object.freeze({
-    url: 'img/update-complete.jpg',
-    name: 'browser-update-setup.jpg',
-    height: 1814,
-    alt: 'The update picture: two cats, a dog and a goat. “Update complete. Your browser is exactly as old as it was before.”',
+  appLaptop: Object.freeze({
+    url: 'img/key-generated.jpg',
+    name: 'api-key-generator-setup.jpg',
+    height: 1656,
+    alt: 'The key picture: two cats, a dog and a goat. “Key generated. It opens absolutely nothing.”',
   }),
-  shieldPhone: Object.freeze({
-    url: 'img/shield-activated.jpg',
-    name: 'browser-shield.apk.jpg',
-    height: 1851,
-    alt: 'The shield picture: a sleeping dog, an owl, a bulldog and a ram. “Shield activated. It protects you from absolutely nothing.”',
-  }),
-  shieldLaptop: Object.freeze({
-    url: 'img/shield-activated.jpg',
-    name: 'browser-shield-setup.jpg',
-    height: 1851,
-    alt: 'The shield picture: a sleeping dog, an owl, a bulldog and a ram. “Shield activated. It protects you from absolutely nothing.”',
+  waited: Object.freeze({
+    url: 'img/thanks-for-waiting.jpg',
+    name: 'your-api-key.txt.jpg',
+    height: 1775,
+    alt: 'The waiting picture: a sleeping dog, an owl, a bulldog and a ram. “Thanks for waiting. There was never a line, and there is no key.”',
   }),
 });
 

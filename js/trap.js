@@ -5,15 +5,15 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=b98107d321';
-import { endingOf } from './levels.js?v=b98107d321';
-import { alertPart } from './parts/alert.js?v=b98107d321';
-import { checkPart } from './parts/check.js?v=b98107d321';
-import { clock } from './replay.js?v=b98107d321';
-import { currentStep } from './round.js?v=b98107d321';
+import { h, icon } from './dom.js?v=c7656ccdd2';
+import { endingOf } from './levels.js?v=c7656ccdd2';
+import { queuePart } from './parts/queue.js?v=c7656ccdd2';
+import { checkPart } from './parts/check.js?v=c7656ccdd2';
+import { clock } from './replay.js?v=c7656ccdd2';
+import { currentStep } from './round.js?v=c7656ccdd2';
 
 const SITE = 'ai-student-pass.example';
-const PARTS = { check: checkPart, alert: alertPart };
+const PARTS = { check: checkPart, queue: queuePart };
 
 export function createTrapView({ device, level, timings, onStep = () => {}, live = true }) {
   const version = level.versions[device];
@@ -93,6 +93,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
 
     /** Draw the tricks for this moment of the round (ms since the start). */
     tick(state, t) {
+      part.tick?.(state, t);
       const shownTimer = state.tricks.find((x) => x.trick === 'timer');
       timer.hidden = !shownTimer;
       if (shownTimer) {

@@ -7,7 +7,7 @@ import { fakeTime } from './helpers.js';
 
 const BIKES = TILES.filter((x) => x.match).map((x) => x.id);
 const { laptop, phone } = LEVELS[0].versions;
-const { phone: update, laptop: updateLaptop } = LEVELS[1].versions;
+const { phone: keyPhone, laptop: keyLaptop } = LEVELS[1].versions;
 const begin = (version) => {
   const time = fakeTime();
   const round = createRound({ version, shuffle: () => shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
@@ -149,20 +149,35 @@ test('Allow and Block both end in the trap, and the timeline says which', () => 
   }
 });
 
-test('level 2: both roads end in the trap, and Cancel goes in a circle', () => {
+test('level 2: both roads end in the trap, and Go back leads to the line again', () => {
   const play = (...taps) => {
-    const game = begin(update);
-    take(game, update.steps[0]);
-    taps.forEach(([id, choice]) => assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`));
+    const game = begin(keyPhone);
+    take(game, keyPhone.steps[0]);
+    for (const [id, choice] of taps) {
+      assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`);
+      game.time.advance(keyPhone.steps[1].busyMs);
+    }
     return game.round.state;
   };
-  assert.equal(play(['alert', 'update']).outcome, 'trapped');
-  assert.equal(play(['alert', 'update']).choice, 'update');
-  assert.equal(play(['alert', 'later']).outcome, null);
-  assert.equal(play(['alert', 'later'], ['shield', 'add']).choice, 'add');
-  const circle = play(['alert', 'later'], ['shield', 'cancel'], ['alert', 'later'], ['shield', 'cancel']);
+  assert.equal(play(['queue', 'now']).choice, 'now');
+  assert.equal(play(['queue', 'now']).outcome, 'trapped');
+  assert.equal(play(['queue', 'wait']).outcome, null);
+  assert.equal(play(['queue', 'wait'], ['login', 'signin']).choice, 'signin');
+  const circle = play(['queue', 'wait'], ['login', 'back'], ['queue', 'wait'], ['login', 'back']);
   assert.equal(circle.outcome, null);
-  assert.equal(circle.steps[circle.index].id, 'alert');
+  assert.equal(circle.steps[circle.index].id, 'queue');
+});
+
+test('level 2: while the line is moving, no button works but the scam button does', () => {
+  const game = begin(keyPhone);
+  take(game, keyPhone.steps[0]);
+  game.time.advance(700);
+  game.round.step('queue', { choice: 'wait' });
+  assert.equal(game.round.state.busy, true);
+  assert.equal(game.round.state.since, game.round.events.at(-1).t);
+  assert.equal(game.round.step('queue', { choice: 'now' }), false);
+  assert.equal(game.round.step('login', { choice: 'signin' }), false);
+  assert.equal(game.round.callScam(), true);
 });
 
 test('the real Windows key is remembered', () => {
@@ -175,10 +190,10 @@ test('the real Windows key is remembered', () => {
 });
 
 test('a button that does not exist is refused', () => {
-  const game = begin(update);
+  const game = begin(keyPhone);
   assert.equal(game.round.step('open', { choice: 'x' }), false);
-  take(game, update.steps[0]);
-  for (const choice of ['add', 'toString', '__proto__', '', null, undefined]) assert.equal(game.round.step('alert', { choice }), false);
+  take(game, keyPhone.steps[0]);
+  for (const choice of ['signin', 'toString', '__proto__', '', null, undefined]) assert.equal(game.round.step('queue', { choice }), false);
   assert.equal(game.round.state.index, 1);
 });
 
@@ -203,7 +218,7 @@ test('every choice of every level leads somewhere, and every trap has an ending'
 
 test('the round remembers how the level before ended', () => {
   const time = fakeTime();
-  const round = createRound({ version: update, after: 'trapped', about: 'Your phone', rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
+  const round = createRound({ version: keyPhone, after: 'trapped', about: 'Your phone', rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
   assert.equal(round.state.after, 'trapped');
   assert.equal(round.state.about, 'Your phone');
 });
@@ -215,7 +230,7 @@ test('10,000 random rounds: no crash, no repeated trick, and a replay gives the 
     return (seed >>> 8) % n;
   };
   for (let i = 0; i < 10_000; i += 1) {
-    const version = [laptop, phone, update, updateLaptop][random(4)];
+    const version = [laptop, phone, keyPhone, keyLaptop][random(4)];
     const { round, time } = begin(version);
     const names = [...version.steps.map((s) => s.id), 'nonsense'];
     for (let k = 0; k < 30; k += 1) {

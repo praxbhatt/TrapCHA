@@ -21,10 +21,16 @@ test('the site has no network calls, clipboard reads, storage, HTML injection or
 });
 
 test('no real company is named on the trap screens', () => {
-  for (const file of ['js/trap.js', 'js/parts/check.js', 'js/parts/alert.js', 'js/levels.js', 'index.html']) {
+  for (const file of ['js/trap.js', 'js/parts/check.js', 'js/parts/queue.js', 'js/levels.js', 'index.html']) {
     // Links to the sources are only shown on the result screen.
     assert.doesNotMatch(read(file).replace(/^\s*href: .*$/gm, ''), /google|cloudflare|microsoft|windows|recaptcha|turnstile|apple|android/i, file);
   }
+});
+
+test('there is no field to type a login, a name or a number into', () => {
+  const typed = [...site.filter((f) => f.endsWith('.js')).map(read).join('\n').matchAll(/h\('(input|textarea|select)', \{([^}]*)\}/g)];
+  assert.equal(typed.length, 1, 'only the simulated Run box');
+  assert.match(typed[0][2], /readonly: true/);
 });
 
 test('every file the site loads is its own, by relative path', () => {

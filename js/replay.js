@@ -3,9 +3,9 @@
 //   buildFacts()    events -> plain facts for the result
 //   createPlayer()  plays the lines: speed, skip
 
-import { EVENT } from './recorder.js?v=b98107d321';
-import { SIGNALS } from './config.js?v=b98107d321';
-import { STORY } from './story.js?v=b98107d321';
+import { EVENT } from './recorder.js?v=c7656ccdd2';
+import { SIGNALS } from './config.js?v=c7656ccdd2';
+import { STORY } from './story.js?v=c7656ccdd2';
 
 export const clock = (ms) => {
   const s = Math.floor(ms / 1000);
@@ -26,7 +26,7 @@ const TRICK_EXTRA = {
   crowd: ' I made the number up.',
 };
 
-function describe(event, previous, tries, { story, state, isLast }) {
+function describe(event, previous, tries, { story, lastStep, isLast }) {
   switch (event.type) {
     case EVENT.START:
       return story.start(event);
@@ -34,7 +34,7 @@ function describe(event, previous, tries, { story, state, isLast }) {
       if (event.key) return story.steps[`${event.step}:key`];
       return story.steps[event.choice ? `${event.step}:${event.choice}` : event.step] ?? { text: 'Victim followed my next step.' };
     case EVENT.READY:
-      return story.ready?.(state) ?? null;
+      return story.ready[lastStep];
     case EVENT.RETRY:
       return {
         text: tries > 1 ? `Victim got the images wrong ${tries} times.` : 'Victim got the images wrong.',
@@ -75,7 +75,7 @@ function describe(event, previous, tries, { story, state, isLast }) {
  * replay screen can apply them with the same reduce() as the live game.
  */
 export function buildReplay(events, timings, level, { isLast = true } = {}) {
-  const context = { isLast, story: STORY[level.id], state: { after: events[0]?.after ?? null } };
+  const context = { isLast, story: STORY[level.id] };
   const lines = [];
   let waiting = []; // events that have no line of their own
 
@@ -90,8 +90,8 @@ export function buildReplay(events, timings, level, { isLast = true } = {}) {
     const tries = waiting.filter((e) => e.type === EVENT.RETRY).length;
     // The page being ready is news only when something new appears on it.
     const lastStep = events.slice(0, i).findLast((e) => e.type === EVENT.STEP);
-    const quiet = event.type === EVENT.READY && (!lastStep || lastStep.step !== context.story.readyAfter);
-    const line = joinsNext || triesAgain || quiet ? null : describe(event, events[i - 1], tries, context);
+    const quiet = event.type === EVENT.READY && !context.story.ready?.[lastStep?.step];
+    const line = joinsNext || triesAgain || quiet ? null : describe(event, events[i - 1], tries, { ...context, lastStep: lastStep?.step });
     if (!line) return;
     lines.push({ t: event.t, clock: clock(event.t), kind: event.type, ...line, events: waiting });
     waiting = [];

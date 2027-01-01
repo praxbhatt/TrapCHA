@@ -71,22 +71,22 @@ test('Allow and Block have their own line', () => {
   assert.match(end('block').why, /Block was my button too/);
 });
 
-test('level 2: the story depends on how level 1 ended', () => {
+test('level 2: the story depends on how level 1 ended, and tells each move', () => {
   const tell = (after) => buildReplay([
     { type: 'start', tiles: [], after, t: 0 },
     { type: 'step', step: 'open', t: 1000 },
     { type: 'signal', signal: 'leave', how: 'tab', t: 1500 },
-    { type: 'ready', t: 2700 },
-    { type: 'step', step: 'alert', choice: 'later', t: 5000 },
-    { type: 'step', step: 'shield', choice: 'add', t: 7000 },
-  ], TIMINGS, LEVELS[1]);
-  const caught = tell('trapped');
-  assert.equal(caught[0].text, 'Victim is still on my page.');
-  const warning = caught.find((l) => l.text === 'I showed a virus warning.');
-  assert.match(warning.why, /the file that I sent them myself/);
-  assert.equal(caught.at(-1).text, 'Victim added my Shield. Done.');
-  assert.equal(tell('escaped')[0].text, 'I took the check away and said sorry.');
-  assert.equal(tell(null)[0].text, 'Victim opened my page.');
+    { type: 'ready', t: 2500 },
+    { type: 'step', step: 'queue', choice: 'wait', t: 5000 },
+    { type: 'ready', t: 10_000 },
+    { type: 'step', step: 'login', choice: 'signin', t: 12_000 },
+  ], TIMINGS, LEVELS[1]).map((l) => l.text);
+  assert.deepEqual(tell('trapped'), [
+    'Victim is still on my page.', 'Victim asked for the API key.', 'Victim left my page.', 'I put them in a line.',
+    'Victim chose to wait.', 'I moved them to my second site.', 'Victim signed in. Done.',
+  ]);
+  assert.equal(tell('escaped')[0], 'I took the check away and said sorry.');
+  assert.equal(tell(null)[0], 'Victim opened my page.');
 });
 
 test('calling it a scam ends the story only in the last level', () => {
