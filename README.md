@@ -8,14 +8,23 @@ Scammers show fake CAPTCHAs that make people paste and run a command, or install
 
 TrapCHA trains people. It does **not** detect or block scam websites.
 
-**Status: Phase 1.** One level, in a phone and a laptop version, with four tricks.
+**Status:** Levels 1 and 2 are built, each in a phone and a laptop version.
 
 ## How it works
 
 1. **Start.** One button.
 2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
 3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. On a phone: answer a simulated notification box. The page drew that box, so Allow and Block do the same thing. Only "This is a scam" gets the player out. "This is a scam" and "Looks fine, continue" are always visible.
-4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent, once per visit: a funny picture that says what the player learned.
+4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
+
+### The levels are one story
+
+Each level starts with more trust than the one before, and asks for more.
+
+- **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
+- **Level 2, the virus warning.** "Malicious code detected. Update your browser." The warning names the file from Level 1, if the player was trapped there. *Update browser* sends a picture called `browser-update.apk.jpg` on phones and `browser-update-setup.jpg` on laptops. *Not now* leads to a second road, a "Browser Shield" add-on, which is also a trap. Only "This is a scam" gets the player out.
+
+To open Level 2 directly, add `#level-2` to the address and press Start.
 
 Everything that happens in a round is stored as one event in a timeline. The live screen and the replay are both drawn from those events by the same function, so the replay can only show what really happened.
 
@@ -28,9 +37,11 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/round.js` | the state of one round |
 | `js/replay.js` | the scammer's notes and their pace |
 | `js/levels.js` | level content |
+| `js/story.js` | the scammer's words |
 | `js/trap.js`, `js/room.js` | the two screens |
+| `js/parts/` | what each level shows on the trap screen |
 | `js/clipboard.js` | the harmless copy |
-| `js/gift.js` | the one funny picture |
+| `js/gift.js` | the funny pictures |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.
 
@@ -56,7 +67,8 @@ Plain rules, not AI. The engine reads them from top to bottom.
 
 - The only text ever copied is `TRAPCHA-DEMO-TEXT`, and only after a tap.
 - The clipboard is never read. A paste is noticed only in the simulated Run box, and its content is ignored.
-- The only file ever sent is `img/surprise-from-the-scammer.jpg`, a plain picture, and only after the player falls into the trap. The start screen says that a picture may come, and a test checks that the file is a clean JPEG.
+- The only files ever sent are two plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
+- Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.
 - No login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - "Safe simulation" stays visible on every trap screen.
@@ -94,6 +106,8 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
 - Netskope Threat Labs, [FakeCaptcha](https://threatlabs.netskope.com/library/malware/fakecaptcha): fake CAPTCHA pages trick people into enabling notifications or downloading malware.
+- DomainTools, December 2026, [BTMOB Android RAT](https://dti.domaintools.com/securitysnacks/securitysnack-btmob-android-rat-targeting-spanish-speakers): a fake browser update page downloads an APK as soon as it opens.
+- Proofpoint, [fake browser updates](https://www.proofpoint.com/us/blog/threat-insight/are-you-sure-your-browser-date-current-landscape-fake-browser-updates): hacked websites show a false update and deliver malware.
 - Push Security, 6 November 2025, [The most advanced ClickFix yet?](https://pushsecurity.com/blog/the-most-advanced-clickfix-yet/): a real scam page used a countdown timer and a "users verified in the last hour" counter.
 - Microsoft, 2026 [Digital Defense Report](https://www.microsoft.com/en-us/security/security-insider/threat-landscape/2026-digital-defense-report): between February and early May 2026, Microsoft Defender observed ClickFix-style commands executed on more than 1.1 million devices.
 - Swiss NCSC, 7 August 2026, [Increase in compromised websites with fake CAPTCHAs](https://www.bacs.admin.ch/en/clickfix-en): more than 100,000 websites affected worldwide.
