@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=01ac5fd2a7';
-import { copyDemoText } from './clipboard.js?v=01ac5fd2a7';
-import { h, icon, reducedMotion } from './dom.js?v=01ac5fd2a7';
-import { sendGift } from './gift.js?v=01ac5fd2a7';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=01ac5fd2a7';
-import { createRoom } from './room.js?v=01ac5fd2a7';
-import { createRound, currentStep, isAsking } from './round.js?v=01ac5fd2a7';
-import { createSensor } from './sensor.js?v=01ac5fd2a7';
-import { createTrapView } from './trap.js?v=01ac5fd2a7';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=0911e12dd0';
+import { copyDemoText } from './clipboard.js?v=0911e12dd0';
+import { h, icon, reducedMotion } from './dom.js?v=0911e12dd0';
+import { sendGift } from './gift.js?v=0911e12dd0';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=0911e12dd0';
+import { createRoom } from './room.js?v=0911e12dd0';
+import { createRound, currentStep, isAsking } from './round.js?v=0911e12dd0';
+import { createSensor } from './sensor.js?v=0911e12dd0';
+import { createTrapView } from './trap.js?v=0911e12dd0';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -39,8 +39,8 @@ function aboutDevice(device) {
   return [device === 'phone' ? 'Your phone' : 'Your computer', language, time].filter(Boolean).join(' · ');
 }
 
-// Six digits, new every time, as a real code.
-const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
+// Eight digits, new every time. The mail in level 3 uses the first six.
+const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 90000000 + 10000000);
 
 // The levels follow each other without a break, as one visit to one page.
 // The scammer's side opens once, after the last level.

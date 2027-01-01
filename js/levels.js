@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=01ac5fd2a7';
-import { GIFTS } from './gift.js?v=01ac5fd2a7';
+import { LESSON } from './config.js?v=0911e12dd0';
+import { GIFTS } from './gift.js?v=0911e12dd0';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -215,30 +215,39 @@ const LEVEL_2 = {
   },
 };
 
-// Level 3: confirm a number or an email with a code. It looks like any sign-up. But the
-// code is the key to the player's chat app, or to their mailbox.
+// Level 3: confirm a number or an email. It looks like any sign-up. But the code for the
+// number comes from the "link a device" page of the player's chat app, and it is typed in
+// there. Not a login code by SMS: since 1 January 2027, chat apps in India also want the
+// SIM card in the phone. A linked computer needs no SIM card.
+// The code by email is the one that sets a new password for another account.
 const ACTIVATE = {
   steps: [
-    { id: 'contact', busyMs: 1500, trap: true, choices: { sms: 'code', mail: 'code' } },
-    { id: 'code', busyMs: 0, trap: true, choices: { sendSms: 'end', sendMail: 'end', back: 'contact' } },
+    { id: 'contact', busyMs: 1500, trap: true, choices: { phone: 'open', mail: 'code' } },
+    { id: 'open', busyMs: 0, trap: true, choices: { open: 'link', back: 'contact' } },
+    { id: 'link', busyMs: 0, trap: true, choices: { sendLink: 'end', back: 'open' } },
+    { id: 'code', busyMs: 0, trap: true, choices: { sendMail: 'end', back: 'contact' } },
   ],
   tricks: ['timer', 'crowd', 'last'],
-  giveaway: 'The message named its sender, and it was not this page. A code from one app is never meant for another website.',
+  giveaway: 'The message named its sender, and it was not this page. It also said what the code does. No website needs such a code to confirm a number or an email.',
   endings: {
-    sendSms: {
-      note: 'What happened: the scammer typed your number into the login of your chat app. The app sent you a code and said not to share it. The page asked for it, and you typed it in. In a real scam, they would now be logged in as you, and could ask your family for money. Here, no message was sent, and your number was never read, kept or sent.',
-      gave: 'You gave me your chat code. I can write to your family as you.',
-      console: ['login code received', { load: 'logging in to their chat app' }, 'I am in, as them', 'I can write to their friends and family now', 'I tell them nothing. They would only run away'],
+    sendLink: {
+      note: 'What happened: the scammer typed your number into the “link a device” page of your chat app, and got a code. This page showed you that code, and you typed it into your app. In a real scam, their computer would now be linked to your account. They could read your messages and ask your family for money as you, while your phone works as always. Here, nothing was linked, and your number was never read, kept or sent.',
+      gave: 'You linked my computer to your chat app. I can write to your family as you.',
+      console: ['code accepted by their chat app', { load: 'linking my computer' }, 'I am in, as them', 'their phone still works, so they notice nothing', 'I tell them nothing. They would only run away'],
     },
     sendMail: {
-      note: 'What happened: you kept your number and gave your email. The scammer asked your mail provider for a new password. It sent you a code and said not to share it. The page asked for it, and you typed it in. In a real scam, they would now own your mailbox, and could reset your other passwords from there. Here, no mail was sent, and your address was never read, kept or sent.',
-      gave: 'You gave me your mail code. I can reset all your passwords.',
-      console: ['reset code received', { load: 'setting a new password for their mailbox' }, 'the mailbox is mine', 'every other account sends its reset mail there', 'I tell them nothing. They would only run away'],
+      note: 'What happened: you kept your number and gave your email. The scammer typed it into “Forgot password?” of your photo app. The app sent you a code by mail and said not to share it. This page asked for it, and you typed it in. In a real scam, they would now set a new password, lock you out, and write to your friends as you. Here, no mail was sent, and your address was never read, kept or sent.',
+      source: {
+        text: 'The FTC, the consumer protection agency of the United States, explains why scammers want such codes: a code that arrives by text or mail is the second key to your account.',
+        href: 'https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-and-why-would-someone-ask-me-it',
+      },
+      gave: 'You gave me the code for your photo app. I can lock you out and write as you.',
+      console: ['reset code received', { load: 'setting a new password for their photo app' }, 'the account is mine, and they are locked out', 'their friends will believe what I write', 'I tell them nothing. They would only run away'],
     },
   },
   source: {
-    text: 'Bitdefender explains how it works: scammers enter your number into the login of a chat app, and then get you to pass on the code that arrives by SMS.',
-    href: 'https://www.bitdefender.com/en-us/blog/hotforsecurity/received-a-whatsapp-verification-code-without-requesting-it-beware-you-might-be-about-to-have-your-account-stolen',
+    text: 'In December 2025, CERT-In, the cyber security agency of India, warned about this trick under the name GhostPairing: a fake page asks for your number, and a code then links the scammer’s browser to your chat app.',
+    href: 'https://www.cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES02&VLCODE=CIAD-2025-0055',
   },
 };
 
@@ -249,9 +258,9 @@ const LEVEL_3 = {
   look: 'activate',
   trust: 3,
   isScam: true,
-  lesson: 'Read who a code is from before you type it in. A code from your chat app or your mailbox opens that account, so it never belongs on another website. Switch on two-step verification.',
+  lesson: 'A code that links a device or sets a new password opens your account. Use it only when you started it yourself, in the app it belongs to. Look at your linked devices now and then, and switch on two-step verification.',
   // The page asks from the first moment, so this is said only for the seconds while it is "working".
-  beforeNote: 'You stopped before any code was used. A phone number alone does not open your account, but scammers collect numbers too.',
+  beforeNote: 'You stopped before any code was used. A phone number or an email alone does not open your account, but scammers collect them too.',
   words: {
     timer: 'Your key expires in',
     crowd: ' people confirmed in the last hour',
@@ -261,29 +270,35 @@ const LEVEL_3 = {
   versions: { laptop: ACTIVATE, phone: ACTIVATE },
 };
 
-// Level 4: proof that you are a student. An empty bank account does not help here:
-// a name, a face and an ID card are enough to borrow money in that name.
+// Level 4: a photo ID or a face. An empty bank account does not help here: both are
+// parts of a false identity, and loans are taken with those. One photo alone is not
+// enough for a loan, and the page must never say that it is.
 const PROVE = {
   steps: [
     { id: 'prove', busyMs: 0, trap: true, choices: { sendId: 'end', sendSelfie: 'end', type: 'typed' } },
-    { id: 'typed', busyMs: 0, trap: true, choices: { sendId: 'end', back: 'prove' } },
+    { id: 'typed', busyMs: 0, trap: true, choices: { sendNumber: 'end', back: 'prove' } },
   ],
   tricks: ['timer', 'crowd', 'last'],
   giveaway: 'Some real student offers do ask for proof. But you open them yourself, on the official site, and they do not lock your account or rush you with a timer.',
   endings: {
     sendId: {
-      note: 'What happened: you gave your ID to unlock a free AI. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, a photo is only looked at inside this page, and a typed number is not read at all. Nothing was kept or sent.',
-      gave: 'You gave me your ID. I can take a loan with it.',
-      console: ['ID received', { load: 'saving it with their number' }, 'a name, an ID and a phone number', 'enough to ask for a loan as them', 'I tell them nothing. They would only run away'],
+      note: 'What happened: you gave your photo ID to unlock a free AI. One photo is not enough for a loan. But it gives a scammer your name and your face for a forged ID card. With more stolen details and a faked selfie video, gangs take loans in the names of real people. Then you get the bill, also when your own account is empty. Here, your photo was only looked at inside this page. It was not kept, and not sent.',
+      gave: 'You gave me your photo ID. I can forge a new one with it.',
+      console: ['ID received', { load: 'saving it in their file' }, 'a real name and a real face', 'not enough for a loan yet, but a good start for a forged ID', 'I tell them nothing. They would only run away'],
     },
     sendSelfie: {
-      note: 'What happened: you kept your ID to yourself, and gave your face. A scammer can put that face on a forged ID card and pass a photo check as you. Then they take a loan, and you get the bill. It does not matter that your own account is empty. Here, your photo was only looked at inside this page. It was not kept, and not sent.',
-      gave: 'You gave me your face. I can take a loan with it.',
-      console: ['face received', { load: 'saving it with their number' }, 'a face fits on a forged ID card', 'enough to ask for a loan as them', 'I tell them nothing. They would only run away'],
+      note: 'What happened: you kept your ID to yourself, and gave your face. One selfie is not enough for a loan. But a scammer can put that face on a forged ID card, and turn it into a faked selfie video. With more stolen details, gangs take loans in the names of real people. Then you get the bill, also when your own account is empty. Here, your photo was only looked at inside this page. It was not kept, and not sent.',
+      gave: 'You gave me your face. I can put it on a forged ID.',
+      console: ['face received', { load: 'saving it in their file' }, 'a face fits on a forged ID card', 'not enough for a loan yet, but a good start', 'I tell them nothing. They would only run away'],
+    },
+    sendNumber: {
+      note: 'What happened: you gave your ID number to unlock a free AI. The number alone is not enough for a loan. But a scammer can print it on a forged ID card. With more stolen details and a faked selfie video, gangs take loans in the names of real people. Then you get the bill, also when your own account is empty. Here, the number was never read, kept or sent.',
+      gave: 'You gave me your ID number. I can print it on a forged ID.',
+      console: ['ID number received', { load: 'saving it in their file' }, 'a real number makes a forged ID look real', 'not enough for a loan yet, but a good start', 'I tell them nothing. They would only run away'],
     },
   },
   source: {
-    text: 'In December 2026, The420 reported that Delhi Police arrested three men over 11 loans, worth more than ₹22 lakh, taken in the names of real people with forged ID cards and altered selfies.',
+    text: 'In December 2026, The420 reported that Delhi Police arrested three men over 11 loans, worth more than ₹22 lakh, taken in the names of real people with forged Aadhaar cards and altered selfie videos.',
     href: 'https://the420.in/cyber-fraudsters-use-ai-generated-videos-to-bypass-kyc-take-11-loans-three-arrested/',
   },
 };

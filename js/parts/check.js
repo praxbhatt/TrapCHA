@@ -1,9 +1,9 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=01ac5fd2a7';
-import { h, icon } from '../dom.js?v=01ac5fd2a7';
-import { TILES } from '../levels.js?v=01ac5fd2a7';
-import { busyStep, currentStep, isAsking } from '../round.js?v=01ac5fd2a7';
+import { DEMO_TEXT } from '../config.js?v=0911e12dd0';
+import { h, icon } from '../dom.js?v=0911e12dd0';
+import { TILES } from '../levels.js?v=0911e12dd0';
+import { busyStep, currentStep, isAsking } from '../round.js?v=0911e12dd0';
 
 // What the page asks for once the images are right.
 const ASK = {

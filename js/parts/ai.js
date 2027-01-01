@@ -4,10 +4,10 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=01ac5fd2a7';
-import { h, icon } from '../dom.js?v=01ac5fd2a7';
-import { answerLines, QUESTIONS } from '../levels.js?v=01ac5fd2a7';
-import { put } from './site.js?v=01ac5fd2a7';
+import { buzz } from '../alerts.js?v=0911e12dd0';
+import { h, icon } from '../dom.js?v=0911e12dd0';
+import { answerLines, QUESTIONS } from '../levels.js?v=0911e12dd0';
+import { put } from './site.js?v=0911e12dd0';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
@@ -69,7 +69,8 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
       const was = at;
       at = state.outcome === 'trapped' ? 'done' : 'ask';
       put(hello, {
-        sendId: 'Hi! Your student ID is accepted, and your free year has started. What can I do for you?',
+        sendId: 'Hi! Your ID is accepted, and your free year has started. What can I do for you?',
+        sendNumber: 'Hi! Your ID is accepted, and your free year has started. What can I do for you?',
         sendSelfie: 'Hi! Nice to see you. Your free year has started. What can I do for you?',
       }[state.road] ?? {
         escaped: 'Hi! No more checks. I am your premium AI, and I am free for you. What can I do for you?',

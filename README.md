@@ -26,8 +26,8 @@ Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
 - **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. The address must look like an address, and the password needs 8 characters. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only "This is a scam" gets the player out.
-- **Level 3, the code.** The player has a key, but the AI is behind a lock, in sight on the page. The page asks who the player is: by mobile number, or by email for those who keep their number to themselves. A code arrives in a simulated message. It feels like any sign-up. But the message names its sender, the player's chat app or mailbox, and says "do not share". Typing the code in is the trap. Only "This is a scam" gets the player out.
-- **Level 4, the student check.** "Last step. This AI is for students only." One tap opens the camera or the gallery, and one good photo is enough. The page really checks it. A hasty player gives the college ID. A careful one keeps the ID and gives "only a selfie". Both are traps. This level works on people with an empty bank account too, because it takes their name and face, not their money. Only "This is a scam" gets the player out.
+- **Level 3, the code.** The player has a key, but the AI is behind a lock, in sight on the page. The page asks who the player is: by mobile number, or by email for those who keep their number to themselves. With a number, the page shows a code and says: "Open your chat app and enter this code." A simulated message from the chat app arrives, and behind it is the field. The app says what the code does: it links a new device that can read and send messages. With an email, a code to set a new password for the player's photo app arrives, and the page asks for it. It feels like any sign-up. Typing the code in is the trap. Only "This is a scam" gets the player out.
+- **Level 4, the student check.** "Last step. Every student gets one free year. Show who you are." One tap opens the camera or the gallery, and one good photo is enough. The page really checks it. A hasty player gives a photo ID. A careful one keeps the ID and gives "only a selfie", or types an ID number. All are traps. The result says plainly that one photo is not enough for a loan, and what it is good for: a forged ID. Only "This is a scam" gets the player out.
 - **Level 5, the AI opens.** The player gets what they came for. Any question is the trap, also "Is this website safe?". The answer comes line by line: "I am not an AI. I am the person who made this page." Then it lists what this player really gave away, and what it can be used for. Only "This is a scam" gets the player out.
 
 Levels 3 and 4 never say that something was taken. A real scammer would not either: the victim would run away. It is told once, at the very end.
@@ -51,16 +51,16 @@ flowchart TD
   A -->|credits are waiting| C
   W -->|you are signed in| C
   C{"<b>Level 3: confirm</b><br/>how?"}
-  C -->|mobile number| N["Code from the chat app"]
-  C -->|email| M["Code from the mailbox"]
+  C -->|mobile number| N["The page shows a code.<br/>Type it into the chat app"]
+  C -->|email| M["A code comes by mail.<br/>Type it into the page"]
   N -->|change| C
   M -->|change| C
   N -->|number is confirmed| D
   M -->|email is confirmed| D
-  D{"<b>Level 4: are you a student?</b>"}
-  D -->|college ID| I["Photo of the card,<br/>or its number"]
+  D{"<b>Level 4: show who you are</b>"}
+  D -->|photo ID| I["Photo of the card,<br/>or its number"]
   D -->|selfie only| F["Photo of the face"]
-  I -->|student ID is accepted| O
+  I -->|ID is accepted| O
   F -->|nice to see you| O
   O{"<b>Level 5: your AI is open</b>"}
   O -->|ask anything| R["I am not an AI.<br/>A list of what this player gave"]
@@ -83,9 +83,9 @@ another sentence, and Level 5 lists exactly what this player gave. The browser t
 | Email | a name, an @ and a domain with an ending |
 | Password | 8 characters or more. Nobody can know if it is the right one |
 | Mobile number | the form of a mobile number of the chosen country, for India 10 digits starting with 6 to 9 |
-| Code | only the 6 digits in the message. They are new in every round |
+| Code | only the digits shown in this round. They are new in every round |
 | Selfie | one face, close enough |
-| College ID | lines of print and a face. A selfie, a pet or a wall is refused |
+| Photo ID | lines of print and a face. A selfie, a pet or a wall is refused |
 | ID number | 5 to 20 letters and digits, with at least one digit |
 | Question for the AI | at least 2 characters |
 
@@ -145,7 +145,7 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - Nobody has to type a real number. Any number of the right form works, for example 98765 43210. It is never called and never gets a message.
 - Level 4 opens the browser's own photo picker. The photo is turned into a small grey picture in the memory of this page, checked there, and let go at once. It is not shown, kept or sent: the security policy of the page allows no connection at all. All that comes out is one word, such as "ok" or "no face". The photo's name and date are not read. Those who do not want to show a photo can type an ID number, or use any picture that looks right.
 - There is no AI in Level 5, and no connection to one. All answers are fixed. No code reads the question: the bubble in the chat is the same field, locked, and it is emptied when the story goes on.
-- No message is sent and no chat app is touched in Level 3. The SMS is drawn by the page. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
+- No message is sent and no chat app is touched in Level 3. The message, the chat app and the code are drawn by the page, and the code is made up. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
 - No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - "Safe simulation" stays visible on every trap screen.
@@ -178,9 +178,9 @@ npm run stamp
 - No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.
 - The story around the download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
 - The buzz in Level 3 works in Chrome on Android. Browsers on iPhones do not offer it.
-- Level 3 is simplified. The page checks the form of a number or an address, not if it exists. A real chat app or mailbox may ask for more than one code.
-- Level 4 is simplified. Real lenders make more checks than one photo, and a selfie alone is not enough: scammers combine it with forged papers. Some in-app browsers do not open a photo picker.
-- The photo check is simple, and can be wrong in both directions. A dark photo, a face from the side or a mask may be refused. A printed page with a portrait may pass as a card, and a photo of a photo is a face too. In our own trial it accepted 43 of 45 made-up ID cards, drawn on the computer with real faces on them, and none of 27 pictures of other things. It has not been tried with a large set of real student cards.
+- Level 3 is simplified. The page checks the form of a number or an address, not if it exists. The field for the code opens over the page, not in an app of its own. Since 1 January 2027, chat apps in India must also check the SIM card in the phone. A linked computer needs no SIM card, so we expect the trick to go on working, but we found no source that has tested it. Many photo apps ask for more than a code from the mail, above all after two-step verification was switched on.
+- Level 4 is simplified. Real lenders make more checks than one photo, and ask for an official document such as Aadhaar or a passport. A college card or a selfie alone is not enough: scammers combine it with forged papers. Some in-app browsers do not open a photo picker.
+- The photo check is simple, and can be wrong in both directions. A dark photo, a face from the side or a mask may be refused. A printed page with a portrait may pass as a card, and a photo of a photo is a face too. In our own trial it accepted 43 of 45 made-up ID cards, drawn on the computer with real faces on them, and none of 27 pictures of other things. It has not been tried with a large set of real cards.
 - The Block button of a real browser prompt is safe. Only the box drawn by the page is not. The result screen says this too.
 - The automatic tests use Chromium only. Safari and Firefox are not tested.
 - "Leaving the tab" is tested with an imitated browser event.
@@ -195,8 +195,10 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 - The420, 19 December 2026, [11 loans with altered selfies](https://the420.in/cyber-fraudsters-use-ai-generated-videos-to-bypass-kyc-take-11-loans-three-arrested/): Delhi Police arrested three men over loans worth ₹22.05 lakh, allegedly taken in the names of real people with forged ID cards and altered photos and selfie videos.
 - Free Press Journal, 14 February 2026, [A student and a ₹25 crore loan](https://www.freepressjournal.in/india/uttar-pradesh-cyber-fraud-one-pan-used-to-secure-25-crore-loan-upsc-aspirant-trapped-in-varanasi-scam): a student's PAN card was misused for loans. The student noticed only when a small payment failed.
 - Kaspersky, 12 August 2019, [Selfie hunting](https://www.kaspersky.com/blog/selfie-with-id-card-scam/27926/): why scammers want selfies and ID cards.
-- Bitdefender, updated 8 April 2026, [A chat app code you did not ask for](https://www.bitdefender.com/en-us/blog/hotforsecurity/received-a-whatsapp-verification-code-without-requesting-it-beware-you-might-be-about-to-have-your-account-stolen): scammers enter your number into the login of a chat app and get you to pass on the code.
+- CERT-In, 19 December 2025, [GhostPairing](https://www.cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES02&VLCODE=CIAD-2025-0055): a fake page asks for the phone number, and a pairing code then links the attacker's browser to the victim's chat app. They can read messages and write as the victim.
+- Times of India, 8 December 2026, [SIM binding from 1 January 2027](https://timesofindia.indiatimes.com/india/whatsapp-users-alert-sim-binding-rule-kicks-in-january-1-what-changes-for-you/articleshow/136556861.cms): chat apps in India must check that the registered SIM card is in the phone. This is why Level 3 no longer uses a login code by SMS.
 - FTC, 7 March 2024, [What is a verification code?](https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-and-why-would-someone-ask-me-it): scammers ask for the code because it is the second key to an account. A code that arrives by text or email is only for logging in yourself.
+- Reserve Bank of India, [KYC directions](https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?id=11566): the list of officially valid documents. A college card is not on it.
 - OpenAI, [phone verification](https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like), read on 1 January 2027: a real AI service also asks for a phone number before the first API key. This is why the step in Level 3 feels normal.
 - Island, 12 November 2026, [TypoPrompting](https://www.island.io/blog/typoprompting-from-ai-typos-to-malware): 186 lookalike domains of 27 AI brands, some leading to ClickFix pages.
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
