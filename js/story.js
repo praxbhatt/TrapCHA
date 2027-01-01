@@ -47,12 +47,15 @@ export const STORY = Object.freeze({
       return { text: 'Victim opened my page.', why: 'I tell them that their AI only needs to be unlocked.' };
     },
     ready: {
-      number: { text: 'Their chat app sent them a code.', why: 'I tried to log in with their number. The code in that message is all I need.' },
+      'contact:sms': { text: 'Their chat app sent them a code.', why: 'I tried to log in with their number. The code in that message is all I need.' },
+      'contact:mail': { text: 'Their mailbox sent them a code.', why: 'I asked for a new password in their name. The code in that mail is all I need.' },
     },
     steps: {
-      number: { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
-      'sms:send': { text: 'Victim gave me the code. Done.', why: 'The message said “do not share”. Nobody reads that far. I say thank you and go on.' },
-      'sms:back': { text: 'Victim changed the number.', why: 'Any number is fine, as long as the code comes back to me.' },
+      'contact:sms': { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
+      'contact:mail': { text: 'Victim gave me their email instead.', why: 'They keep their number safe. But a mailbox opens more doors than a phone.' },
+      'code:sendSms': { text: 'Victim gave me the chat code. Done.', why: 'The message said “do not share”. Nobody reads that far. I say thank you and go on.' },
+      'code:sendMail': { text: 'Victim gave me the mail code. Done.', why: 'The mail said “do not share”. Nobody reads that far. I say thank you and go on.' },
+      'code:back': { text: 'Victim went back to change it.', why: 'Number or email, I take both.' },
     },
   },
   'prove-you-study': {

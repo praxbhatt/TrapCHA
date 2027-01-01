@@ -183,18 +183,20 @@ test('level 2: while the line is moving, no button works but the scam button doe
   assert.equal(game.round.callScam(), true);
 });
 
-test('level 3: a number, a code, and the trap has closed; the number can be changed', () => {
-  const game = begin(activate);
-  const go = (id, data) => {
-    assert.equal(game.round.step(id, data), true, id);
-    game.time.advance(2000);
-  };
-  go('number');
-  go('sms', { choice: 'back' });
-  assert.equal(game.round.state.steps[game.round.state.index].id, 'number');
-  go('number');
-  go('sms', { choice: 'send' });
-  assert.deepEqual([game.round.state.outcome, game.round.state.choice], ['trapped', 'send']);
+test('level 3: number or email, a code, and the trap has closed; either can be changed', () => {
+  for (const [way, send] of [['sms', 'sendSms'], ['mail', 'sendMail']]) {
+    const game = begin(activate);
+    const go = (id, choice) => {
+      assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`);
+      game.time.advance(2000);
+    };
+    go('contact', 'sms');
+    go('code', 'back');
+    assert.equal(game.round.state.steps[game.round.state.index].id, 'contact');
+    go('contact', way);
+    go('code', send);
+    assert.deepEqual([game.round.state.outcome, game.round.state.choice], ['trapped', send]);
+  }
 });
 
 test('levels 3 and 4 never tell the player what was taken', () => {

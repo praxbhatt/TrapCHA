@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=1afd4879d4';
-import { GIFTS } from './gift.js?v=1afd4879d4';
+import { LESSON } from './config.js?v=01ac5fd2a7';
+import { GIFTS } from './gift.js?v=01ac5fd2a7';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -215,20 +215,25 @@ const LEVEL_2 = {
   },
 };
 
-// Level 3: a phone number and a code by SMS. It looks like any sign-up. But the
-// code is the login code of the player's chat app.
+// Level 3: confirm a number or an email with a code. It looks like any sign-up. But the
+// code is the key to the player's chat app, or to their mailbox.
 const ACTIVATE = {
   steps: [
-    { id: 'number', busyMs: 1500, trap: true },
-    { id: 'sms', busyMs: 0, trap: true, choices: { send: 'end', back: 'number' } },
+    { id: 'contact', busyMs: 1500, trap: true, choices: { sms: 'code', mail: 'code' } },
+    { id: 'code', busyMs: 0, trap: true, choices: { sendSms: 'end', sendMail: 'end', back: 'contact' } },
   ],
   tricks: ['timer', 'crowd', 'last'],
-  giveaway: 'The message named the sender: your chat app, not this page. A code from one app is never meant for another website.',
+  giveaway: 'The message named its sender, and it was not this page. A code from one app is never meant for another website.',
   endings: {
-    send: {
+    sendSms: {
       note: 'What happened: the scammer typed your number into the login of your chat app. The app sent you a code and said not to share it. The page asked for it, and you typed it in. In a real scam, they would now be logged in as you, and could ask your family for money. Here, no message was sent, and your number was never read, kept or sent.',
       gave: 'You gave me your chat code. I can write to your family as you.',
       console: ['login code received', { load: 'logging in to their chat app' }, 'I am in, as them', 'I can write to their friends and family now', 'I tell them nothing. They would only run away'],
+    },
+    sendMail: {
+      note: 'What happened: you kept your number and gave your email. The scammer asked your mail provider for a new password. It sent you a code and said not to share it. The page asked for it, and you typed it in. In a real scam, they would now own your mailbox, and could reset your other passwords from there. Here, no mail was sent, and your address was never read, kept or sent.',
+      gave: 'You gave me your mail code. I can reset all your passwords.',
+      console: ['reset code received', { load: 'setting a new password for their mailbox' }, 'the mailbox is mine', 'every other account sends its reset mail there', 'I tell them nothing. They would only run away'],
     },
   },
   source: {
@@ -240,16 +245,16 @@ const ACTIVATE = {
 const LEVEL_3 = {
   id: 'activate-your-key',
   number: 3,
-  name: 'The phone number',
+  name: 'The code',
   look: 'activate',
   trust: 3,
   isScam: true,
-  lesson: 'Read who a code is from before you type it in. A code from your chat app opens your account, so it never belongs on a website. Switch on two-step verification in the app.',
+  lesson: 'Read who a code is from before you type it in. A code from your chat app or your mailbox opens that account, so it never belongs on another website. Switch on two-step verification.',
   // The page asks from the first moment, so this is said only for the seconds while it is "working".
   beforeNote: 'You stopped before any code was used. A phone number alone does not open your account, but scammers collect numbers too.',
   words: {
     timer: 'Your key expires in',
-    crowd: ' keys activated in the last hour',
+    crowd: ' people confirmed in the last hour',
     last: 'Do not leave. Your AI is still locked.',
   },
   credits: null,
@@ -267,12 +272,12 @@ const PROVE = {
   giveaway: 'Some real student offers do ask for proof. But you open them yourself, on the official site, and they do not lock your account or rush you with a timer.',
   endings: {
     sendId: {
-      note: 'What happened: you gave your ID to unlock a free AI. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
+      note: 'What happened: you gave your ID to unlock a free AI. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, a photo is only looked at inside this page, and a typed number is not read at all. Nothing was kept or sent.',
       gave: 'You gave me your ID. I can take a loan with it.',
       console: ['ID received', { load: 'saving it with their number' }, 'a name, an ID and a phone number', 'enough to ask for a loan as them', 'I tell them nothing. They would only run away'],
     },
     sendSelfie: {
-      note: 'What happened: you kept your ID to yourself, and gave your face. A scammer can put that face on a forged ID card and pass a photo check as you. Then they take a loan, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
+      note: 'What happened: you kept your ID to yourself, and gave your face. A scammer can put that face on a forged ID card and pass a photo check as you. Then they take a loan, and you get the bill. It does not matter that your own account is empty. Here, your photo was only looked at inside this page. It was not kept, and not sent.',
       gave: 'You gave me your face. I can take a loan with it.',
       console: ['face received', { load: 'saving it with their number' }, 'a face fits on a forged ID card', 'enough to ask for a loan as them', 'I tell them nothing. They would only run away'],
     },
@@ -339,7 +344,7 @@ export function answerLines({ choice, given, after }) {
     : after ? 'You said no to me every time. And still, you talk to me.'
       : 'You have only just arrived, and you already talk to me.';
   return [
-    { text: choice === 'safe' ? 'No.' : 'Good question. Let me think.' },
+    { text: { safe: 'No.', homework: 'Sure, I can help with that. One moment…', resume: 'Sure, I can write that for you. One moment…' }[choice] ?? 'One moment…' },
     { text: 'I am not an AI.', dark: true },
     { text: 'I am the person who made this page. I have been here since your first tap.' },
     ...list,

@@ -1,11 +1,11 @@
 // What levels 3 and 4 share: the page of the offer, as a real site has it.
 
-import { h, icon } from '../dom.js?v=1afd4879d4';
+import { h, icon } from '../dom.js?v=01ac5fd2a7';
 
 export const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
 // The way to the AI. Levels 3 and 4 show the same four steps, and level 5 is the last one.
-const WAY = ['Key', 'Number', 'Student', 'Your AI'];
+const WAY = ['Key', 'Confirm', 'Student', 'Your AI'];
 
 /**
  * Everything around the card: progress, plan, footer, and the AI behind its lock.

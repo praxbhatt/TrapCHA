@@ -2,15 +2,17 @@
 //   reduce()       (state, event) -> next state. Used live and in the replay.
 //   createRound()  joins the engine, the recorder and the reducer.
 
-import { createEngine } from './engine.js?v=1afd4879d4';
-import { gradeImages } from './levels.js?v=1afd4879d4';
-import { createRecorder, EVENT } from './recorder.js?v=1afd4879d4';
+import { createEngine } from './engine.js?v=01ac5fd2a7';
+import { gradeImages } from './levels.js?v=01ac5fd2a7';
+import { createRecorder, EVENT } from './recorder.js?v=01ac5fd2a7';
 
 export function initialState(version) {
   return Object.freeze({
     steps: version.steps,
     after: null, // how the level before ended: null | 'trapped' | 'escaped'
     about: '', // what the page can see about this device
+    road: null, // the last button of the level before
+    code: '', // the made-up code of this round
     given: Object.freeze([]), // what the levels before have taken, in our own words
     choice: null, // the last button, where a step has several
     since: 0, // when the last step was taken, for anything that counts while the page is busy
@@ -47,6 +49,8 @@ export function reduce(state, event) {
         after: event.after ?? null,
         about: event.about ?? '',
         given: Object.freeze([...(event.given ?? [])]),
+        road: event.road ?? null,
+        code: event.code ?? '',
       });
     case EVENT.STEP: {
       const step = state.steps[state.index];
@@ -97,7 +101,7 @@ export const busyStep = (state) => (!state.busy ? null : state.retry ? state.ste
  * shuffle() gives a new order for the nine images. after and about: see initialState.
  * onChange(state, event) runs after every event that was recorded.
  */
-export function createRound({ version, shuffle = () => [], after = null, about = '', given = [], rules, timings, now, timers, onChange = () => {} }) {
+export function createRound({ version, shuffle = () => [], after = null, about = '', given = [], road = null, code = '', rules, timings, now, timers, onChange = () => {} }) {
   const engine = createEngine(rules);
   const recorder = createRecorder(now);
   const pending = new Set();
@@ -127,7 +131,7 @@ export function createRound({ version, shuffle = () => [], after = null, about =
   const canUse = (trick) =>
     version.tricks.includes(trick) && (trick !== 'skip' || state.index < state.steps.length - 1);
 
-  commit(EVENT.START, { tiles: Object.freeze(shuffle()), after, about, given: Object.freeze([...given]) });
+  commit(EVENT.START, { tiles: Object.freeze(shuffle()), after, about, given: Object.freeze([...given]), road, code });
 
   return {
     /** The player did what the page asked. Returns false when it was not accepted. */

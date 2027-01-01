@@ -89,14 +89,15 @@ test('level 2: the story depends on how level 1 ended, and tells each move', () 
   assert.equal(tell(null)[0], 'Victim opened my page.');
 });
 
-test('level 3 is told in four short lines', () => {
-  const tell = (after) => buildReplay([
+test('level 3 is told in four short lines, by the road the player took', () => {
+  const tell = (after, way = 'sms', send = 'sendSms') => buildReplay([
     { type: 'start', after, t: 0 },
-    { type: 'step', step: 'number', t: 1000 },
+    { type: 'step', step: 'contact', choice: way, t: 1000 },
     { type: 'ready', t: 2500 },
-    { type: 'step', step: 'sms', choice: 'send', t: 9000 },
+    { type: 'step', step: 'code', choice: send, t: 9000 },
   ], TIMINGS, LEVELS[2]).map((l) => l.text);
-  assert.deepEqual(tell('trapped'), ['Victim has my key, but no AI.', 'Victim gave me their number.', 'Their chat app sent them a code.', 'Victim gave me the code. Done.']);
+  assert.deepEqual(tell('trapped'), ['Victim has my key, but no AI.', 'Victim gave me their number.', 'Their chat app sent them a code.', 'Victim gave me the chat code. Done.']);
+  assert.deepEqual(tell('trapped', 'mail', 'sendMail').slice(1), ['Victim gave me their email instead.', 'Their mailbox sent them a code.', 'Victim gave me the mail code. Done.']);
   assert.equal(tell('escaped')[0], 'I took the queue away and said sorry.');
 });
 
