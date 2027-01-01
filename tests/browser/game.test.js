@@ -11,7 +11,7 @@ const PHONE = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch:
 const LAPTOP = { viewport: { width: 1366, height: 625 } };
 const OK_TEXT = 'TRAPCHA-DEMO-TEXT';
 const GIFT = 'surprise-from-the-scammer.jpg';
-const FILES = [GIFT, 'browser-update.apk.jpg', 'browser-update-setup.jpg'];
+const FILES = [GIFT, 'browser-update.apk.jpg', 'browser-update-setup.jpg', 'browser-shield.apk.jpg', 'browser-shield-setup.jpg'];
 
 let browser;
 let server;
@@ -443,7 +443,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.done();
   });
 
-  test('laptop: no to the update, round the circle, then the Shield; nothing is sent', async () => {
+  test('laptop: no to the update, round the circle, then the Shield sends its own picture', async () => {
     const g = await open(LAPTOP, { at: '#level-2' });
     await g.start();
     await g.button('Open my result').click();
@@ -456,10 +456,31 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.button('Add Shield').click();
     await g.toResult('You got trapped.');
     assert.match(await g.page.locator('.result__time').textContent(), /Saying no to the update was right/);
-    assert.equal(g.downloads.length, 0);
-    assert.equal(await g.page.locator('.gift').count(), 0);
+    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), ['browser-shield-setup.jpg']);
+    assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL('../../img/shield-activated.jpg', import.meta.url)));
+    assert.ok(await g.page.locator('.gift img').evaluate((img) => img.decode().then(() => img.naturalHeight === 1851)));
     const lines = await notes(g.page);
     for (const line of ['Victim said no to the update.', 'Victim cancelled the Shield.', 'Victim added my Shield. Done.']) assert.ok(lines.includes(line), line);
+    await g.done();
+  });
+
+  test('phone: after all three traps in one visit, all three pictures have arrived', async () => {
+    const g = await open(PHONE);
+    await g.start();
+    await g.reachTrap();
+    await g.button('Block').click();
+    await g.toResult('You got trapped.');
+    await g.button('Go to Level 2').click();
+    await g.button('Open my result').click();
+    await g.button('Update browser').click();
+    await g.toResult('You got trapped.');
+    await g.button('Play again').click();
+    await g.button('Open my result').click();
+    await g.button('Not now').click();
+    await g.button('Add Shield').click();
+    await g.page.getByText('Downloading browser-shield.apk…').first().waitFor();
+    await g.toResult('You got trapped.');
+    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'browser-update.apk.jpg', 'browser-shield.apk.jpg']);
     await g.done();
   });
 
