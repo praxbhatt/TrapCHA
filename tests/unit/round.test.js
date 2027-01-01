@@ -8,6 +8,7 @@ import { fakeTime } from './helpers.js';
 const BIKES = TILES.filter((x) => x.match).map((x) => x.id);
 const { laptop, phone } = LEVELS[0].versions;
 const { phone: keyPhone, laptop: keyLaptop } = LEVELS[1].versions;
+const { phone: activate } = LEVELS[2].versions;
 const begin = (version) => {
   const time = fakeTime();
   const round = createRound({ version, shuffle: () => shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
@@ -180,6 +181,24 @@ test('level 2: while the line is moving, no button works but the scam button doe
   assert.equal(game.round.callScam(), true);
 });
 
+test('level 3: both roads end in the trap, and every way back leads to the number', () => {
+  const play = (...taps) => {
+    const game = begin(activate);
+    for (const [id, choice] of taps) {
+      assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`);
+      game.time.advance(2000);
+    }
+    return game.round.state;
+  };
+  const byApp = play(['number', 'app'], ['app', 'open'], ['code', 'confirm']);
+  assert.deepEqual([byApp.outcome, byApp.choice], ['trapped', 'confirm']);
+  const bySms = play(['number', 'sms'], ['sms', 'send']);
+  assert.deepEqual([bySms.outcome, bySms.choice], ['trapped', 'send']);
+  const circle = play(['number', 'sms'], ['sms', 'back'], ['number', 'app'], ['app', 'open'], ['code', 'back'], ['app', 'back']);
+  assert.equal(circle.outcome, null);
+  assert.equal(circle.steps[circle.index].id, 'number');
+});
+
 test('the real Windows key is remembered', () => {
   const game = begin(laptop);
   reachTrap(game, laptop);
@@ -210,7 +229,7 @@ test('every choice of every level leads somewhere, and every trap has an ending'
       assert.ok(ends.length > 0);
       for (const choice of ends) {
         const ending = endingOf(version, choice);
-        assert.ok(ending?.note && ending.chip && ending.console.length > 2, `${level.id} ${choice}`);
+        assert.ok(ending?.note && (ending.chip || ending.messages?.length) && ending.console.length > 2, `${level.id} ${choice}`);
       }
     }
   }
@@ -230,7 +249,7 @@ test('10,000 random rounds: no crash, no repeated trick, and a replay gives the 
     return (seed >>> 8) % n;
   };
   for (let i = 0; i < 10_000; i += 1) {
-    const version = [laptop, phone, keyPhone, keyLaptop][random(4)];
+    const version = [laptop, phone, keyPhone, keyLaptop, activate][random(5)];
     const { round, time } = begin(version);
     const names = [...version.steps.map((s) => s.id), 'nonsense'];
     for (let k = 0; k < 30; k += 1) {
