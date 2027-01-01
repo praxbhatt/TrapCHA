@@ -22,7 +22,7 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
-- **Level 2, the virus warning.** "Malicious code detected. Update your browser." The warning names the file from Level 1, if the player was trapped there. *Update browser* sends a picture called `browser-update.apk.jpg` on phones and `browser-update-setup.jpg` on laptops. *Not now* leads to a second road, a "Browser Shield" add-on, which is also a trap. Only "This is a scam" gets the player out.
+- **Level 2, the virus warning.** "Malicious code detected. Update your browser." The warning names the file from Level 1, if the player was trapped there. *Update browser* sends a picture called `browser-update.apk.jpg` on phones and `browser-update-setup.jpg` on laptops. *Not now* leads to a second road, a "Browser Shield", which is also a trap and sends its own picture, `browser-shield.apk.jpg` or `browser-shield-setup.jpg`. Only "This is a scam" gets the player out.
 
 To open Level 2 directly, add `#level-2` to the address and press Start.
 
@@ -67,7 +67,7 @@ Plain rules, not AI. The engine reads them from top to bottom.
 
 - The only text ever copied is `TRAPCHA-DEMO-TEXT`, and only after a tap.
 - The clipboard is never read. A paste is noticed only in the simulated Run box, and its content is ignored.
-- The only files ever sent are two plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
+- The only files ever sent are three plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
 - Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.
 - No login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
