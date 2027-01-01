@@ -4,7 +4,7 @@
 
 export const EVENT = Object.freeze({
   START: 'start', // {tiles, after, about}
-  STEP: 'step', // the player did what the page asked   {step, choice?, clipboard?, picked?}
+  STEP: 'step', // the player did what the page asked   {step, choice?, clipboard?, picked?, key?}
   RETRY: 'retry', // wrong images, so the page asks again  {picked, wrong, missed, tiles}
   READY: 'ready', // the page finished its "checking" animation
   SIGNAL: 'signal', // something the sensor noticed       {signal, ms?, how?}

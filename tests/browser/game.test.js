@@ -217,6 +217,28 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.done();
   });
 
+  test('laptop: the real Windows key opens the Run box on the page, with a hint', async () => {
+    for (const width of [820, 940, 1366]) {
+      const g = await open({ viewport: { width, height: 625 } });
+      await g.start();
+      await g.page.keyboard.press('Meta');
+      assert.equal(await g.page.locator('main.trap .run').isVisible(), false, 'not before it is asked for');
+      await g.reachTrap();
+      await g.follow('copy');
+      await g.step('open_run').waitFor();
+      await g.page.waitForTimeout(1100);
+      await g.page.keyboard.press('Meta');
+      await g.page.locator('main.trap .run').waitFor();
+      assert.ok(await g.page.getByText('If the real Run box opened too, close it with Esc.').first().isVisible());
+      const [run, check] = [await g.page.locator('main.trap .run').boundingBox(), await g.page.locator('main.trap .check').boundingBox()];
+      assert.ok(run.x + run.width <= check.x, `${width}: the two do not cover each other`);
+      await g.follow('paste', 'run');
+      await g.toResult('Trapped 1 out of 2.');
+      assert.ok((await notes(g.page)).includes('Victim pressed the real Windows key.'));
+      await g.done();
+    }
+  });
+
   test('the nine images: real photos loaded, all visible, choose and undo, no tricks while choosing', async () => {
     for (const size of [PHONE, LAPTOP]) {
       const g = await open(size);

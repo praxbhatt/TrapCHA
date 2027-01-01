@@ -13,6 +13,7 @@ export const STORY = Object.freeze({
       images: { text: 'Victim picked the right images.', why: 'Now they feel that the hard part is over. That is when I ask.' },
       copy: { text: 'Victim tapped, text was copied.', why: 'They never saw what was inside.' },
       open_run: { text: 'Victim opened the Run box.', why: 'Now we are outside the web page. That is what I need.' },
+      'open_run:key': { text: 'Victim pressed the real Windows key.', why: 'They did it by themselves, outside my page. Exactly what I need.' },
       paste: { text: 'Victim pasted my text.', why: 'One click left.' },
       run: { text: 'Victim pressed OK. Done.', why: 'In a real attack, my command would be running now.' },
       'permission:allow': { text: 'Victim tapped Allow. Done.', why: 'One tap is all my page was waiting for.' },

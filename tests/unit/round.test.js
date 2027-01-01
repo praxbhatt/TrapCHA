@@ -165,6 +165,15 @@ test('level 2: both roads end in the trap, and Cancel goes in a circle', () => {
   assert.equal(circle.steps[circle.index].id, 'alert');
 });
 
+test('the real Windows key is remembered', () => {
+  const game = begin(laptop);
+  reachTrap(game, laptop);
+  game.round.step('copy');
+  game.round.step('open_run', { key: true });
+  game.round.step('paste');
+  assert.equal(game.round.state.usedKey, true);
+});
+
 test('a button that does not exist is refused', () => {
   const game = begin(update);
   assert.equal(game.round.step('open', { choice: 'x' }), false);

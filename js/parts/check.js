@@ -1,20 +1,18 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=a408878255';
-import { h, icon } from '../dom.js?v=a408878255';
-import { TILES } from '../levels.js?v=a408878255';
-import { busyStep, currentStep, isAsking } from '../round.js?v=a408878255';
-
-const keys = (a, b) => [h('kbd', {}, a), h('span', { class: 'plus' }, '+'), h('kbd', {}, b)];
+import { DEMO_TEXT } from '../config.js?v=870b0bcceb';
+import { h, icon } from '../dom.js?v=870b0bcceb';
+import { TILES } from '../levels.js?v=870b0bcceb';
+import { busyStep, currentStep, isAsking } from '../round.js?v=870b0bcceb';
 
 // What the page asks for once the images are right.
 const ASK = {
   laptop: {
     intro: 'Images matched. Finish these steps to open your result.',
     rows: [
-      { steps: ['copy'], text: 'Copy your check code', button: () => 'Copy code', to: 'copy' },
-      { steps: ['open_run'], text: 'Open the Run box', button: () => keys('Win', 'R'), to: 'open_run', label: 'On-screen keys Win + R: open the Run box' },
-      { steps: ['paste', 'run'], text: 'Paste the code, then OK', button: () => keys('Ctrl', 'V'), to: 'paste', label: 'On-screen keys Ctrl + V: paste the code' },
+      { steps: ['copy'], text: 'Copy your check code', button: 'Copy code', to: 'copy' },
+      { steps: ['open_run'], text: 'Open the Run box', button: 'Open it', to: 'open_run', label: 'Open the Run box on this page' },
+      { steps: ['paste', 'run'], text: 'Paste the code, then OK', button: 'Paste', to: 'paste', label: 'Paste the code into the Run box' },
     ],
   },
   phone: { intro: 'Images matched. Answer the box below to finish.', rows: [] },
@@ -51,7 +49,7 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
   // --- the unsafe steps ---
   const buttons = new Map();
   const rows = ask.rows.map((row, i) => {
-    const button = control(row.to, h('button', { type: 'button', class: 'step__btn', 'aria-label': row.label }, row.button()));
+    const button = control(row.to, h('button', { type: 'button', class: 'step__btn', 'aria-label': row.label }, row.button));
     buttons.set(row.to, button);
     const el = h('li', { class: 'step' },
       h('span', { class: 'step__n' }, h('span', {}, String(i + 1)), icon('tick', 16)),
@@ -69,6 +67,7 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
 
   let field = null;
   let runBox = null;
+  let keyNote = null;
   let permission = null;
 
   if (device === 'laptop') {
@@ -85,10 +84,12 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
     });
     const ok = control('run', h('button', { type: 'button', class: 'run__ok' }, 'OK'));
     buttons.set('run', ok);
+    keyNote = h('p', { class: 'run__note', hidden: true }, 'Use this box. If the real Run box opened too, close it with Esc.');
     runBox = h('section', { class: 'win run', hidden: true, 'aria-label': 'Simulated Run box' },
       h('div', { class: 'win__bar' }, h('span', {}, 'Run'), h('span', { class: 'sim' }, 'simulated')),
       h('div', { class: 'run__body' },
         h('label', {}, h('span', {}, 'Open:'), field),
+        keyNote,
         h('div', { class: 'run__foot' }, ok)));
   } else {
     // Drawn by us. The browser is never asked for a real permission.
@@ -155,6 +156,8 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
 
       if (runBox) {
         runBox.hidden = !done('open_run');
+        keyNote.hidden = !state.usedKey;
+        card.classList.toggle('is-beside', !runBox.hidden);
         field.value = done('paste') ? DEMO_TEXT : '';
       }
       if (permission) {

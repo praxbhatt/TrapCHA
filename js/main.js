@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=a408878255';
-import { copyDemoText } from './clipboard.js?v=a408878255';
-import { h, icon, reducedMotion } from './dom.js?v=a408878255';
-import { sendGift } from './gift.js?v=a408878255';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=a408878255';
-import { createRoom } from './room.js?v=a408878255';
-import { createRound, currentStep, isAsking } from './round.js?v=a408878255';
-import { createSensor } from './sensor.js?v=a408878255';
-import { createTrapView } from './trap.js?v=a408878255';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=870b0bcceb';
+import { copyDemoText } from './clipboard.js?v=870b0bcceb';
+import { h, icon, reducedMotion } from './dom.js?v=870b0bcceb';
+import { sendGift } from './gift.js?v=870b0bcceb';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=870b0bcceb';
+import { createRoom } from './room.js?v=870b0bcceb';
+import { createRound, currentStep, isAsking } from './round.js?v=870b0bcceb';
+import { createSensor } from './sensor.js?v=870b0bcceb';
+import { createTrapView } from './trap.js?v=870b0bcceb';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -110,6 +110,13 @@ function playRound(level, after, played) {
     take({ clipboard });
   }
 
+  // Windows keeps Win + R for itself: a website never sees the R. But it does
+  // see the Windows key, and that is enough to open the Run box drawn here.
+  const onKey = (e) => {
+    if (e.key === 'Meta' && !e.repeat && currentStep(round.state)?.id === 'open_run') takeStep('open_run', { key: true });
+  };
+  document.addEventListener('keydown', onKey);
+
   const paint = () => {
     view.tick(round.state, now() - startedAt);
     frame = requestAnimationFrame(paint);
@@ -118,6 +125,7 @@ function playRound(level, after, played) {
     over = true;
     cancelAnimationFrame(frame);
     sensor.stop();
+    document.removeEventListener('keydown', onKey);
     round.dispose();
   };
 

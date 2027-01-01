@@ -3,9 +3,9 @@
 //   buildFacts()    events -> plain facts for the result
 //   createPlayer()  plays the lines: speed, skip
 
-import { EVENT } from './recorder.js?v=a408878255';
-import { SIGNALS } from './config.js?v=a408878255';
-import { STORY } from './story.js?v=a408878255';
+import { EVENT } from './recorder.js?v=870b0bcceb';
+import { SIGNALS } from './config.js?v=870b0bcceb';
+import { STORY } from './story.js?v=870b0bcceb';
 
 export const clock = (ms) => {
   const s = Math.floor(ms / 1000);
@@ -31,6 +31,7 @@ function describe(event, previous, tries, { story, state, isLast }) {
     case EVENT.START:
       return story.start(event);
     case EVENT.STEP:
+      if (event.key) return story.steps[`${event.step}:key`];
       return story.steps[event.choice ? `${event.step}:${event.choice}` : event.step] ?? { text: 'Victim followed my next step.' };
     case EVENT.READY:
       return story.ready?.(state) ?? null;

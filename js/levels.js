@@ -7,8 +7,8 @@
 // The levels are one story. Level 2 knows how Level 1 ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=a408878255';
-import { GIFTS } from './gift.js?v=a408878255';
+import { LESSON } from './config.js?v=870b0bcceb';
+import { GIFTS } from './gift.js?v=870b0bcceb';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));

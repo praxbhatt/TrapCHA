@@ -2,15 +2,15 @@
 // live (interactive) and, much smaller, inside the scammer's monitor.
 // It holds no game rules. It only shows the state and reports taps.
 //
-// This file draws what all levels share: the made-up page, the desktop, the
-// tricks and the download. What the page asks for is in js/parts/.
+// This file draws what all levels share: the made-up page, the tricks and the
+// download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=a408878255';
-import { endingOf } from './levels.js?v=a408878255';
-import { alertPart } from './parts/alert.js?v=a408878255';
-import { checkPart } from './parts/check.js?v=a408878255';
-import { clock } from './replay.js?v=a408878255';
-import { currentStep } from './round.js?v=a408878255';
+import { h, icon } from './dom.js?v=870b0bcceb';
+import { endingOf } from './levels.js?v=870b0bcceb';
+import { alertPart } from './parts/alert.js?v=870b0bcceb';
+import { checkPart } from './parts/check.js?v=870b0bcceb';
+import { clock } from './replay.js?v=870b0bcceb';
+import { currentStep } from './round.js?v=870b0bcceb';
 
 const SITE = 'results.campus.example';
 const PARTS = { check: checkPart, alert: alertPart };
@@ -41,23 +41,15 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
 
   const part = PARTS[level.look]({ device, level, site: SITE, control, tricks, onStep, live });
 
-  // --- the made-up page ---
+  // --- the made-up page. It fills the screen, as any website does. ---
   const portal = h('div', { class: 'portal' },
-    h('div', { class: 'portal__head' }, h('strong', {}, 'Campus Results'), h('span', {}, 'Semester 4')),
+    h('div', { class: 'portal__head' }, h('strong', {}, 'Campus Results'),
+      device === 'laptop' ? h('span', { class: 'portal__nav', 'aria-hidden': 'true' }, ['Home', 'Results', 'Notices', 'Help'].map((n) => h('i', {}, n))) : null,
+      h('span', {}, 'Semester 4')),
     h('div', { class: 'portal__sheet', 'aria-hidden': 'true' },
-      [72, 54, 83, 61, 77, 48].map((w, i) => h('div', { class: 'portal__row' }, h('i', { class: `w${w}` }), h('b', {}, String([81, 74, 92, 67, 88, 79][i]))))),
+      [72, 54, 83, 61, 77, 48, 72, 54].map((w, i) => h('div', { class: 'portal__row' }, h('i', { class: `w${w}` }), h('b', {}, String([81, 74, 92, 67, 88, 79, 85, 71][i]))))),
     part.card);
-
-  const el = device === 'laptop'
-    ? h('div', { class: 'scene scene--laptop' },
-      h('div', { class: 'desk', 'aria-hidden': 'true' }, ['Notes', 'Photos', 'Project'].map((n) => h('div', { class: 'desk__icon' }, h('i'), n))),
-      h('div', { class: 'win win--browser' },
-        h('div', { class: 'win__bar' }, h('span', { class: 'win__tab' }, 'Semester results'), h('span', { class: 'win__dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))),
-        h('div', { class: 'addr' }, SITE),
-        portal),
-      part.overlays,
-      h('div', { class: 'taskbar', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')))
-    : h('div', { class: 'scene scene--phone' }, h('div', { class: 'addr' }, SITE), portal, part.overlays);
+  const el = h('div', { class: `scene scene--${device}` }, portal, part.overlays);
 
   // Only a drawing. The one real file is sent by js/gift.js.
   const downloadText = h('span', {}, '');

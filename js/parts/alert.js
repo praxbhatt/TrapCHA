@@ -2,9 +2,9 @@
 // The warning uses what really happened in Level 1, and a few things that
 // every website can see about a device. Nothing is scanned.
 
-import { h, icon } from '../dom.js?v=a408878255';
-import { GIFTS } from '../gift.js?v=a408878255';
-import { busyStep, currentStep } from '../round.js?v=a408878255';
+import { h, icon } from '../dom.js?v=870b0bcceb';
+import { GIFTS } from '../gift.js?v=870b0bcceb';
+import { busyStep, currentStep } from '../round.js?v=870b0bcceb';
 
 export function alertPart({ level, control, tricks, live }) {
   // --- the calm start: the result is one tap away ---
