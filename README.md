@@ -91,6 +91,12 @@ npx playwright install chromium
 npm test
 ```
 
+After any change to a script, a stylesheet or `index.html`, run this before you commit. It gives all files the same new version, so that no visitor gets a mix of old and new files. A test checks it.
+
+```bash
+npm run stamp
+```
+
 ## Limits
 
 - No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.

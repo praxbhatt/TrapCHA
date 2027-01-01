@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js';
-import { copyDemoText } from './clipboard.js';
-import { h, icon, reducedMotion } from './dom.js';
-import { sendGift } from './gift.js';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js';
-import { createRoom } from './room.js';
-import { createRound, currentStep, isAsking } from './round.js';
-import { createSensor } from './sensor.js';
-import { createTrapView } from './trap.js';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=a408878255';
+import { copyDemoText } from './clipboard.js?v=a408878255';
+import { h, icon, reducedMotion } from './dom.js?v=a408878255';
+import { sendGift } from './gift.js?v=a408878255';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=a408878255';
+import { createRoom } from './room.js?v=a408878255';
+import { createRound, currentStep, isAsking } from './round.js?v=a408878255';
+import { createSensor } from './sensor.js?v=a408878255';
+import { createTrapView } from './trap.js?v=a408878255';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -188,18 +188,26 @@ async function flip(from, swap, to) {
   document.documentElement.classList.remove('is-flipping');
 }
 
-// If something unexpected breaks, the player gets a way out, not a dead page.
-function showProblem() {
+// If our own code breaks, the player gets a way out, not a dead page.
+// Errors from browser add-ons and from the browser itself also arrive here.
+// They do not stop the game, so they are left alone.
+const ownCode = new URL('.', import.meta.url).href;
+
+function showProblem(error, where) {
+  if (!String(where).includes(ownCode)) return;
   cleanup();
+  const place = String(where).match(/([\w-]+\.js)[^:]*:(\d+)/);
   show(h('main', { class: 'problem' },
     h('h1', {}, 'Something went wrong in the game.'),
     h('p', {}, 'Nothing happened to your device. Reload the page to start again.'),
-    h('button', { type: 'button', class: 'btn btn--main', onclick: () => location.reload() }, 'Reload')), 'player');
+    h('button', { type: 'button', class: 'btn btn--main', onclick: () => location.reload() }, 'Reload'),
+    h('p', { class: 'problem__code' }, `For the developer: ${error?.message ?? error}${place ? ` (${place[1]}, line ${place[2]})` : ''}`)), 'player');
 }
-addEventListener('error', showProblem);
-addEventListener('unhandledrejection', showProblem);
+addEventListener('error', (e) => showProblem(e.error ?? e.message, `${e.filename}:${e.lineno}`));
+addEventListener('unhandledrejection', (e) => showProblem(e.reason, e.reason?.stack));
 
 const startButton = document.getElementById('start-button');
+
 // Fetch the nine photos while the player reads the start screen.
 new Image().src = 'img/tiles.jpg';
 

@@ -118,6 +118,8 @@ h1:focus, h2:focus { outline: none; }
 }
 
 .problem { min-height: 100svh; display: grid; align-content: center; justify-items: start; gap: 16px; padding: 24px; max-width: 560px; margin: auto; }
+.problem h1 { font-size: 30px; line-height: 1.2; }
+.problem__code { font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

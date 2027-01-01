@@ -5,12 +5,12 @@
 // This file draws what all levels share: the made-up page, the desktop, the
 // tricks and the download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js';
-import { endingOf } from './levels.js';
-import { alertPart } from './parts/alert.js';
-import { checkPart } from './parts/check.js';
-import { clock } from './replay.js';
-import { currentStep } from './round.js';
+import { h, icon } from './dom.js?v=a408878255';
+import { endingOf } from './levels.js?v=a408878255';
+import { alertPart } from './parts/alert.js?v=a408878255';
+import { checkPart } from './parts/check.js?v=a408878255';
+import { clock } from './replay.js?v=a408878255';
+import { currentStep } from './round.js?v=a408878255';
 
 const SITE = 'results.campus.example';
 const PARTS = { check: checkPart, alert: alertPart };

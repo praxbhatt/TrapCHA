@@ -166,3 +166,10 @@
   .room:not(.is-finished) .notes__log { height: auto; flex: 1; }
   .room:not(.is-finished) .room__safe { display: none; }
 }
+
+/* A round played in another shape: the window got smaller, or the phone was turned. */
+@media (max-width: 819px) {
+  .monitor--laptop { grid-template-columns: min(100%, 30vh * var(--ratio)); justify-content: center; }
+  .monitor--laptop .monitor__case { width: calc(100% - 16px); }
+  .monitor--phone .monitor__case { max-width: calc(100vw - 205px); }
+}

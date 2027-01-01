@@ -1,9 +1,9 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js';
-import { h, icon } from '../dom.js';
-import { TILES } from '../levels.js';
-import { busyStep, currentStep, isAsking } from '../round.js';
+import { DEMO_TEXT } from '../config.js?v=a408878255';
+import { h, icon } from '../dom.js?v=a408878255';
+import { TILES } from '../levels.js?v=a408878255';
+import { busyStep, currentStep, isAsking } from '../round.js?v=a408878255';
 
 const keys = (a, b) => [h('kbd', {}, a), h('span', { class: 'plus' }, '+'), h('kbd', {}, b)];
 

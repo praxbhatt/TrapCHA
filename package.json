@@ -7,6 +7,7 @@
   "license": "MIT",
   "scripts": {
     "start": "node tests/server.js 8080",
+    "stamp": "node tools/stamp.js",
     "test": "npm run test:unit && npm run test:browser",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
     "test:browser": "node --test --test-concurrency=1 \"tests/browser/*.test.js\""

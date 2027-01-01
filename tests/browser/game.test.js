@@ -543,13 +543,79 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     });
   }
 
-  test('if the code breaks, the player gets a clear way out', async () => {
+  test('if our code breaks, the player gets a clear way out and a line to report', async () => {
     const g = await open(PHONE);
     await g.start();
-    await g.page.evaluate(() => dispatchEvent(new ErrorEvent('error', { message: 'test' })));
+    await g.page.evaluate(() => {
+      const filename = new URL('js/room.js?v=1', location.href).href;
+      dispatchEvent(new ErrorEvent('error', { message: 'test', error: new Error('test'), filename, lineno: 12 }));
+    });
     await g.page.getByText('Something went wrong in the game.').waitFor();
+    assert.ok(await g.page.getByText('For the developer: test (room.js, line 12)').isVisible());
     await g.button('Reload').click();
     await g.button('Start').waitFor();
     await g.done();
+  });
+
+  test('errors from add-ons and from the browser do not stop the game', async () => {
+    const g = await open(PHONE);
+    await g.start();
+    await g.page.evaluate(() => {
+      dispatchEvent(new ErrorEvent('error', { message: 'x', filename: 'chrome-extension://abc/inject.js' }));
+      dispatchEvent(new ErrorEvent('error', { message: 'ResizeObserver loop completed with undelivered notifications.', filename: location.href }));
+      dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { promise: Promise.resolve(), reason: new Error('add-on') }));
+      dispatchEvent(new PromiseRejectionEvent('unhandledrejection', { promise: Promise.resolve(), reason: undefined }));
+    });
+    assert.equal(await g.page.locator('main.problem').count(), 0);
+    await g.button('This is a scam').click();
+    await g.toResult('You got away.');
+    await g.done();
+  });
+
+  test('a small laptop window, with Windows scaling, plays to the end', async () => {
+    const g = await open({ viewport: { width: 739, height: 522 }, deviceScaleFactor: 1.5 });
+    await g.start();
+    await g.reachTrap();
+    await g.button('Allow').click();
+    await g.button('Open my result').click();
+    await g.button('Update browser').click();
+    await g.page.locator('main.room').waitFor();
+    await g.page.setViewportSize({ width: 900, height: 600 });
+    await g.page.setViewportSize({ width: 620, height: 480 });
+    await g.toResult('You got trapped.');
+    await g.noOverflow();
+    await g.done();
+  });
+
+  for (const [name, from, to] of [
+    ['a laptop window made narrow', { width: 1100, height: 700 }, { width: 600, height: 640 }],
+    ['a phone turned upright', { width: 740, height: 360 }, { width: 360, height: 740 }],
+    ['a phone turned sideways', { width: 360, height: 740 }, { width: 740, height: 360 }],
+  ]) {
+    test(`${name} before the replay: nothing is covered or cut off`, async () => {
+      const g = await open({ viewport: from }, { at: '#level-2' });
+      await g.start();
+      await g.button('Open my result').click();
+      await g.button('Update browser').click();
+      await g.page.locator('main.room').waitFor();
+      await g.page.setViewportSize(to);
+      await g.page.waitForTimeout(1200);
+      await g.noOverflow();
+      await g.button('Speed up').click({ timeout: 3000 });
+      await g.toResult('You got trapped.');
+      await g.done();
+    });
+  }
+
+  test('all scripts and styles carry the same version stamp', async () => {
+    const context = await browser.newContext(PHONE);
+    const page = await context.newPage();
+    const stamps = new Set();
+    page.on('request', (r) => /\.(js|css)(\?|$)/.test(r.url()) && stamps.add(new URL(r.url()).search));
+    await page.goto(server.url);
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    assert.equal(stamps.size, 1, [...stamps].join(' '));
+    assert.match([...stamps][0], /^\?v=[0-9a-f]{10}$/);
+    await context.close();
   });
 });
