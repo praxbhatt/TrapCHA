@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { RULES, SIGNALS, TIMINGS } from '../../js/config.js';
-import { LEVELS, shuffleTiles } from '../../js/levels.js';
+import { LEVELS, shuffleTiles, TILES } from '../../js/levels.js';
 import { createRound, initialState, reduce } from '../../js/round.js';
 import { fakeTime } from './helpers.js';
 
+const BIKES = TILES.filter((x) => x.match).map((x) => x.id);
 const { laptop, phone } = LEVELS[0].versions;
 const begin = (version) => {
   const time = fakeTime();
-  const round = createRound({ version, tiles: shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
+  const round = createRound({ version, shuffle: () => shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
   return { time, round };
 };
 // Go on to the first step that asks for something unsafe.
 const reachTrap = (game, version) => version.steps.filter((s) => !s.trap).forEach((s) => take(game, s));
 const take = ({ round, time }, step) => {
   time.advance(200);
-  const ok = round.step(step.id);
+  const ok = round.step(step.id, step.id === 'images' ? { picked: BIKES } : {});
   time.advance(step.busyMs);
   return ok;
 };
@@ -32,7 +33,7 @@ for (const [name, version] of Object.entries({ laptop, phone })) {
     for (let n = 0; n < version.steps.length; n += 1) {
       const game = begin(version);
       version.steps.slice(0, n).forEach((s) => take(game, s));
-      game.round.step(version.steps[n].id);
+      game.round.step(version.steps[n].id, { picked: BIKES });
       if (n === version.steps.length - 1) continue; // that step already ended the round
       assert.equal(game.round.callScam(), true);
       assert.equal(game.round.state.outcome, 'escaped');
@@ -47,7 +48,7 @@ test('steps cannot be skipped, repeated, or taken while the page is busy', () =>
   assert.equal(round.step('images'), false, 'still checking');
   time.advance(2000);
   assert.equal(round.step('tick'), false);
-  assert.equal(round.step('images'), true);
+  assert.equal(round.step('images', { picked: BIKES }), true);
 });
 
 test('the timer ends, and the player can still choose both ways', () => {
@@ -107,12 +108,44 @@ test('a fast tap jumps to the last step, but only when steps are left in between
   assert.equal(small.round.signal(SIGNALS.FAST, { ms: 300 }), null);
 });
 
-test('Block on the fake permission box is an escape, and the timeline says how', () => {
+test('wrong images never pass: too few, too many, none, or nonsense', () => {
+  const game = begin(laptop);
+  take(game, laptop.steps[0]);
+  const wrong = [[], ['car'], BIKES.slice(1), [...BIKES, 'car'], ['<b>'], undefined];
+  wrong.forEach((picked, i) => {
+    assert.equal(game.round.step('images', { picked }), false);
+    assert.equal(game.round.state.busy, true, 'the page pretends to check');
+    assert.equal(game.round.step('images', { picked: BIKES }), false, 'not while it is checking');
+    game.time.advance(1000);
+    assert.equal(game.round.state.tries, i + 1);
+    assert.deepEqual(game.round.state.picked, []);
+    assert.equal(game.round.state.tiles.length, 9);
+  });
+  assert.equal(game.round.step('copy'), false);
+  assert.equal(game.round.step('images', { picked: [...BIKES].reverse() }), true);
+});
+
+test('hundreds of wrong tries do not lock the round', () => {
   const game = begin(phone);
-  reachTrap(game, phone);
-  game.round.callScam('block');
-  assert.equal(game.round.state.outcome, 'escaped');
-  assert.equal(game.round.events.at(-1).how, 'block');
+  take(game, phone.steps[0]);
+  for (let i = 0; i < 500; i += 1) {
+    game.round.step('images', { picked: ['car'] });
+    game.time.advance(1000);
+  }
+  assert.equal(game.round.state.busy, false);
+  assert.equal(game.round.step('images', { picked: BIKES }), true);
+  game.time.advance(1000);
+  assert.equal(game.round.callScam(), true);
+});
+
+test('Allow and Block both end in the trap, and the timeline says which', () => {
+  for (const button of ['allow', 'block']) {
+    const game = begin(phone);
+    reachTrap(game, phone);
+    assert.equal(game.round.step('permission', { button }), true);
+    assert.equal(game.round.state.outcome, 'trapped');
+    assert.equal(game.round.events.at(-1).button, button);
+  }
 });
 
 test('10,000 random rounds: no crash, no repeated trick, and a replay gives the same end', () => {
@@ -127,7 +160,7 @@ test('10,000 random rounds: no crash, no repeated trick, and a replay gives the 
     const names = [...version.steps.map((s) => s.id), 'nonsense'];
     for (let k = 0; k < 30; k += 1) {
       const action = random(12);
-      if (action < 6) round.step(round.state.steps[round.state.index]?.id);
+      if (action < 6) round.step(round.state.steps[round.state.index]?.id, { picked: random(3) ? BIKES : ['bus'] });
       else if (action < 8) round.step(names[random(names.length)]);
       else if (action < 11) round.signal(Object.values(SIGNALS)[random(4)], { ms: random(900) });
       else if (random(4) === 0) round.callScam();

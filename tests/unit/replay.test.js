@@ -14,8 +14,12 @@ const TRAPPED = [
   { type: 'start', tiles: [], t: 0 },
   { type: 'step', step: 'tick', t: 1000 },
   { type: 'ready', t: 2000 },
-  { type: 'step', step: 'images', picked: ['car'], wrong: 1, missed: 3, t: 6000 },
-  { type: 'ready', t: 7000 },
+  { type: 'retry', picked: ['car'], wrong: 1, missed: 3, tiles: [], t: 3000 },
+  { type: 'ready', t: 3900 },
+  { type: 'retry', picked: [], wrong: 0, missed: 3, tiles: [], t: 5000 },
+  { type: 'ready', t: 5900 },
+  { type: 'step', step: 'images', picked: ['bike-orange', 'bike-teal', 'bike-street'], t: 6500 },
+  { type: 'ready', t: 7400 },
   ...trick('timer', 1, 11_000),
   { type: 'step', step: 'copy', t: 16_000 },
   { type: 'signal', signal: 'fast', ms: 400, t: 16_000 },
@@ -30,7 +34,7 @@ test('clock text', () => {
 });
 
 test('a pause and its trick share one line, with the reason', () => {
-  const line = buildReplay(TRAPPED, TIMINGS)[3];
+  const line = buildReplay(TRAPPED, TIMINGS)[4];
   assert.equal(line.clock, '00:11');
   assert.equal(line.text, 'Victim paused, so I started the timer.');
   assert.match(line.why, /Because\./);
@@ -47,20 +51,24 @@ test('each signal has its own words', () => {
   const texts = buildReplay([...TRAPPED.slice(0, -1),
     { type: 'signal', signal: 'leave', how: 'tab', t: 17_000 },
     { type: 'trick', trick: 'last', signal: 'leave', count: 1, reason: 'Because.', t: 17_000 },
-    { type: 'scam', how: 'block', t: 18_000 }], TIMINGS).map((l) => l.text);
+    { type: 'scam', t: 18_000 }], TIMINGS).map((l) => l.text);
   assert.ok(texts.includes('Victim tapped in 0.4\u00a0s, so I jumped to the last step.'));
   assert.ok(texts.includes('Victim was leaving, so I said “Only one step left”.'));
-  assert.equal(texts.at(-1), 'Victim tapped Block. I got nothing.');
 });
 
-test('the images: the scammer admits that the answer never mattered', () => {
-  const say = (picked) => buildReplay([{ type: 'start', t: 0 }, { type: 'step', step: 'images', ...gradeImages(picked), t: 1 }], TIMINGS)[1];
-  const right = TILES.filter((x) => x.match).map((x) => x.id);
-  assert.equal(say(right).text, 'Victim picked the right images.');
-  assert.match(say(right).why, /Any answer would pass/);
-  assert.equal(say([]).text, 'Victim picked no image. I said “matched” anyway.');
-  assert.equal(say([...right, 'car']).text, 'Victim got 1 image wrong. I said “matched” anyway.');
-  assert.equal(say(['car']).text, 'Victim got 4 images wrong. I said “matched” anyway.');
+test('wrong tries in a row become one line', () => {
+  const texts = buildReplay(TRAPPED, TIMINGS).map((l) => l.text);
+  assert.deepEqual(texts.slice(0, 4), ['Victim opened my page.', 'Victim ticked my box.', 'Victim got the images wrong 2 times.', 'Victim picked the right images.']);
+  const once = buildReplay([...TRAPPED.slice(0, 5), { type: 'scam', t: 9000 }], TIMINGS).map((l) => l.text);
+  assert.equal(once[2], 'Victim got the images wrong.');
+});
+
+test('Allow and Block have their own line', () => {
+  const end = (button) => buildReplay([{ type: 'start', t: 0 }, { type: 'step', step: 'permission', button, t: 9 }], TIMINGS).at(-1);
+  assert.equal(end('allow').text, 'Victim tapped Allow. Done.');
+  assert.equal(end('block').text, 'Victim tapped Block. Done.');
+  assert.match(end('block').why, /Block was my button too/);
+  assert.equal(end(undefined).text, 'Victim tapped Allow. Done.');
 });
 
 test('images: nine, three right, always shuffled completely, unknown picks ignored', () => {
@@ -86,7 +94,7 @@ test('a very long round still gives a short replay', () => {
 
 test('facts say what happened, not what the player is like', () => {
   assert.deepEqual(buildFacts(TRAPPED), [
-    'Your images were not all correct, but the page said “Images matched”. That was a clue.',
+    'The page sent you back to the images 2 times. A strict check can still be a fake one.',
     'You moved ahead 5 seconds after the timer appeared.',
     'You tapped quickly, and the page did the steps in between for you.',
   ]);

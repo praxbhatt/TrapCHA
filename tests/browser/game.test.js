@@ -117,35 +117,53 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.done();
   });
 
-  test('phone: wrong images still pass, one tap on Allow, then the fake messages arrive', async () => {
-    const g = await open(PHONE);
-    await g.start();
-    await g.reachTrap(['car', 'bike-teal']);
-    await g.page.evaluate(() => { Notification.requestPermission = () => { throw new Error('real permission asked'); }; });
-    await g.step('allow').click();
-    await g.page.locator('.message').nth(2).waitFor({ timeout: 25_000 });
-    assert.equal(await g.page.locator('.result__title').isVisible(), false, 'messages come before the result');
-    await g.page.locator('.result__title').waitFor({ timeout: 6000 });
-    assert.equal(await g.page.locator('.result__title').textContent(), 'You got trapped.');
-    const lines = await notes(g.page);
-    assert.ok(lines.includes('Victim got 3 images wrong. I said “matched” anyway.'));
-    assert.equal(lines.at(-1), 'Victim tapped Allow. Done.');
-    assert.equal(await g.page.locator('.message:visible').count(), 3);
-    assert.equal(await g.page.evaluate(() => Notification.permission === 'granted'), false);
-    await g.noOverflow();
-    await g.done();
-  });
+  for (const [button, note] of [['Allow', 'In a real scam, that tap could start a download.'], ['Block', 'You tapped Block, but the page itself drew that box']]) {
+    test(`phone: ${button} ends in the trap with a pretend download, and nothing real happens`, async () => {
+      const g = await open(PHONE);
+      await g.start();
+      await g.reachTrap();
+      await g.page.evaluate(() => { Notification.requestPermission = () => { throw new Error('real permission asked'); }; });
+      await g.button(button).click();
+      await g.page.getByText('Downloading file…').first().waitFor();
+      await g.page.locator('.after li').last().waitFor({ timeout: 25_000 });
+      assert.equal(await g.page.locator('.result__title').isVisible(), false, 'the console comes before the result');
+      assert.ok(await g.page.getByText(`tap received: ${button}`).isVisible());
+      assert.ok(await g.page.getByText('Simulation. No file was downloaded.').isVisible());
+      await g.page.locator('.result__title').waitFor({ timeout: 6000 });
+      assert.equal(await g.page.locator('.result__title').textContent(), 'You got trapped.');
+      assert.ok((await g.page.locator('.result__time').textContent()).includes(note));
+      assert.equal((await notes(g.page)).at(-1), `Victim tapped ${button}. Done.`);
+      await g.noOverflow();
+      await g.done();
+    });
+  }
 
-  test('phone: Block is an escape, without fake messages', async () => {
-    const g = await open(PHONE);
-    await g.start();
-    await g.reachTrap();
-    await g.button('Block').click();
-    await g.toResult('You got away.');
-    assert.equal((await notes(g.page)).at(-1), 'Victim tapped Block. I got nothing.');
-    assert.equal(await g.page.locator('.message').count(), 0);
-    await g.done();
-  });
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`${name}: wrong images are refused until they are right`, async () => {
+      const g = await open(size);
+      await g.start();
+      await g.step('tick').click();
+      await g.step('images').waitFor();
+      for (const picks of [['car'], ['bike-teal'], ['bike-orange', 'bike-teal', 'bike-street', 'motorbike'], []]) {
+        for (const id of picks) await g.tile(id).click();
+        await g.step('images').click();
+        await g.page.getByText('Checking images…').waitFor();
+        await g.step('images').waitFor();
+        assert.ok(await g.page.getByText('Try again. All images with a').isVisible());
+        assert.equal(await g.page.locator('main.trap .tile[aria-checked="true"]').count(), 0, 'choices are cleared');
+        assert.equal(await g.page.getByText(/^Images matched\./).first().isVisible(), false);
+      }
+      const verify = await g.step('images').boundingBox();
+      assert.ok(verify.y + verify.height <= size.viewport.height);
+      for (const id of ['bike-orange', 'bike-teal', 'bike-street']) await g.tile(id).click();
+      await g.step('images').click();
+      await g.page.getByText(/^Images matched\./).first().waitFor();
+      await g.button('This is a scam').click();
+      await g.toResult('You got away.');
+      assert.ok((await notes(g.page)).includes('Victim got the images wrong 4 times.'));
+      await g.done();
+    });
+  }
 
   test('laptop: a fast tap makes the page jump to the last step', async () => {
     const g = await open(LAPTOP);
@@ -229,20 +247,25 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.start();
     await g.reachTrap();
     await g.page.getByText('Time is up. You can still choose.').waitFor({ timeout: 23_000 });
-    assert.ok(await g.step('allow').isVisible());
+    assert.ok(await g.step('permission').isVisible());
     await g.button('This is a scam').click();
     await g.toResult('You got away.');
     assert.ok((await notes(g.page)).includes('My timer hit zero. Nothing happened.'));
     await g.done();
   });
 
-  test('"Looks fine, continue" alone can finish the round', async () => {
+  test('"Looks fine, continue" follows the page, but does not solve the images', async () => {
     const g = await open(LAPTOP);
     await g.start();
-    for (const id of ['tick', 'images', 'copy', 'run']) {
+    const go = async (id) => {
       await g.step(id).waitFor();
       await g.button('Looks fine, continue').click();
-    }
+    };
+    await go('tick');
+    await go('images');
+    await g.page.getByText('Try again. All images with a').waitFor();
+    for (const id of ['bike-orange', 'bike-teal', 'bike-street']) await g.tile(id).click();
+    for (const id of ['images', 'copy', 'run']) await go(id);
     await g.toResult('You got trapped.');
     await g.done();
   });
@@ -256,6 +279,11 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.step('images').waitFor();
     await g.page.keyboard.press('Space'); // the first image has the focus
     assert.equal(await g.page.locator('main.trap .tile[aria-checked="true"]').count(), 1);
+    await g.page.keyboard.press('Space');
+    for (const id of ['bike-orange', 'bike-teal', 'bike-street']) {
+      await g.tile(id).focus();
+      await g.page.keyboard.press('Space');
+    }
     await g.step('images').focus();
     await g.page.keyboard.press('Enter');
     await g.step('copy').waitFor();
@@ -351,7 +379,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       assert.ok(start.y >= 0 && start.y + start.height <= height, 'Start is on the first screen');
       await g.start();
       await g.reachTrap();
-      await g.step(width < 820 ? 'allow' : 'copy').waitFor();
+      await g.step(width < 820 ? 'permission' : 'copy').waitFor();
       await g.noOverflow();
       for (const el of [g.button('This is a scam'), g.button('Looks fine, continue'), g.page.getByText('Safe simulation', { exact: true })]) {
         const box = await el.boundingBox();

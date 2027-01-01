@@ -45,10 +45,13 @@ test('order and names are checked', () => {
   assert.throws(() => createRecorder(), TypeError);
 });
 
-test('the list has an upper limit', () => {
+test('repeated events stop at a limit, but a round can always go on and end', () => {
   const r = createRecorder(() => 0);
   r.add(EVENT.START);
-  for (let i = 0; i < 1000; i += 1) r.add(EVENT.READY);
-  assert.equal(r.events.length, 200);
-  assert.equal(r.add(EVENT.READY), null);
+  for (let i = 0; i < 1000; i += 1) r.add(EVENT.SIGNAL);
+  assert.equal(r.events.length, 400);
+  assert.equal(r.add(EVENT.RETRY), null);
+  assert.ok(r.add(EVENT.STEP));
+  assert.ok(r.add(EVENT.READY));
+  assert.ok(r.add(EVENT.SCAM));
 });
