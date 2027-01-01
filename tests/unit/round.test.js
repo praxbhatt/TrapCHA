@@ -200,16 +200,19 @@ test('level 3: both roads end in the trap, and every way back leads to the numbe
   assert.equal(circle.steps[circle.index].id, 'number');
 });
 
-test('level 4: the card and the selfie both end in the trap, and back leads to the choice', () => {
+test('level 4: one photo ends in the trap, and so does the number of the card', () => {
   const play = (...taps) => {
     const game = begin(prove);
     for (const [id, choice] of taps) assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`);
     return game.round.state;
   };
-  assert.deepEqual([play(['prove', 'id'], ['id', 'sendId'])].map((x) => [x.outcome, x.choice])[0], ['trapped', 'sendId']);
-  const circle = play(['prove', 'id'], ['id', 'back'], ['prove', 'selfie'], ['selfie', 'back']);
+  for (const choice of ['sendId', 'sendSelfie']) {
+    const end = play(['prove', choice]);
+    assert.deepEqual([end.outcome, end.choice], ['trapped', choice], 'one step is enough');
+  }
+  assert.equal(play(['prove', 'type'], ['typed', 'sendId']).outcome, 'trapped');
+  const circle = play(['prove', 'type'], ['typed', 'back']);
   assert.equal(circle.steps[circle.index].id, 'prove');
-  assert.equal(play(['prove', 'selfie'], ['selfie', 'sendSelfie']).choice, 'sendSelfie');
 });
 
 test('the real Windows key is remembered', () => {
@@ -242,7 +245,7 @@ test('every choice of every level leads somewhere, and every trap has an ending'
       assert.ok(ends.length > 0);
       for (const choice of ends) {
         const ending = endingOf(version, choice);
-        assert.ok(ending?.note && (ending.chip || (ending.scene?.ping && ending.scene.last)) && ending.console.length > 2, `${level.id} ${choice}`);
+        assert.ok(ending?.note && (ending.chip || ending.scene?.last) && ending.console.length > 2, `${level.id} ${choice}`);
       }
     }
   }

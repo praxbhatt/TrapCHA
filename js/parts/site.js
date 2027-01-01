@@ -1,8 +1,8 @@
 // What levels 3 and 4 share: the page of the offer as a real site has it, the
 // messages from outside the page, and the moments after the trap has closed.
 
-import { buzz, unread } from '../alerts.js?v=c3e7152d2b';
-import { h, icon } from '../dom.js?v=c3e7152d2b';
+import { buzz, unread } from '../alerts.js?v=7af6aa9cae';
+import { h, icon } from '../dom.js?v=7af6aa9cae';
 
 export const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
@@ -50,7 +50,8 @@ export function arrive(el, live) {
 /**
  * After the trap: a message comes, the player opens it (or it opens by itself),
  * sees what was done, and gets one more message. Calls onDone once.
- *   scene  {ping: {app, from, text}, last: {app, from, text}}
+ *   scene  {ping?: {app, from, text}, last: {app, from, text}}. Without a ping, the scene
+ *          comes by itself after beat.showMs.
  *   open(later)  shows the scene. later(fn, ms) counts from now.
  * Returns a function that stops everything.
  */
@@ -66,7 +67,7 @@ export function playAfter({ scene, ping, last, open, beat, timers, onDone, start
     if (opened) return;
     opened = true;
     clear();
-    ping.hidden = true;
+    if (ping) ping.hidden = true;
     unread(0);
     open(later);
     later(() => {
@@ -79,6 +80,17 @@ export function playAfter({ scene, ping, last, open, beat, timers, onDone, start
       onDone();
     }, beat.endMs);
   };
+  const stop = () => {
+    clear();
+    unread(0);
+  };
+  if (!scene.ping) {
+    later(() => {
+      buzz();
+      openScene();
+    }, startMs + beat.showMs);
+    return stop;
+  }
   later(() => {
     ping.replaceChildren(...noticeParts(scene.ping.app, scene.ping.from, scene.ping.text));
     arrive(ping, true);
@@ -86,8 +98,5 @@ export function playAfter({ scene, ping, last, open, beat, timers, onDone, start
   }, startMs + beat.pingMs);
   later(openScene, startMs + beat.pingMs + beat.waitMs);
   ping.addEventListener('click', openScene);
-  return () => {
-    clear();
-    unread(0);
-  };
+  return stop;
 }

@@ -698,9 +698,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.button('Verify and activate').click();
     await g.page.getByText('You are logged out').waitFor({ timeout: 9000 });
     await g.page.getByText('We saw unusual activity on your account.').waitFor({ timeout: 12_000 });
-    await g.page.getByRole('button', { name: /Selfie only/ }).click();
-    await g.page.getByLabel('Your selfie').setInputFiles(PHOTO);
-    await g.button('Submit').click();
+    await g.page.getByLabel(/^Selfie only/).setInputFiles(PHOTO);
     await g.toResult('You got trapped.');
     assert.ok(await g.page.getByText(`All ${LEVELS.length} levels worked on you.`).isVisible());
     assert.equal((await notes(g.page, 3))[0], 'Victim thinks they have a key.');
@@ -771,7 +769,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   // ----- Level 4 -----
 
   for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
-    for (const [road, label, choice, amount] of [['College ID', 'Photo of your college ID', 'ID', '₹50,000'], ['Selfie only', 'Your selfie', 'face', '₹30,000']]) {
+    for (const [road, label, choice, amount] of [['College ID', /^College ID/, 'ID', '₹50,000'], ['Selfie only', /^Selfie only/, 'face', '₹30,000']]) {
       test(`level 4, ${name}, ${road}: a photo is needed, never read, and comes back on a loan`, async () => {
         const init = () => {
           // Nothing may look into the file.
@@ -783,28 +781,19 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
         };
         const g = await open(size, { at: '?level=4', init });
         await g.start();
-        const way = g.page.getByRole('button', { name: new RegExp(road) });
-        await way.click();
-        await g.button('Back').click();
-        await way.click();
-        await g.button('Submit').click();
-        const hint = g.page.getByText(road === 'College ID' ? 'Add a photo of your ID, or type its number.' : 'Add a selfie first.');
-        assert.ok(await hint.isVisible());
         await g.button('Looks fine, continue').click();
-        assert.ok(await hint.isVisible(), 'also by the other button');
-        // The real picker of the browser opens, and waiting in it is not a pause.
+        assert.ok(await g.page.getByText('Choose College ID or Selfie only.').isVisible(), 'not without a photo');
+        // One tap opens the real picker of the browser. Waiting in it is not a pause.
         const picker = g.page.waitForEvent('filechooser');
         await g.page.getByLabel(label).click();
         const chooser = await picker;
         await g.page.waitForTimeout(4600);
         assert.equal(await g.page.locator('.trick:visible').count(), 0, 'no tricks behind the picker');
+        // From here on the player does nothing more.
         await chooser.setFiles(PHOTO);
-        assert.equal(await g.page.locator('main.trap .drop__ok:visible').count(), 1);
-        assert.equal(await hint.isVisible(), false);
-        await g.button('Submit').click();
-        await g.page.getByText('Checking your photo…').waitFor();
+        await g.page.getByText('Checking…').first().waitFor();
         await g.page.getByText('You are verified').waitFor();
-        await g.page.getByRole('button', { name: /Your loan of/ }).click();
+        await g.page.getByText(`${amount} loan approved`).waitFor();
         assert.ok(await g.page.getByText(`${amount} loan approved`).isVisible());
         const proof = await g.page.locator('main.trap .loan__proof input').evaluate((el) => [el.files[0].name, getComputedStyle(el).opacity, el.getBoundingClientRect().width > 80]);
         assert.deepEqual(proof, [PHOTO.name, '1', true], 'the player finds the own photo on the form');
@@ -825,10 +814,13 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   test('level 4: the number of the card is enough, and is emptied too', async () => {
     const g = await open(PHONE, { at: '?level=4' });
     await g.start();
-    await g.page.getByRole('button', { name: /College ID/ }).click();
-    await g.page.getByLabel('No photo now? Type the ID number').fill('any-number-7');
+    await g.button('No photo? Type your ID number').click();
+    await g.button('Back').click();
+    await g.button('No photo? Type your ID number').click();
     await g.button('Submit').click();
-    // Without a tap the message opens by itself.
+    assert.ok(await g.page.getByText('Type your ID number first.').isVisible());
+    await g.page.getByLabel('ID number').fill('any-number-7');
+    await g.page.getByLabel('ID number').press('Enter');
     await g.page.getByText('₹50,000 loan approved').waitFor({ timeout: 10_000 });
     assert.equal(await g.page.locator('main.trap .loan__proof input').inputValue(), 'any-number-7');
     await g.toResult('You got trapped.');
@@ -837,21 +829,20 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   });
 
   for (const [name, viewport] of Object.entries({ phone: PHONE.viewport, 'short phone': { width: 360, height: 560 }, 'phone held sideways': { width: 740, height: 340 }, laptop: LAPTOP.viewport, 'small laptop': { width: 820, height: 620 } })) {
-    test(`level 4, ${name}: both forms fit with the timer on, then the player escapes`, async () => {
+    test(`level 4, ${name}: everything fits with the timer on, then the player escapes`, async () => {
       const g = await open({ viewport, ...(viewport.width < 800 ? { isMobile: true, hasTouch: true } : {}) }, { at: '?level=4' });
       await g.start();
       await g.page.getByText('Your pass ends in').waitFor({ timeout: 7000 });
-      for (const road of [/College ID/, /Selfie only/]) {
-        await g.page.getByRole('button', { name: road }).click();
+      for (const typed of [false, true]) {
+        if (typed) await g.button('No photo? Type your ID number').click();
         await g.page.waitForTimeout(300);
-        const bad = await g.page.locator('main.trap :is(.drop, .prove .alert__btn, .prove .site__field, .trick--timer, .verdict .btn)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
+        const bad = await g.page.locator('main.trap :is(.way, .phone__change, .prove .alert__btn, .prove .site__field, .trick--timer, .verdict .btn)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
           const box = el.getBoundingClientRect();
           const at = (y) => el.contains(document.elementFromPoint(box.x + box.width / 2, y));
           return !at(box.top + 4) || !at(box.bottom - 4) || box.height < 40;
         }).map((el) => el.textContent || el.className));
         assert.deepEqual(bad, []);
         await g.noOverflow();
-        await g.button('Back').click();
       }
       await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
       await g.page.getByText('Do not leave. Your pass will be cancelled.').first().waitFor();

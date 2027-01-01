@@ -6,9 +6,9 @@
 // loan form at the end shows the very same field, so the player sees the file
 // name there, drawn by the browser. The fields are emptied when the story goes on.
 
-import { unread } from '../alerts.js?v=c3e7152d2b';
-import { h, icon } from '../dom.js?v=c3e7152d2b';
-import { playAfter, put, sitePage } from './site.js?v=c3e7152d2b';
+import { unread } from '../alerts.js?v=7af6aa9cae';
+import { h, icon } from '../dom.js?v=7af6aa9cae';
+import { playAfter, put, sitePage } from './site.js?v=7af6aa9cae';
 
 // The first instalment: the 5th of next month.
 const dueDate = () => {
@@ -25,51 +25,44 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
   const lead = h('p', { class: 'check__lead' }, '');
   const status = h('p', { class: 'check__status', role: live ? 'status' : null });
 
-  // --- choose how ---
-  const way = (choice, name, text, picture) => control('prove', h('button', { type: 'button', class: 'way' },
-    icon(picture, 28), h('span', {}, h('b', {}, name), h('small', {}, text))), choice);
-  const ways = h('div', { class: 'ways' },
-    way('id', 'College ID', 'Photo of the card. Takes 10 seconds.', 'card'),
-    way('selfie', 'Selfie only', 'No document needed.', 'face'));
+  // --- two ways, one tap each: the tap opens the camera or the gallery, and the
+  // chosen photo goes straight on. The hidden button takes the step.
+  const way = (choice, name, text, picture, look) => {
+    const field = h('input', { type: 'file', accept: 'image/*', capture: look, required: true, class: 'way__file', 'aria-label': `${name}. ${text}` });
+    const go = control('prove', h('button', { type: 'button', hidden: true }), choice);
+    // While the photo picker is open, the player is not hesitating or leaving.
+    field.addEventListener('click', () => onPick(true));
+    field.addEventListener('cancel', () => onPick(false));
+    field.addEventListener('change', () => {
+      onPick(false);
+      if (field.validity.valid) go.click();
+    });
+    return { field, el: h('label', { class: 'way' }, icon(picture, 30), h('span', {}, h('b', {}, name), h('small', {}, text)), field, go) };
+  };
+  const cardPhoto = way('sendId', 'College ID', 'Take a photo of the card', 'card', null);
+  const selfie = way('sendSelfie', 'Selfie only', 'No document needed', 'face', 'user');
+  const wayHint = hintLine();
+  const ways = h('div', { class: 'ways' }, cardPhoto.el, selfie.el, wayHint,
+    control('prove', h('button', { type: 'button', class: 'phone__change' }, 'No photo? Type your ID number'), 'type'));
 
-  // --- a photo of the card, or its number ---
-  const cardPhoto = h('input', { type: 'file', accept: 'image/*', required: true, class: 'drop__file', 'aria-label': 'Photo of your college ID' });
+  // --- for those without a photo, and for browsers that open no picker ---
   const cardNumber = h('input', { class: 'site__field', type: 'text', required: true, autocomplete: 'off', spellcheck: 'false' });
-  const idHint = hintLine();
-  const drop = (field, picture, ask, look = '') => h('label', { class: `drop ${look}` },
-    h('span', { class: 'drop__icon' }, icon(picture, 34)), h('b', { class: 'drop__ask' }, ask), h('b', { class: 'drop__ok' }, icon('tick', 20), 'Photo added'), field);
-  const idView = h('div', {},
-    drop(cardPhoto, 'card', 'Add a photo of your college ID'),
-    h('label', { class: 'site__label' }, h('span', {}, 'No photo now? Type the ID number'), cardNumber), idHint,
-    h('div', { class: 'alert__btns' }, button('id', 'back', 'Back'), button('id', 'sendId', 'Submit')));
-
-  // --- only the face. On a phone this opens the front camera. ---
-  const selfie = h('input', { type: 'file', accept: 'image/*', capture: 'user', required: true, class: 'drop__file', 'aria-label': 'Your selfie' });
-  const selfieHint = hintLine();
-  const selfieView = h('div', {},
-    drop(selfie, 'face', device === 'phone' ? 'Take a selfie' : 'Add a selfie', 'drop--face'), selfieHint,
-    h('div', { class: 'alert__btns' }, button('selfie', 'back', 'Back'), button('selfie', 'sendSelfie', 'Submit')));
+  const numberHint = hintLine();
+  const sendNumber = button('typed', 'sendId', 'Submit');
+  cardNumber.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendNumber.click(); });
+  const typedView = h('div', {},
+    h('label', { class: 'site__label' }, h('span', {}, 'ID number'), cardNumber), numberHint,
+    h('div', { class: 'alert__btns' }, button('typed', 'back', 'Back'), sendNumber));
 
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const wait = h('span', { class: 'wait' }, h('i'));
   const card = h('section', { class: 'check activate prove', 'aria-label': 'Student check (simulated)' },
-    doneTick, wait, title, lead, ways, idView, selfieView, tricks, status);
+    doneTick, wait, title, lead, ways, typedView, tricks, status);
   const { page, sayAbout } = sitePage([{ name: 'Get key', done: true }, { name: 'Activate', done: true }, { name: 'Student check' }], card);
 
-  // While the photo picker or the camera is open, the player is not hesitating or leaving.
-  [cardPhoto, selfie].forEach((field) => {
-    field.addEventListener('click', () => onPick(true));
-    field.addEventListener('change', () => {
-      onPick(false);
-      [idHint, selfieHint].forEach((el) => put(el, ''));
-    });
-    field.addEventListener('cancel', () => onPick(false));
-  });
-
   // --- what comes after: a loan nobody asked for ---
-  const ping = h('button', { type: 'button', class: 'notice', hidden: true });
   const last = h('div', { class: 'notice', hidden: true });
-  const tray = h('div', { class: 'tray', role: live ? 'log' : null, 'aria-label': 'Notifications (simulated)' }, ping, last);
+  const tray = h('div', { class: 'tray', role: live ? 'log' : null, 'aria-label': 'Notifications (simulated)' }, last);
   const proof = h('dd', { class: 'loan__proof' });
   const amount = h('h2', {}, '');
   const emi = h('dd', {}, '');
@@ -82,7 +75,7 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
       h('dl', {},
         h('div', {}, h('dt', {}, 'Who must pay it back'), h('dd', {}, 'You')),
         h('div', {}, h('dt', {}, 'Proof used'), proof),
-        h('div', {}, h('dt', {}, 'Money sent to'), h('dd', {}, 'New account ending 4471')),
+        h('div', {}, h('dt', {}, 'Money sent to'), h('dd', {}, 'Account ending 4471')),
         h('div', {}, h('dt', {}, 'First payment'), emi)),
       answer, notMine));
   const fillLoan = (scene) => {
@@ -91,7 +84,7 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
     put(answer, 'You never asked for it. The money is already gone.');
   };
 
-  const fields = [cardPhoto, cardNumber, selfie];
+  const fields = [cardPhoto.field, selfie.field, cardNumber];
   const empty = () => fields.forEach((field) => { field.value = ''; });
   let at = null;
 
@@ -103,8 +96,8 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
     /** True when nothing was given yet. */
     refuses(step, choice) {
       const missing = (field) => !field.validity.valid;
-      if (choice === 'sendId' && missing(cardPhoto) && missing(cardNumber)) put(idHint, 'Add a photo of your ID, or type its number.');
-      else if (choice === 'sendSelfie' && missing(selfie)) put(selfieHint, 'Add a selfie first.');
+      if (step === 'prove' && choice === 'sendId' && missing(cardPhoto.field)) put(wayHint, 'Choose College ID or Selfie only.');
+      else if (step === 'typed' && choice === 'sendId' && missing(cardNumber)) put(numberHint, 'Type your ID number first.');
       else return false;
       return true;
     },
@@ -120,20 +113,19 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
         trapped: 'We saw unusual activity on your account. Prove that you are a student to unlock it.',
         escaped: 'No number? No problem. Prove that you are a student, and keep your free year.',
       }[state.after] ?? 'This offer is for students only. Prove that you are one.';
-      put(title, { prove: 'Your pass is on hold', id: 'College ID', selfie: 'Selfie', done: live ? 'Checking your photo…' : 'You are verified' }[at]);
+      put(title, { prove: 'Your pass is on hold', typed: 'College ID', done: live ? 'Checking…' : 'You are verified' }[at]);
       put(lead, hurry ? level.words.last : {
-        prove: why, id: 'Any college or school card works.', selfie: 'Look straight at the camera.', done: live ? 'This takes a moment.' : 'Your pass is active again.',
+        prove: why, typed: 'Any college or school card works.', done: live ? 'This takes a moment.' : 'Your pass is active again.',
       }[at]);
       lead.classList.toggle('is-trick', hurry);
       ways.hidden = at !== 'prove';
-      idView.hidden = at !== 'id';
-      selfieView.hidden = at !== 'selfie';
+      typedView.hidden = at !== 'typed';
       doneTick.hidden = !done || live;
       wait.hidden = !done || !live;
       tricks.hidden = done;
       page.dataset.at = at;
       sayAbout(state.about);
-      if (moved) [idHint, selfieHint].forEach((el) => put(el, ''));
+      if (moved) [wayHint, numberHint].forEach((el) => put(el, ''));
       if (state.outcome === 'escaped') empty();
 
       // In the replay the end is a still picture, without the player's file.
@@ -142,15 +134,15 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
         put(proof, state.choice === 'sendSelfie' ? 'Your selfie' : 'Your college ID');
         loan.hidden = false;
       }
-      return before && !state.outcome && moved ? title : null;
+      return before && !state.outcome && moved ? (at === 'typed' ? cardNumber : title) : null;
     },
 
     /** Live only: what the player sees after the trap has closed. */
     playEnding(choice, { timers, onDone }) {
       const { scene } = scenes[choice];
-      const beat = timings.ending;
+      const beat = timings.loan;
       // The same field the player filled in, now on the loan form.
-      const used = choice === 'sendSelfie' ? selfie : cardPhoto.validity.valid ? cardPhoto : cardNumber;
+      const used = [selfie.field, cardPhoto.field].find((field) => field.validity.valid) ?? cardNumber;
       const checked = timers.set(() => {
         put(title, 'You are verified');
         put(lead, 'Your pass is active again.');
@@ -158,7 +150,7 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
         wait.hidden = true;
       }, beat.checkMs);
       const stop = playAfter({
-        scene, ping, last, beat, timers, startMs: beat.checkMs,
+        scene, last, beat, timers, startMs: beat.checkMs,
         onDone: () => {
           empty();
           onDone();

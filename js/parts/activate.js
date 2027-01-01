@@ -7,9 +7,9 @@
 // again on the next screen is the same field, still on the page. The browser says
 // only "empty" or "does not match our made-up code". All fields are emptied at the end.
 
-import { buzz, unread } from '../alerts.js?v=c3e7152d2b';
-import { h, icon } from '../dom.js?v=c3e7152d2b';
-import { arrive, noticeParts, playAfter, put, sitePage } from './site.js?v=c3e7152d2b';
+import { buzz, unread } from '../alerts.js?v=7af6aa9cae';
+import { h, icon } from '../dom.js?v=7af6aa9cae';
+import { arrive, noticeParts, playAfter, put, sitePage } from './site.js?v=7af6aa9cae';
 
 const SITE_CODE = 'K7MQ-2XWD';
 const SMS_CODE = '482913';

@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=c3e7152d2b';
-import { GIFTS } from './gift.js?v=c3e7152d2b';
+import { LESSON } from './config.js?v=7af6aa9cae';
+import { GIFTS } from './gift.js?v=7af6aa9cae';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -282,9 +282,8 @@ const LEVEL_3 = {
 // a name, a face and an ID card are enough to borrow money in that name.
 const PROVE = {
   steps: [
-    { id: 'prove', busyMs: 0, trap: true, choices: { id: 'id', selfie: 'selfie' } },
-    { id: 'id', busyMs: 0, trap: true, choices: { sendId: 'end', back: 'prove' } },
-    { id: 'selfie', busyMs: 0, trap: true, choices: { sendSelfie: 'end', back: 'prove' } },
+    { id: 'prove', busyMs: 0, trap: true, choices: { sendId: 'end', sendSelfie: 'end', type: 'typed' } },
+    { id: 'typed', busyMs: 0, trap: true, choices: { sendId: 'end', back: 'prove' } },
   ],
   tricks: ['timer', 'crowd', 'last'],
   giveaway: 'Some real student offers do ask for proof. But you open them yourself, on the official site, and they do not lock your account or rush you with a timer.',
@@ -293,7 +292,6 @@ const PROVE = {
       note: 'What happened: you gave your ID to get a free pass back. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
       scene: {
         amount: '₹50,000', emi: '₹4,850',
-        ping: { app: 'sms', from: 'LOANAPP', text: 'Your loan of ₹50,000 is approved. Thank you for your ID.' },
         refusal: 'Your ID matches our records. The loan stays in your name.',
         last: { app: 'sms', from: 'NEWBANK', text: 'Welcome! Your new account ending 4471 is open.' },
       },
@@ -303,7 +301,6 @@ const PROVE = {
       note: 'What happened: you kept your ID to yourself, and gave your face. A scammer can put that face on a forged ID card and pass a photo check as you. Then they take a loan, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
       scene: {
         amount: '₹30,000', emi: '₹2,950',
-        ping: { app: 'sms', from: 'LOANAPP', text: 'Your loan of ₹30,000 is approved. Thank you for your selfie.' },
         refusal: 'Your face matches our records. The loan stays in your name.',
         last: { app: 'sms', from: 'NEWBANK', text: 'Welcome! Your new account ending 4471 is open.' },
       },

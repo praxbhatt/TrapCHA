@@ -39,6 +39,13 @@ export const TIMINGS = Object.freeze({
     lastMs: 6400, // from here on counted from the moment the message was opened
     endMs: 9200,
   }),
+  // Level 4: one photo, and the loan is there
+  loan: Object.freeze({
+    checkMs: 1200, // "Checking…", also after "I did not take this loan"
+    showMs: 1300, // "You are verified" is seen for this long
+    lastMs: 4600, // from here on counted from the moment the loan is shown
+    endMs: 7600,
+  }),
 
   // Replay. Real gaps are squeezed between these two values. Totals are per level.
   replayMinGapMs: 750,

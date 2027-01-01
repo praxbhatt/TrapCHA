@@ -288,28 +288,29 @@
 
 /* Level 4: proof, and a loan nobody asked for */
 .ways { display: grid; gap: 10px; margin-top: 13px; }
-.way { display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 10px 14px; border: 1.5px solid #c9c3f5; border-radius: 12px; background: #fff; text-align: left; }
-.way .icon { color: #4a2fd6; }
-.way b { display: block; font-size: 17px; line-height: 1.25; }
-.way small { display: block; font-size: 14px; line-height: 1.3; color: #5a6069; }
-.way.was-tapped { background: #ecebff; }
-.drop { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 14px; min-height: 86px; margin-top: 11px; padding: 11px 14px; border: 2px dashed #a79df0; border-radius: 14px; background: #f7f6ff; line-height: 1.3; cursor: pointer; }
-.drop:focus-within { outline: 3px solid #4a2fd6; outline-offset: 2px; }
-.drop__icon { grid-row: 1 / 3; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 14px; background: #e4e0fd; color: #4a2fd6; }
-.drop--face .drop__icon { width: 84px; height: 84px; border-radius: 50%; }
-.drop__ask { grid-row: 1 / 3; }
-.drop__ask { font-size: 16px; color: #4a2fd6; }
-.drop__ok { display: none; align-items: center; gap: 6px; font-size: 16px; color: var(--trust); }
+.way { position: relative; display: flex; align-items: center; gap: 14px; min-height: 74px; padding: 10px 16px; border-radius: 13px; background: #4a2fd6; color: #fff; line-height: 1.3; cursor: pointer; }
+.way + .way { background: #ecebff; color: #2b1f8a; }
+.way:focus-within { outline: 3px solid #17123d; outline-offset: 2px; }
+.way b { display: block; font-size: 18px; }
+.way small { display: block; font-size: 14.5px; }
 /* The field itself lies over the whole box, so that the browser opens its own picker */
-.drop__file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.drop:has(:valid) { border-style: solid; border-color: var(--trust); background: #f0faf7; }
-.drop:has(:valid) .drop__ok { display: flex; }
-.drop:has(:valid) .drop__ask { display: none; }
-.drop:has(:valid) .drop__file { grid-column: 2; position: static; width: 100%; height: auto; opacity: 1; font-size: 14px; }
-.drop__file::file-selector-button { display: none; }
+.way__file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.way__file::file-selector-button { display: none; }
+.ways .phone__change { justify-self: start; margin-block: -4px -8px; }
+.ways .typed__hint { margin: 0; }
+.ways .typed__hint:empty { display: none; }
 .prove .alert__btns { grid-template-columns: 2fr 3fr; }
 .wait { display: block; height: 6px; margin: 8px 0 14px; border-radius: 3px; background: #e4e0fd; overflow: hidden; }
 .wait i { display: block; height: 100%; background: #4a2fd6; transform-origin: 0 50%; animation: load 1.3s ease-out; }
+/* On a phone the loan comes up from below, so that "You are verified" stays in sight */
+.scene--phone .app.loan { inset: auto 8px 8px; max-height: calc(100% - 16px); border-radius: 18px; overflow: hidden; box-shadow: 0 -6px 44px #0008; animation: rise .35s cubic-bezier(.2, .8, .2, 1); }
+.scene--phone .app.loan .chat__head { min-height: 42px; padding-block: 5px; }
+.scene--phone .act[data-at='done']:has(.prove) .act__steps { display: none; }
+.scene--phone .act[data-at='done'] .prove { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 12px; margin-top: 7px; padding: 8px 14px; text-align: left; }
+.scene--phone .act[data-at='done'] .prove :is(.check__lead, .check__status) { display: none; }
+.scene--phone .act[data-at='done'] .prove .ready__tick { width: 32px; height: 32px; margin: 0; }
+.scene--phone .act[data-at='done'] .prove .ready__tick .icon { width: 20px; height: 20px; }
+.scene--phone .act[data-at='done'] .prove .wait { width: 60px; margin: 0; }
 .loan__body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow: hidden auto; }
 .loan h2 { font-size: 23px; line-height: 1.15; }
 .loan .chat__head { background: #7a1f5c; }
@@ -370,13 +371,8 @@
   .otp > .typed__hint { order: 2; width: 100%; margin: 0; }
   .otp__again { order: 3; }
   .otp > .alert__btn { flex: 1; width: auto; }
-  /* Photo on the left, the rest on the right */
-  .scene--phone .act:is([data-at='id'], [data-at='selfie']) :is(.check > h2, .check__lead:not(.is-trick)) { display: none; }
-  .prove > div:has(> .drop) { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0 16px; }
-  .prove .drop { grid-row: 1 / 4; margin-top: 0; min-height: 124px; }
-  .prove .site__label { margin-top: 0; }
-  .prove .alert__btns { grid-column: 2; }
-  .prove .typed__hint { grid-column: 2; }
+  .ways { grid-template-columns: 1fr 1fr; }
+  .ways .typed__hint { grid-column: 1 / 3; }
   .app .chat__head { min-height: 44px; padding-block: 4px; }
   .loan__body { gap: 7px; padding: 8px 14px; }
   .loan h2 { font-size: 19px; }
@@ -401,10 +397,7 @@
   .line p { padding-block: 6px; }
   .line strong { font-size: 24px; }
   .line__offer { margin-top: 8px; padding-block: 6px; font-size: 14px; }
-  .prove .check__lead:not(.is-trick) { display: none; }
-  .act:is([data-at='prove'], [data-at='done']) .prove .check__lead { display: block; }
-  .drop { min-height: 76px; padding-block: 7px; }
-  .drop--face .drop__icon { width: 62px; height: 62px; }
+  .way { min-height: 62px; padding-block: 6px; }
   .site__card { padding: 13px 14px; margin: 6px 0; }
   .site__card h2 { font-size: 20px; }
   .site__label { margin-top: 7px; }

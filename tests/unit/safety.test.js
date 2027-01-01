@@ -30,7 +30,7 @@ test('no real company is named on the trap screens', () => {
 test('what is typed into a field is never read; fields can only be filled by us or emptied', () => {
   const code = site.filter((f) => f.endsWith('.js')).map(read).join('\n');
   const fields = [...code.matchAll(/h\('(?:input|textarea|select)', \{([^}]*)\}/g)].map((m) => m[1]);
-  assert.equal(fields.length, 10, 'the simulated Run box, two login fields, the country, the phone number, two codes, two photos and an ID number');
+  assert.equal(fields.length, 9, 'the simulated Run box, two login fields, the country, the phone number, two codes, the photo field (used twice) and an ID number');
   assert.equal(fields.filter((f) => /readonly: true/.test(f)).length, 1);
   assert.ok(fields.every((f) => !/name:/.test(f)));
   assert.doesNotMatch(code, /\.value\b(?!\s*=[^=])/);

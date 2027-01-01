@@ -69,12 +69,11 @@ export const STORY = Object.freeze({
       return { text: 'Victim opened my page.', why: 'I tell them that the offer is for students only. Proving it sounds fair.' };
     },
     steps: {
-      'prove:id': { text: 'Victim chose the ID card.', why: 'Students show their ID every day. It feels like nothing.' },
-      'prove:selfie': { text: 'Victim chose the selfie.', why: 'Careful people keep their ID. They forget that a face is an ID too.' },
-      'id:back': { text: 'Victim went back.', why: 'The other way is mine too.' },
-      'selfie:back': { text: 'Victim went back.', why: 'The other way is mine too.' },
-      'id:sendId': { text: 'Victim gave me their ID. Done.', why: 'An empty bank account does not matter. In a real attack, I would borrow in their name now.' },
-      'selfie:sendSelfie': { text: 'Victim gave me their face. Done.', why: 'An empty bank account does not matter. In a real attack, I would borrow in their name now.' },
+      'prove:sendId': { text: 'Victim gave me their ID. Done.', why: 'Students show it every day. In a real attack, I would borrow in their name now. Their empty bank account does not matter.' },
+      'prove:sendSelfie': { text: 'Victim gave me their face. Done.', why: 'Careful people keep their ID. But a face is an ID too. In a real attack, I would borrow in their name now.' },
+      'prove:type': { text: 'Victim had no photo.', why: 'The number of the card is fine too.' },
+      'typed:sendId': { text: 'Victim gave me their ID number. Done.', why: 'In a real attack, I would borrow in their name now. Their empty bank account does not matter.' },
+      'typed:back': { text: 'Victim went back.', why: 'The other two ways are mine too.' },
     },
   },
 });

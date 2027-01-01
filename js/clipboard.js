@@ -1,7 +1,7 @@
 // Writes the harmless demo text. Call it only from a player's tap.
 // Never reads the clipboard. Any failure becomes a simulated copy.
 
-import { DEMO_TEXT } from './config.js?v=c3e7152d2b';
+import { DEMO_TEXT } from './config.js?v=7af6aa9cae';
 
 export async function copyDemoText({ clipboard, waitMs }) {
   if (typeof clipboard?.writeText !== 'function') return 'simulated';
