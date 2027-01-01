@@ -30,3 +30,15 @@ cropped and with captions added.
 | 2 | [Yoshi 3](https://www.flickr.com/photos/thecrazyfilmgirl/3209962531) | thecrazyfilmgirl |
 | 3 | [Meahh!](https://www.flickr.com/photos/bitterjug/4867832109) | Mark Skipper |
 | 4 | [WR - Great Horned Owl 4](https://www.flickr.com/photos/vastateparksstaff/5761398799) | Virginia State Parks |
+
+## The update picture
+
+`update-complete.jpg` uses four more photos from the same source, under the same licence,
+cropped and with captions added.
+
+| | Photo | Photographer |
+| --- | --- | --- |
+| 1 | [mattie1](https://www.flickr.com/photos/arascats/1570513225) | Rocky Mountain Feline Rescue (formerly known as Animal Rescue and Adpotion Society) |
+| 2 | [Comfortable anywhere](https://www.flickr.com/photos/photofarmer/372543421) | Dwight Sipler |
+| 3 | [calvin was kung fu fighting / this dog was fast as lightning](https://www.flickr.com/photos/emdot/19283436) | emdot |
+| 4 | [IMG_20150702_065938](https://www.flickr.com/photos/marantoni1950/19337584852) | antonio |
