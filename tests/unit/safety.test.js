@@ -27,10 +27,14 @@ test('no real company is named on the trap screens', () => {
   }
 });
 
-test('there is no field to type a login, a name or a number into', () => {
-  const typed = [...site.filter((f) => f.endsWith('.js')).map(read).join('\n').matchAll(/h\('(input|textarea|select)', \{([^}]*)\}/g)];
-  assert.equal(typed.length, 1, 'only the simulated Run box');
-  assert.match(typed[0][2], /readonly: true/);
+test('what is typed into a field is never read; fields can only be filled by us or emptied', () => {
+  const code = site.filter((f) => f.endsWith('.js')).map(read).join('\n');
+  const fields = [...code.matchAll(/h\('(?:input|textarea|select)', \{([^}]*)\}/g)].map((m) => m[1]);
+  assert.equal(fields.length, 3, 'the simulated Run box and the two login fields');
+  assert.equal(fields.filter((f) => /readonly: true/.test(f)).length, 1);
+  assert.ok(fields.every((f) => !/name:/.test(f)));
+  assert.doesNotMatch(code, /\.value\b(?!\s*=[^=])/);
+  assert.doesNotMatch(code, /FormData|valueAsNumber|h\('form'|addEventListener\('(before)?input'|getSelection/);
 });
 
 test('every file the site loads is its own, by relative path', () => {

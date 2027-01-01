@@ -1,9 +1,10 @@
 // Level 2: the free API key, a made-up line, and two roads out of it.
 // "Right now" sends a fake app. Waiting leads to a second site with a login.
-// Nothing here opens another website, and no login is ever typed or sent.
+// Nothing here opens another website. The login can be typed, but never leaves the
+// two fields: no code reads them, and they are emptied as soon as the round ends.
 
-import { h, icon } from '../dom.js?v=c7656ccdd2';
-import { busyStep, currentStep } from '../round.js?v=c7656ccdd2';
+import { h, icon } from '../dom.js?v=37a97f8796';
+import { busyStep, currentStep } from '../round.js?v=37a97f8796';
 
 const PLACE = 1482;
 const WAIT_S = 300;
@@ -41,6 +42,12 @@ export function queuePart({ level, control, tricks, live }) {
       control('queue', h('button', { type: 'button', class: 'alert__btn' }, 'Get it right now'), 'now')));
 
   // --- the second site: only the address tells that this is another place ---
+  // Empty fields, so it feels like the real thing. Any text signs in, also none.
+  const email = h('input', { class: 'site__field', type: 'email', placeholder: 'you@email.com', autocomplete: 'off', spellcheck: 'false' });
+  const password = h('input', { class: 'site__field', type: 'password', placeholder: 'Password', autocomplete: 'new-password' });
+  const signIn = control('login', h('button', { type: 'button', class: 'alert__btn' }, 'Sign in'), 'signin');
+  // Enter in the password field signs in, like a real form.
+  password.addEventListener('keydown', (e) => { if (e.key === 'Enter') signIn.click(); });
   const siteText = h('p', { class: 'alert__text' }, '');
   const siteSlot = h('div', {});
   const site = h('section', { class: 'site', hidden: true, tabindex: '-1', 'aria-label': `Simulated second website: ${SECOND_SITE}` },
@@ -48,12 +55,12 @@ export function queuePart({ level, control, tricks, live }) {
     h('div', { class: 'site__card' },
       h('h2', {}, 'Your API key is ready'),
       siteText,
-      h('dl', {}, h('div', {}, h('dt', {}, 'Email'), h('dd', {}, 'demo@mail.example')), h('div', {}, h('dt', {}, 'Password'), h('dd', {}, '••••••••••'))),
-      h('p', { class: 'site__note' }, 'Made-up account, already filled in. Never type your own here.'),
+      h('label', { class: 'site__label' }, h('span', {}, 'Email'), email),
+      h('label', { class: 'site__label' }, h('span', {}, 'Password'), password),
       siteSlot,
       h('div', { class: 'alert__btns' },
         control('login', h('button', { type: 'button', class: 'alert__btn' }, 'Go back'), 'back'),
-        control('login', h('button', { type: 'button', class: 'alert__btn' }, 'Sign in'), 'signin'))));
+        signIn)));
 
   const waitStep = (state) => (busyStep(state)?.id === 'queue' ? busyStep(state) : null);
 
@@ -83,6 +90,8 @@ export function queuePart({ level, control, tricks, live }) {
       };
       say(lineText, moving ? 'Good news. The line is moving fast. Stay on this page.' : 'Many students want a key at the moment.');
       say(siteText, 'Sign in once to collect it. Your place in the queue is over.');
+
+      if (state.outcome) [email, password].forEach((field) => { field.value = ''; });
 
       line.hidden = at !== 'queue';
       line.classList.toggle('is-moving', moving);

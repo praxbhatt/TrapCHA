@@ -8,8 +8,8 @@
 // The levels are one story. Level 2 knows how Level 1 ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=c7656ccdd2';
-import { GIFTS } from './gift.js?v=c7656ccdd2';
+import { LESSON } from './config.js?v=37a97f8796';
+import { GIFTS } from './gift.js?v=37a97f8796';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -158,7 +158,7 @@ const appEnding = (gift, shownName, note) => ({
   console: ['there was no line, they were the only one', 'they wanted to skip it anyway', { load: gift.name }, 'file saved in Downloads', 'now I wait for them to open it'],
 });
 const loginEnding = {
-  note: 'Waiting felt safe. But the page moved you to another address and asked for a login. In a real scam, that account would now be stolen. Here, the login was made up and nothing was sent.',
+  note: 'Waiting felt safe. But the page moved you to another address and asked you to sign in, and you did. In a real scam, whatever you typed there would be stolen now. This page never read, kept or sent it.',
   chip: 'Downloading your-api-key.txt…',
   gift: GIFTS.waited,
   console: ['they waited, so I moved them to my second site', 'the address changed, they stayed', 'login received', { load: GIFTS.waited.name }, 'the key is fake, a real login would not be'],

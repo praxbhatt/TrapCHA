@@ -34,7 +34,7 @@ export const STORY = Object.freeze({
       open: { text: 'Victim asked for the API key.', why: 'There is no key. There never was.' },
       'queue:now': { text: 'Victim could not wait. Done.', why: 'I added bonus credits. Hurry did the rest.' },
       'queue:wait': { text: 'Victim chose to wait.', why: 'Patient people feel safe. I have a road for them too.' },
-      'login:signin': { text: 'Victim signed in. Done.', why: 'In a real attack, I would have their account now.' },
+      'login:signin': { text: 'Victim signed in. Done.', why: 'In a real attack, I would have their login now.' },
       'login:back': { text: 'Victim went back.', why: 'Back to the line. Every button leads where I want.' },
     },
   },

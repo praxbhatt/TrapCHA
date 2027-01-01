@@ -502,14 +502,23 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       assert.ok(place > 1 && place < 1000, `the line moves: ${place}`);
       await g.page.getByText('Your API key is ready').waitFor({ timeout: 5000 });
       assert.ok(await g.page.getByText('free-ai-keys.example').first().isVisible(), 'the new address can be seen');
-      assert.ok(await g.page.getByText('Never type your own here.').isVisible());
       assert.ok(g.page.url().endsWith('/trapcha/#level-2'), 'the real address never changes');
-      assert.equal(await g.page.locator('main.trap input').count(), 0);
+      const typed = ['someone@mail.example', 'wrong-on-purpose'];
+      const fields = [g.page.getByLabel('Email'), g.page.getByLabel('Password')];
+      for (const [i, field] of fields.entries()) {
+        assert.equal(await field.inputValue(), '', 'nothing is filled in');
+        await field.fill(typed[i]);
+      }
       await g.button('Go back').click();
       await g.page.getByText('You are in the queue').waitFor();
       await g.button('Wait').click();
-      await g.button('Sign in').click({ timeout: 8000 });
+      await g.button('Sign in').waitFor({ timeout: 8000 });
+      await fields[1].press('Enter');
+      const left = await g.page.evaluate(() => [...document.querySelectorAll('input')].map((i) => i.value).join(''));
+      assert.equal(left, '', 'the fields are emptied at once');
       await g.toResult('You got trapped.');
+      const kept = await g.page.evaluate(async () => document.documentElement.outerHTML + JSON.stringify({ ...localStorage, ...sessionStorage }) + document.cookie + location.href);
+      for (const text of typed) assert.ok(!kept.includes(text), 'nothing typed is kept');
       assert.match(await g.page.locator('.report__note').textContent(), /moved you to another address/);
       assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), ['your-api-key.txt.jpg']);
       assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL('../../img/thanks-for-waiting.jpg', import.meta.url)));
