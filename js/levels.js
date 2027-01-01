@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=08c54f675d';
-import { GIFTS } from './gift.js?v=08c54f675d';
+import { LESSON } from './config.js?v=5cf057e0f4';
+import { GIFTS } from './gift.js?v=5cf057e0f4';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -225,22 +225,31 @@ const ACTIVATE = {
   endings: {
     confirm: {
       note: 'You shared nothing, so it felt safe. But a website’s code, typed into your chat app, links another device to your account. In a real scam, a stranger could now read your chats and write to your friends as you, while your phone works as before. Here, nothing was linked, and your number was never read, kept or sent.',
-      // The phone still works, so the friends answer in the chat app.
-      messages: [
-        { from: 'Riya', text: 'Is this free AI link real?' },
-        { from: 'Aman', text: 'Thanks for the link! I signed up too.' },
-        { from: 'Mom', text: 'Why do you need ₹5,000? Call me.' },
-      ],
+      // The phone still works. The player sees messages sent in their name.
+      // at: ms after the chat was opened. Without it, the message is already there.
+      scene: {
+        ping: { from: 'Mom', text: 'Why? What happened?' },
+        messages: [
+          { me: false, text: 'Did you eat?' },
+          { me: true, text: 'Yes Mom' },
+          { me: true, text: 'Mom, I need ₹5,000' },
+          { me: true, text: 'It is urgent, please' },
+          { me: false, text: 'Why? What happened?' },
+          { me: true, text: 'I can’t talk now. Just send it.', at: 1700 },
+          { me: false, text: 'OK. Sending it now.', at: 4000 },
+          { me: true, text: 'Thank you Mom', at: 5300 },
+        ],
+        last: { app: 'chat', from: 'Riya', text: 'You sent me a free AI link. Is it real?' },
+      },
       console: ['code accepted, my computer is linked', { load: 'reading their chats' }, 'my link sent to all their friends', 'asked Mom for money', 'their phone works as before, they notice nothing'],
     },
     send: {
       note: 'That message came from your chat app, not from the offer page, and it said not to share the code. In a real scam, whoever has it can log in as you on another phone and write to your friends. Here, no message was sent, and your number was never read, kept or sent.',
-      // The account is on another phone now, so the friends can only reach the player by SMS.
-      messages: [
-        { from: 'Chat app', text: 'You were logged out. Your account is now used on another phone.' },
-        { from: 'Riya, by SMS', text: 'Did you really send me that free AI link?' },
-        { from: 'Mom, by SMS', text: 'Why do you need ₹5,000? Call me.' },
-      ],
+      // The account is on another phone now, so Mom can only reach the player by SMS.
+      scene: {
+        ping: { from: 'You were logged out', text: 'Your account was opened on another phone.' },
+        last: { app: 'sms', from: 'Mom', text: 'I sent the ₹5,000. Did you get it?' },
+      },
       console: ['login code received', { load: 'moving the account to my phone' }, 'they are logged out, I am logged in', 'my link sent to all their friends', 'asked Mom for money'],
     },
   },

@@ -26,9 +26,19 @@ export const TIMINGS = Object.freeze({
   // Scene changes
   clipboardWaitMs: 500, // stop waiting for the clipboard after this
   endHoldMs: 1700, // the "download" is seen for this long before the story goes on
-  messagesHoldMs: 7000, // the same, when messages from friends come in one by one
   calledHoldMs: 900, // the same after "This is a scam"
   flipMs: 900,
+
+  // Level 3: made-up messages
+  messageDelayMs: 1300, // a message needs a moment to arrive
+  resendMs: 30000, // "Resend in 00:30"
+  ending: Object.freeze({
+    pingMs: 1700, // "Key activated" is seen for this long before the first message
+    waitMs: 5000, // the message opens by itself after this
+    checkMs: 1300, // "Log in again" pretends to work
+    lastMs: 6400, // from here on counted from the moment the message was opened
+    endMs: 9200,
+  }),
 
   // Replay. Real gaps are squeezed between these two values. Totals are per level.
   replayMinGapMs: 750,

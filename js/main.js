@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=08c54f675d';
-import { copyDemoText } from './clipboard.js?v=08c54f675d';
-import { h, icon, reducedMotion } from './dom.js?v=08c54f675d';
-import { sendGift } from './gift.js?v=08c54f675d';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=08c54f675d';
-import { createRoom } from './room.js?v=08c54f675d';
-import { createRound, currentStep, isAsking } from './round.js?v=08c54f675d';
-import { createSensor } from './sensor.js?v=08c54f675d';
-import { createTrapView } from './trap.js?v=08c54f675d';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=5cf057e0f4';
+import { copyDemoText } from './clipboard.js?v=5cf057e0f4';
+import { h, icon, reducedMotion } from './dom.js?v=5cf057e0f4';
+import { sendGift } from './gift.js?v=5cf057e0f4';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=5cf057e0f4';
+import { createRoom } from './room.js?v=5cf057e0f4';
+import { createRound, currentStep, isAsking } from './round.js?v=5cf057e0f4';
+import { createSensor } from './sensor.js?v=5cf057e0f4';
+import { createTrapView } from './trap.js?v=5cf057e0f4';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -145,10 +145,14 @@ function playRound(level, after, played) {
     }];
     const following = nextLevel(level);
     if (!trapped) safe.replaceChildren(icon('tick', 18), 'Safe simulation. Your call is saved.');
-    const id = timers.set(
-      () => (following ? playRound(following, round.state.outcome, rounds) : openRoom(rounds, screen)),
-      !trapped ? TIMINGS.calledHoldMs : ending.messages ? TIMINGS.messagesHoldMs : TIMINGS.endHoldMs,
-    );
+    const goOn = () => (following ? playRound(following, round.state.outcome, rounds) : openRoom(rounds, screen));
+    // Some traps go on for a moment: the player sees what the scammer does now.
+    const stopEnding = trapped ? view.playEnding(round.state.choice, { timers, onDone: goOn }) : null;
+    if (stopEnding) {
+      cleanup = stopEnding;
+      return;
+    }
+    const id = timers.set(goOn, trapped ? TIMINGS.endHoldMs : TIMINGS.calledHoldMs);
     cleanup = () => timers.clear(id);
   }
 

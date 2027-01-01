@@ -5,13 +5,13 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=08c54f675d';
-import { endingOf } from './levels.js?v=08c54f675d';
-import { activatePart } from './parts/activate.js?v=08c54f675d';
-import { queuePart } from './parts/queue.js?v=08c54f675d';
-import { checkPart } from './parts/check.js?v=08c54f675d';
-import { clock } from './replay.js?v=08c54f675d';
-import { currentStep } from './round.js?v=08c54f675d';
+import { h, icon } from './dom.js?v=5cf057e0f4';
+import { endingOf } from './levels.js?v=5cf057e0f4';
+import { activatePart } from './parts/activate.js?v=5cf057e0f4';
+import { queuePart } from './parts/queue.js?v=5cf057e0f4';
+import { checkPart } from './parts/check.js?v=5cf057e0f4';
+import { clock } from './replay.js?v=5cf057e0f4';
+import { currentStep } from './round.js?v=5cf057e0f4';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart };
@@ -40,19 +40,19 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
   const crowd = h('div', { class: 'trick trick--crowd', hidden: true }, icon('crowd', 20), h('span', {}, crowdNumber, level.words.crowd));
   const tricks = h('div', { class: 'tricks' }, timer, crowd);
 
-  const part = PARTS[level.look]({ device, level, site: SITE, control, tricks, onStep, live });
+  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, live });
 
   // --- the made-up page: a free AI offer for students. It fills the screen, as any website does. ---
   const portal = h('div', { class: 'portal' },
     h('div', { class: 'portal__head' }, h('strong', {}, 'AI Student Pass'),
       device === 'laptop' ? h('span', { class: 'portal__nav', 'aria-hidden': 'true' }, ['What you get', 'How it works', 'Help'].map((n) => h('i', {}, n))) : null,
       h('span', { class: 'portal__tag' }, 'Student offer')),
-    h('div', { class: 'offer' },
+    part.page ?? [h('div', { class: 'offer' },
       h('h2', {}, 'Premium AI, free for 12 months'),
       h('p', {}, 'Every premium feature, unlocked for students. No card needed.'),
       h('p', { class: 'offer__price' }, h('s', {}, '₹1,999 a month'), ' ', h('b', {}, '₹0')),
       h('ul', {}, ['Unlimited answers, in Hindi and English', 'Notes and quizzes from any PDF', 'Images and video from a few words', 'Help with code and projects'].map((x) => h('li', {}, icon('tick', 18), x)))),
-    part.card);
+    part.card]);
   const el = h('div', { class: `scene scene--${device}` }, portal, part.overlays);
 
   // Only a drawing. The one real file is sent by js/gift.js.
@@ -117,6 +117,9 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
         if (crowdNumber.textContent !== text) crowdNumber.textContent = text;
       }
     },
+
+    /** What the part still shows after the trap has closed. null when there is nothing. */
+    playEnding: (choice, options) => part.playEnding?.(choice, options) ?? null,
 
     /** The replay marks the spot the player used. */
     mark({ step, choice = null }) {
