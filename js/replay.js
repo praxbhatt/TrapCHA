@@ -3,9 +3,9 @@
 //   buildFacts()    events -> plain facts for the result
 //   createPlayer()  plays the lines: speed, skip
 
-import { EVENT } from './recorder.js?v=37a97f8796';
-import { SIGNALS } from './config.js?v=37a97f8796';
-import { STORY } from './story.js?v=37a97f8796';
+import { EVENT } from './recorder.js?v=08c54f675d';
+import { SIGNALS } from './config.js?v=08c54f675d';
+import { STORY } from './story.js?v=08c54f675d';
 
 export const clock = (ms) => {
   const s = Math.floor(ms / 1000);
@@ -26,6 +26,9 @@ const TRICK_EXTRA = {
   crowd: ' I made the number up.',
 };
 
+// What the page showed after a step. It can depend on the button that was used.
+const readyLine = (story, step) => story.ready?.[`${step?.step}:${step?.choice}`] ?? story.ready?.[step?.step];
+
 function describe(event, previous, tries, { story, lastStep, isLast }) {
   switch (event.type) {
     case EVENT.START:
@@ -34,7 +37,7 @@ function describe(event, previous, tries, { story, lastStep, isLast }) {
       if (event.key) return story.steps[`${event.step}:key`];
       return story.steps[event.choice ? `${event.step}:${event.choice}` : event.step] ?? { text: 'Victim followed my next step.' };
     case EVENT.READY:
-      return story.ready[lastStep];
+      return readyLine(story, lastStep);
     case EVENT.RETRY:
       return {
         text: tries > 1 ? `Victim got the images wrong ${tries} times.` : 'Victim got the images wrong.',
@@ -90,8 +93,8 @@ export function buildReplay(events, timings, level, { isLast = true } = {}) {
     const tries = waiting.filter((e) => e.type === EVENT.RETRY).length;
     // The page being ready is news only when something new appears on it.
     const lastStep = events.slice(0, i).findLast((e) => e.type === EVENT.STEP);
-    const quiet = event.type === EVENT.READY && !context.story.ready?.[lastStep?.step];
-    const line = joinsNext || triesAgain || quiet ? null : describe(event, events[i - 1], tries, { ...context, lastStep: lastStep?.step });
+    const quiet = event.type === EVENT.READY && !readyLine(context.story, lastStep);
+    const line = joinsNext || triesAgain || quiet ? null : describe(event, events[i - 1], tries, { ...context, lastStep });
     if (!line) return;
     lines.push({ t: event.t, clock: clock(event.t), kind: event.type, ...line, events: waiting });
     waiting = [];

@@ -26,6 +26,7 @@ export const TIMINGS = Object.freeze({
   // Scene changes
   clipboardWaitMs: 500, // stop waiting for the clipboard after this
   endHoldMs: 1700, // the "download" is seen for this long before the story goes on
+  messagesHoldMs: 7000, // the same, when messages from friends come in one by one
   calledHoldMs: 900, // the same after "This is a scam"
   flipMs: 900,
 

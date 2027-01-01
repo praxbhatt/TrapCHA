@@ -1,7 +1,7 @@
 // The adaptive engine. Plain rules, no AI, no DOM, no clock.
 // Signal in, decision (or null) out. Every decision keeps its signal and reason.
 
-import { SIGNALS } from './config.js?v=37a97f8796';
+import { SIGNALS } from './config.js?v=08c54f675d';
 
 const KNOWN_SIGNALS = new Set(Object.values(SIGNALS));
 

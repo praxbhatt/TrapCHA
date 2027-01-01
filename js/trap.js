@@ -5,15 +5,16 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=37a97f8796';
-import { endingOf } from './levels.js?v=37a97f8796';
-import { queuePart } from './parts/queue.js?v=37a97f8796';
-import { checkPart } from './parts/check.js?v=37a97f8796';
-import { clock } from './replay.js?v=37a97f8796';
-import { currentStep } from './round.js?v=37a97f8796';
+import { h, icon } from './dom.js?v=08c54f675d';
+import { endingOf } from './levels.js?v=08c54f675d';
+import { activatePart } from './parts/activate.js?v=08c54f675d';
+import { queuePart } from './parts/queue.js?v=08c54f675d';
+import { checkPart } from './parts/check.js?v=08c54f675d';
+import { clock } from './replay.js?v=08c54f675d';
+import { currentStep } from './round.js?v=08c54f675d';
 
 const SITE = 'ai-student-pass.example';
-const PARTS = { check: checkPart, queue: queuePart };
+const PARTS = { check: checkPart, queue: queuePart, activate: activatePart };
 
 export function createTrapView({ device, level, timings, onStep = () => {}, live = true }) {
   const version = level.versions[device];
@@ -71,6 +72,9 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
     /** The part's own answer to a step, such as the chosen images. */
     answer: (step) => part.answer?.(step) ?? {},
 
+    /** True when a field on the page is not filled in right, so the step does not count. */
+    refuses: (step, choice) => part.refuses?.(step, choice) ?? false,
+
     /** Draw this state. */
     update(state) {
       const now = currentStep(state);
@@ -84,8 +88,9 @@ export function createTrapView({ device, level, timings, onStep = () => {}, live
       shown = state;
       const target = part.update(state, before);
 
-      download.hidden = state.outcome !== 'trapped';
-      if (!download.hidden) downloadText.textContent = endingOf(version, state.choice).chip;
+      const chip = state.outcome === 'trapped' ? endingOf(version, state.choice).chip : null;
+      download.hidden = !chip;
+      if (chip) downloadText.textContent = chip;
 
       // Move the keyboard to the new thing when one opens.
       if (live && before && target) target.focus({ preventScroll: true });

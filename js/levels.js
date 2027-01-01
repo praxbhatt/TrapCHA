@@ -5,11 +5,11 @@
 //           The first choice is what the page wants. Without choices, the next step follows.
 //
 // The bait is free premium AI for students. People really are caught this way: see HOOK.
-// The levels are one story. Level 2 knows how Level 1 ended, and the trust that
+// The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=37a97f8796';
-import { GIFTS } from './gift.js?v=37a97f8796';
+import { LESSON } from './config.js?v=08c54f675d';
+import { GIFTS } from './gift.js?v=08c54f675d';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -210,7 +210,66 @@ const LEVEL_2 = {
   },
 };
 
-export const LEVELS = freeze([LEVEL_1, LEVEL_2]);
+// Level 3: the key must be activated with a phone number. The chat app road
+// links the scammer's device. The SMS road gives away the login code.
+const activateSteps = [
+  { id: 'number', busyMs: 1700, trap: true, choices: { app: 'app', sms: 'sms' } },
+  { id: 'app', busyMs: 0, trap: true, choices: { open: 'code', back: 'number' } },
+  { id: 'code', busyMs: 0, trap: true, choices: { confirm: 'end', back: 'app' } },
+  { id: 'sms', busyMs: 0, trap: true, choices: { send: 'end', back: 'number' } },
+];
+const ACTIVATE = {
+  steps: activateSteps,
+  tricks: ['timer', 'crowd', 'last'],
+  giveaway: 'An AI key has nothing to do with your chat app. A code like this switches on no key. It opens your chats to someone else.',
+  endings: {
+    confirm: {
+      note: 'You shared nothing, so it felt safe. But a website’s code, typed into your chat app, links another device to your account. In a real scam, a stranger could now read your chats and write to your friends as you, while your phone works as before. Here, nothing was linked, and your number was never read, kept or sent.',
+      // The phone still works, so the friends answer in the chat app.
+      messages: [
+        { from: 'Riya', text: 'Is this free AI link real?' },
+        { from: 'Aman', text: 'Thanks for the link! I signed up too.' },
+        { from: 'Mom', text: 'Why do you need ₹5,000? Call me.' },
+      ],
+      console: ['code accepted, my computer is linked', { load: 'reading their chats' }, 'my link sent to all their friends', 'asked Mom for money', 'their phone works as before, they notice nothing'],
+    },
+    send: {
+      note: 'That message came from your chat app, not from the offer page, and it said not to share the code. In a real scam, whoever has it can log in as you on another phone and write to your friends. Here, no message was sent, and your number was never read, kept or sent.',
+      // The account is on another phone now, so the friends can only reach the player by SMS.
+      messages: [
+        { from: 'Chat app', text: 'You were logged out. Your account is now used on another phone.' },
+        { from: 'Riya, by SMS', text: 'Did you really send me that free AI link?' },
+        { from: 'Mom, by SMS', text: 'Why do you need ₹5,000? Call me.' },
+      ],
+      console: ['login code received', { load: 'moving the account to my phone' }, 'they are logged out, I am logged in', 'my link sent to all their friends', 'asked Mom for money'],
+    },
+  },
+  source: {
+    text: 'In December 2025, Gen described fake pages that ask for a phone number, show a code, and get people to type it into their chat app. The stolen accounts then sent the same link to friends.',
+    href: 'https://www.gendigital.com/blog/insights/research/ghostpairing-whatsapp-attack',
+  },
+};
+
+const LEVEL_3 = {
+  id: 'activate-your-key',
+  number: 3,
+  name: 'The phone number',
+  look: 'activate',
+  trust: 3,
+  isScam: true,
+  lesson: 'A code from your chat app opens your account. Never type it into a website, and never type a website’s code into your chat app. Look at “linked devices” in the app now and then, and switch on two-step verification.',
+  // The page asks from the first moment, so this is said only for the seconds while it is "working".
+  beforeNote: 'You stopped before any code was used. A phone number alone does not open your account, but scammers collect numbers too.',
+  words: {
+    timer: 'Your key expires in',
+    crowd: ' keys activated in the last hour',
+    last: 'Do not leave. Your key is not active yet.',
+  },
+  credits: null,
+  versions: { laptop: ACTIVATE, phone: ACTIVATE },
+};
+
+export const LEVELS = freeze([LEVEL_1, LEVEL_2, LEVEL_3]);
 
 export const nextLevel = (level) => LEVELS[LEVELS.indexOf(level) + 1] ?? null;
 

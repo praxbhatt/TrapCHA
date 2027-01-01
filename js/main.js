@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=37a97f8796';
-import { copyDemoText } from './clipboard.js?v=37a97f8796';
-import { h, icon, reducedMotion } from './dom.js?v=37a97f8796';
-import { sendGift } from './gift.js?v=37a97f8796';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=37a97f8796';
-import { createRoom } from './room.js?v=37a97f8796';
-import { createRound, currentStep, isAsking } from './round.js?v=37a97f8796';
-import { createSensor } from './sensor.js?v=37a97f8796';
-import { createTrapView } from './trap.js?v=37a97f8796';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=08c54f675d';
+import { copyDemoText } from './clipboard.js?v=08c54f675d';
+import { h, icon, reducedMotion } from './dom.js?v=08c54f675d';
+import { sendGift } from './gift.js?v=08c54f675d';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=08c54f675d';
+import { createRoom } from './room.js?v=08c54f675d';
+import { createRound, currentStep, isAsking } from './round.js?v=08c54f675d';
+import { createSensor } from './sensor.js?v=08c54f675d';
+import { createTrapView } from './trap.js?v=08c54f675d';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -94,6 +94,7 @@ function playRound(level, after, played) {
 
   async function takeStep(id, data = {}) {
     if (over || copying || currentStep(round.state)?.id !== id || round.state.busy) return;
+    if (view.refuses(id, data.choice)) return;
     const fastMs = sensor.stepTaken();
     const take = (extra) => {
       // The step comes first, then the scammer notices how quick it was.
@@ -136,7 +137,8 @@ function playRound(level, after, played) {
     scam.setAttribute('aria-disabled', 'true');
     fine.setAttribute('aria-disabled', 'true');
     const trapped = round.state.outcome === 'trapped';
-    const picture = trapped ? endingOf(version, round.state.choice).gift : null;
+    const ending = trapped ? endingOf(version, round.state.choice) : null;
+    const picture = ending?.gift;
     const gift = picture ? sendGift(picture) : null;
     const rounds = [...played, {
       device, level, events: round.events, size, gift, startedAt, offset: startedAt - (played[0]?.startedAt ?? startedAt),
@@ -145,7 +147,7 @@ function playRound(level, after, played) {
     if (!trapped) safe.replaceChildren(icon('tick', 18), 'Safe simulation. Your call is saved.');
     const id = timers.set(
       () => (following ? playRound(following, round.state.outcome, rounds) : openRoom(rounds, screen)),
-      trapped ? TIMINGS.endHoldMs : TIMINGS.calledHoldMs,
+      !trapped ? TIMINGS.calledHoldMs : ending.messages ? TIMINGS.messagesHoldMs : TIMINGS.endHoldMs,
     );
     cleanup = () => timers.clear(id);
   }
@@ -154,6 +156,8 @@ function playRound(level, after, played) {
   view.update(round.state);
   show(screen, 'player');
   sensor.start();
+  // Some levels ask for the unsafe thing from the first moment.
+  sensor.stepReady(isAsking(round.state));
   frame = requestAnimationFrame(paint);
   view.el.querySelector('.is-next').focus({ preventScroll: true });
 }
