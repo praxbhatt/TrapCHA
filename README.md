@@ -15,7 +15,7 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 1. **Start.** One button.
 2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
 3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. On a phone: answer a simulated notification box. The page drew that box, so Allow and Block do the same thing. Only "This is a scam" gets the player out. "This is a scam" and "Looks fine, continue" are always visible.
-4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs and no file is downloaded.
+4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent, once per visit: a funny picture that says what the player learned.
 
 Everything that happens in a round is stored as one event in a timeline. The live screen and the replay are both drawn from those events by the same function, so the replay can only show what really happened.
 
@@ -30,6 +30,7 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/levels.js` | level content |
 | `js/trap.js`, `js/room.js` | the two screens |
 | `js/clipboard.js` | the harmless copy |
+| `js/gift.js` | the one funny picture |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.
 
@@ -55,7 +56,8 @@ Plain rules, not AI. The engine reads them from top to bottom.
 
 - The only text ever copied is `TRAPCHA-DEMO-TEXT`, and only after a tap.
 - The clipboard is never read. A paste is noticed only in the simulated Run box, and its content is ignored.
-- No login, personal data, downloads, permission requests, cookies, storage, analytics or trackers.
+- The only file ever sent is `img/surprise-from-the-scammer.jpg`, a plain picture, and only after the player falls into the trap. The start screen says that a picture may come, and a test checks that the file is a clean JPEG.
+- No login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - "Safe simulation" stays visible on every trap screen.
 - All brands, pages and apps shown are fictional.
@@ -78,7 +80,8 @@ npm test
 
 ## Limits
 
-- The pretend download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
+- No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.
+- The story around the download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
 - The Block button of a real browser prompt is safe. Only the box drawn by the page is not. The result screen says this too.
 - The automatic tests use Chromium only. Safari and Firefox are not tested.
 - "Leaving the tab" is tested with an imitated browser event.
