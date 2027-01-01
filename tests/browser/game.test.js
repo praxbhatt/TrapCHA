@@ -84,7 +84,7 @@ async function open(options, { init, permissions, at = '' } = {}) {
       const room = page.locator('main.room');
       const call = page.locator('main.trap .btn--scam:not([aria-disabled])');
       for (;;) {
-        await call.or(room).first().waitFor({ timeout: 10_000 });
+        await call.or(room).first().waitFor({ timeout: 20_000 });
         if (await room.count()) break;
         await call.click();
       }
@@ -592,20 +592,36 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   // ----- Level 3 -----
 
   const CODE_LABEL = 'Enter the code to link a new device';
+  // Counts how often the page asks the phone to buzz.
+  const countBuzz = () => {
+    window.buzzes = 0;
+    Navigator.prototype.vibrate = () => { window.buzzes += 1; return true; };
+  };
   for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
-    test(`${name}: the chat app road: number, code, then messages from friends; nothing typed is kept`, async () => {
-      const g = await open(size, { at: '#level-3' });
+    test(`${name}: the chat app road: number, code, then the chat sends messages by itself; nothing typed is kept`, async () => {
+      const g = await open(size, { at: '#level-3', init: countBuzz });
       await g.start();
       await g.button('Use chat app').click();
       assert.ok(await g.page.getByText('Enter your mobile number first.').isVisible(), 'an empty number is refused');
       await g.button('Looks fine, continue').click();
-      assert.ok(await g.page.getByLabel('Mobile number').isVisible(), 'also by the other button');
-      await g.page.getByLabel('Mobile number').fill('any-text-1');
+      const number = g.page.getByLabel('Mobile number', { exact: true });
+      assert.ok(await number.isEditable(), 'also by the other button');
+      await g.page.getByLabel('Country').selectOption('Nepal +977');
+      await number.fill('any-text-1');
       await g.button('Use chat app').click();
       await g.page.getByText('Creating your code…').waitFor();
-      await g.page.getByRole('button', { name: /Enter code to link a new device/ }).click();
+      await g.page.getByText('Confirm in your chat app').waitFor();
+      assert.equal(await number.inputValue(), 'any-text-1', 'the player sees the own number again');
+      assert.equal(await number.isEditable(), false);
+      const ask = g.page.getByRole('button', { name: /Link a new device/ });
+      assert.equal(await ask.isVisible(), false, 'the message needs a moment');
+      await ask.waitFor();
+      assert.equal(await g.page.evaluate(() => window.buzzes), 1);
+      assert.equal(await g.page.title(), '(1) New message');
+      await ask.click();
       const code = g.page.getByLabel(CODE_LABEL);
       await code.waitFor();
+      assert.ok(!(await g.page.title()).includes('New message'), 'the tab is calm again');
       assert.ok(await code.evaluate((el) => el === document.activeElement), 'ready to type');
       assert.ok(await g.page.getByText('K7MQ-2XWD').isVisible(), 'the code stays on screen while typing');
       for (const wrong of ['', 'wrong', 'K7MQ-2XW']) {
@@ -615,38 +631,50 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       }
       await g.button('Cancel').click();
       assert.equal(await code.isVisible(), false);
-      await g.page.getByRole('button', { name: /Enter code to link a new device/ }).click();
+      await ask.click();
       await code.fill(' k7mq2xwd ');
       await code.press('Enter');
       await g.page.getByText('Key activated').waitFor();
       assert.equal(await g.page.evaluate(() => [...document.querySelectorAll('input')].map((i) => i.value).join('')), '');
-      for (const text of ['Is this free AI link real?', 'Thanks for the link! I signed up too.', 'Why do you need ₹5,000? Call me.']) await g.page.getByText(text).waitFor();
+      await g.page.getByRole('button', { name: /Mom.*Why\? What happened\?/ }).click();
+      const mine = g.page.locator('main.trap .thread .is-me');
+      assert.deepEqual(await mine.allTextContents(), ['Yes Mom', 'Mom, I need ₹5,000', 'It is urgent, please'], 'sent in the name of the player');
+      await g.page.getByText('OK. Sending it now.').waitFor();
+      await g.page.getByText('You sent me a free AI link. Is it real?').waitFor();
+      assert.equal(await mine.count(), 5);
+      await g.noOverflow();
       await g.toResult('You got trapped.');
       const kept = await g.page.evaluate(async () => document.documentElement.outerHTML + JSON.stringify({ ...localStorage, ...sessionStorage }) + document.cookie + location.href);
       assert.ok(!kept.includes('any-text-1'));
       assert.equal(g.downloads.length, 0);
+      assert.ok(!(await g.page.title()).includes('New message'));
       const lines = await notes(g.page, 3);
       for (const line of ['I showed them a code.', 'Victim closed the chat app.']) assert.ok(lines.includes(line), line);
       assert.equal(lines.at(-1), 'Victim typed my code. Done.');
-      await g.noOverflow();
       await g.done();
     });
 
-    test(`${name}: the SMS road takes only the code from the message, and there is a way back`, async () => {
-      const g = await open(size, { at: '#level-3' });
+    test(`${name}: the SMS road takes only the code from the message, and the player is locked out`, async () => {
+      const g = await open(size, { at: '#level-3', init: countBuzz });
       await g.start();
-      await g.page.getByLabel('Mobile number').fill('1');
+      await g.page.getByLabel('Mobile number', { exact: true }).fill('1');
       await g.button('Use chat app').click();
-      await g.button('Try another way').click({ timeout: 4000 });
+      await g.button('Change').click({ timeout: 4000 });
       await g.button('Code by SMS').click();
       await g.page.getByText(/is your chat app login code\. Do not share it with anyone\./).waitFor();
-      const code = g.page.getByLabel('6-digit code');
+      assert.ok(await g.page.getByText(/Resend in 00:\d\d/).isVisible());
+      const code = g.page.getByLabel('6-digit code', { exact: true });
       await code.fill('123456');
-      await g.button('Activate').click();
+      await g.button('Verify and activate').click();
       assert.ok(await g.page.getByText('That code is not right. Type the 6 digits from the message.').isVisible());
-      await code.fill('482 913');
+      await code.fill('');
+      await code.pressSequentially('482913');
+      assert.deepEqual(await code.evaluate((el) => [el.scrollLeft, el.parentElement.scrollLeft]), [0, 0], 'the six boxes do not move');
       await g.button('Looks fine, continue').click();
-      await g.page.getByText('You were logged out.').waitFor();
+      await g.page.getByRole('button', { name: /You were logged out/ }).click();
+      await g.button('Log in again').click();
+      await g.page.getByText(/Login blocked\./).waitFor();
+      await g.page.getByText('I sent the ₹5,000. Did you get it?').waitFor();
       await g.toResult('You got trapped.');
       assert.match(await g.page.locator('.report__note').textContent(), /it said not to share the code/);
       assert.equal((await notes(g.page, 3)).at(-1), 'Victim gave me the code. Done.');
@@ -654,7 +682,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     });
   }
 
-  test('all three levels in one visit: everything worked on the player', async () => {
+  test('all three levels in one visit: everything worked on the player, also without opening the last message', async () => {
     const g = await open(PHONE);
     await g.start();
     await g.reachTrap();
@@ -662,42 +690,76 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.button('Get your API key').click();
     await g.button('Get it right now').click();
     await g.page.getByText('One last thing: switch your key on.').waitFor();
-    await g.page.getByLabel('Mobile number').fill('0');
+    await g.page.getByLabel('Mobile number', { exact: true }).fill('0');
     await g.button('Code by SMS').click();
-    await g.page.getByLabel('6-digit code').fill('482913');
-    await g.button('Activate').click();
+    await g.page.getByLabel('6-digit code', { exact: true }).fill('482913');
+    await g.button('Verify and activate').click();
+    await g.page.getByText('You are logged out').waitFor({ timeout: 9000 });
     await g.toResult('You got trapped.');
     assert.ok(await g.page.getByText('All 3 levels worked on you.').isVisible());
     assert.equal((await notes(g.page, 3))[0], 'Victim thinks they have a key.');
     await g.done();
   });
 
+  test('"Resend code" brings the message again', async () => {
+    const g = await open(PHONE, { at: '#level-3', init: countBuzz });
+    await g.start();
+    await g.page.getByLabel('Mobile number', { exact: true }).fill('1');
+    await g.button('Code by SMS').click();
+    const message = g.page.getByText(/is your chat app login code/);
+    await message.waitFor();
+    await g.button('Resend code').click({ timeout: 32_000 });
+    assert.equal(await message.isVisible(), false);
+    await message.waitFor();
+    assert.equal(await g.page.evaluate(() => window.buzzes), 2);
+    assert.ok(await g.page.getByText(/Resend in 00:(30|29|28)/).isVisible());
+    await g.button('This is a scam').click();
+    await g.toResult('You got away.');
+    await g.done();
+  });
+
   for (const [name, viewport] of Object.entries({ phone: PHONE.viewport, 'short phone': { width: 360, height: 560 }, 'phone held sideways': { width: 740, height: 340 }, laptop: LAPTOP.viewport, 'small laptop': { width: 820, height: 620 } })) {
-    test(`level 3, ${name}: code, field and buttons are on screen together with all tricks on`, async () => {
-      const g = await open({ viewport, ...(viewport.width < 800 ? { isMobile: true, hasTouch: true } : {}) }, { at: '#level-3' });
-      await g.start();
-      await g.page.getByText('keys activated in the last hour').waitFor({ timeout: 13_000 });
-      await g.page.getByLabel('Mobile number').fill('1');
-      await g.button('Use chat app').click();
-      await g.page.getByRole('button', { name: /Enter code to link a new device/ }).click();
-      await g.page.getByLabel(CODE_LABEL).fill('no');
-      await g.page.getByLabel(CODE_LABEL).press('Enter');
-      await g.page.waitForTimeout(400);
-      const hidden = await g.page.locator('main.trap :is(.bigcode strong, .typed__code, .typed__hint, .chat .alert__btn, .trick, .verdict .btn, .sim)').evaluateAll((all) => all.filter((el) => el.offsetParent && el.textContent + el.className !== '').filter((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.height === 0) return false;
-        const at = (y) => el.contains(document.elementFromPoint(r.x + r.width / 2, y));
-        return !at(r.top + 4) || !at(r.bottom - 4);
-      }).map((el) => el.textContent || el.className));
-      assert.deepEqual(hidden, []);
-      await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
-      await g.page.getByText('Do not leave. Your key is not active yet.').first().waitFor();
-      await g.noOverflow();
-      await g.button('This is a scam').click();
-      await g.toResult('You got away.');
-      assert.ok((await notes(g.page, 3)).includes('Victim was leaving, so I said “Your key is not active yet”.'));
-      await g.done();
-    });
+    for (const road of ['chat app', 'SMS']) {
+      test(`level 3, ${name}, ${road}: what the player needs is on screen together, with the tricks on`, async () => {
+        const g = await open({ viewport, ...(viewport.width < 800 ? { isMobile: true, hasTouch: true } : {}) }, { at: '#level-3' });
+        await g.start();
+        await g.page.getByText('keys activated in the last hour').waitFor({ timeout: 13_000 });
+        await g.page.getByLabel('Mobile number', { exact: true }).fill('98765 43210');
+        await g.button(road === 'SMS' ? 'Code by SMS' : 'Use chat app').click();
+        // Everything named here must be on screen, and nothing may lie over it.
+        const check = async (selector) => {
+          await g.page.waitForTimeout(450);
+          const bad = await g.page.locator(`main.trap :is(${selector}, .verdict .btn)`).evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
+            const r = el.getBoundingClientRect();
+            const at = (x, y) => el.contains(document.elementFromPoint(x, y));
+            return r.height === 0 || !at(r.x + r.width / 2, r.top + 4) || !at(r.x + r.width / 2, r.bottom - 4) || r.right > innerWidth;
+          }).map((el) => el.textContent || el.className));
+          assert.deepEqual(bad, []);
+        };
+        const inCard = () => g.page.locator('main.trap .phone__change:visible').first().evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= el.closest('.check').getBoundingClientRect().right);
+        if (road === 'SMS') {
+          await g.page.getByText(/is your chat app login code/).waitFor();
+          assert.ok(await inCard(), 'Change stays inside the card');
+          await check('.notice, .otp__cells, .otp > .alert__btn, .phone__row input');
+        } else {
+          const ask = g.page.getByRole('button', { name: /Link a new device/ });
+          await ask.waitFor();
+          assert.ok(await inCard(), 'Change stays inside the card');
+          await check('.notice, .bigcode strong');
+          await ask.click();
+          await g.page.getByLabel(CODE_LABEL).fill('no');
+          await g.page.getByLabel(CODE_LABEL).press('Enter');
+          await check('.bigcode strong, .typed__code, .typed__hint:not(:empty), .chat .alert__btn, .trick');
+        }
+        await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
+        await g.page.getByText('Do not leave. Your key is not active yet.').first().waitFor();
+        await g.noOverflow();
+        await g.button('This is a scam').click();
+        await g.toResult('You got away.');
+        assert.ok((await notes(g.page, 3)).includes('Victim was leaving, so I said “Your key is not active yet”.'));
+        await g.done();
+      });
+    }
   }
 
   test('if our code breaks, the player gets a clear way out and a line to report', async () => {

@@ -30,13 +30,13 @@ test('no real company is named on the trap screens', () => {
 test('what is typed into a field is never read; fields can only be filled by us or emptied', () => {
   const code = site.filter((f) => f.endsWith('.js')).map(read).join('\n');
   const fields = [...code.matchAll(/h\('(?:input|textarea|select)', \{([^}]*)\}/g)].map((m) => m[1]);
-  assert.equal(fields.length, 6, 'the simulated Run box, two login fields, the phone number and two codes');
+  assert.equal(fields.length, 7, 'the simulated Run box, two login fields, the country, the phone number and two codes');
   assert.equal(fields.filter((f) => /readonly: true/.test(f)).length, 1);
   assert.ok(fields.every((f) => !/name:/.test(f)));
   assert.doesNotMatch(code, /\.value\b(?!\s*=[^=])/);
   // The browser may say whether a field is empty or matches our own code, and nothing more.
   assert.equal([...code.matchAll(/validity|validationMessage/g)].length, [...code.matchAll(/\.validity\.valid\b/g)].length);
-  assert.doesNotMatch(code, /FormData|valueAsNumber|h\('form'|addEventListener\('(before)?input'|getSelection/);
+  assert.doesNotMatch(code, /selectedIndex|selectedOptions|FormData|valueAsNumber|h\('form'|addEventListener\('(before)?input'|getSelection/);
 });
 
 test('every file the site loads is its own, by relative path', () => {

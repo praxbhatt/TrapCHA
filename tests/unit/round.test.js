@@ -229,7 +229,7 @@ test('every choice of every level leads somewhere, and every trap has an ending'
       assert.ok(ends.length > 0);
       for (const choice of ends) {
         const ending = endingOf(version, choice);
-        assert.ok(ending?.note && (ending.chip || ending.messages?.length) && ending.console.length > 2, `${level.id} ${choice}`);
+        assert.ok(ending?.note && (ending.chip || (ending.scene?.ping && ending.scene.last)) && ending.console.length > 2, `${level.id} ${choice}`);
       }
     }
   }
