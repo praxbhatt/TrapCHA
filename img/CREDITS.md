@@ -42,3 +42,15 @@ cropped and with captions added.
 | 2 | [Comfortable anywhere](https://www.flickr.com/photos/photofarmer/372543421) | Dwight Sipler |
 | 3 | [calvin was kung fu fighting / this dog was fast as lightning](https://www.flickr.com/photos/emdot/19283436) | emdot |
 | 4 | [IMG_20150702_065938](https://www.flickr.com/photos/marantoni1950/19337584852) | antonio |
+
+## The shield picture
+
+`shield-activated.jpg` uses four more photos from the same source, under the same licence,
+cropped and with captions added.
+
+| | Photo | Photographer |
+| --- | --- | --- |
+| 1 | [Chihuahua Pups](https://www.flickr.com/photos/julietbanana/4414731678) | Lorena Cupcake |
+| 2 | [Barn owl taking off](https://www.flickr.com/photos/bareego/7187592700) | James Niland |
+| 3 | [Lonely dog](https://www.flickr.com/photos/globalx/84410494) | Global X |
+| 4 | [American Museum of Natural History - Animals](https://www.flickr.com/photos/scottnolan/10037147583) | Scott Nolan |
