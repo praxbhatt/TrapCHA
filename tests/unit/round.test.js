@@ -9,6 +9,7 @@ const BIKES = TILES.filter((x) => x.match).map((x) => x.id);
 const { laptop, phone } = LEVELS[0].versions;
 const { phone: keyPhone, laptop: keyLaptop } = LEVELS[1].versions;
 const { phone: activate } = LEVELS[2].versions;
+const { phone: prove } = LEVELS[3].versions;
 const begin = (version) => {
   const time = fakeTime();
   const round = createRound({ version, shuffle: () => shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
@@ -199,6 +200,18 @@ test('level 3: both roads end in the trap, and every way back leads to the numbe
   assert.equal(circle.steps[circle.index].id, 'number');
 });
 
+test('level 4: the card and the selfie both end in the trap, and back leads to the choice', () => {
+  const play = (...taps) => {
+    const game = begin(prove);
+    for (const [id, choice] of taps) assert.equal(game.round.step(id, { choice }), true, `${id}:${choice}`);
+    return game.round.state;
+  };
+  assert.deepEqual([play(['prove', 'id'], ['id', 'sendId'])].map((x) => [x.outcome, x.choice])[0], ['trapped', 'sendId']);
+  const circle = play(['prove', 'id'], ['id', 'back'], ['prove', 'selfie'], ['selfie', 'back']);
+  assert.equal(circle.steps[circle.index].id, 'prove');
+  assert.equal(play(['prove', 'selfie'], ['selfie', 'sendSelfie']).choice, 'sendSelfie');
+});
+
 test('the real Windows key is remembered', () => {
   const game = begin(laptop);
   reachTrap(game, laptop);
@@ -249,7 +262,7 @@ test('10,000 random rounds: no crash, no repeated trick, and a replay gives the 
     return (seed >>> 8) % n;
   };
   for (let i = 0; i < 10_000; i += 1) {
-    const version = [laptop, phone, keyPhone, keyLaptop, activate][random(5)];
+    const version = [laptop, phone, keyPhone, keyLaptop, activate, prove][random(6)];
     const { round, time } = begin(version);
     const names = [...version.steps.map((s) => s.id), 'nonsense'];
     for (let k = 0; k < 30; k += 1) {

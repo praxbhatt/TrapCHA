@@ -94,3 +94,20 @@ test('after stop it hears nothing', () => {
   assert.deepEqual(s.seen, []);
   assert.equal(s.time.waiting, 0);
 });
+
+test('while the photo picker is open, nothing counts: no pause, no leaving', () => {
+  const s = setup();
+  s.sensor.setPicking(true);
+  s.time.advance(60_000);
+  s.hide(true);
+  s.hide(false);
+  assert.deepEqual(s.names(), []);
+  s.sensor.setPicking(false);
+  s.time.advance(TIMINGS.pauseMs);
+  assert.deepEqual(s.names(), ['pause']);
+  // A browser that never says "closed": the next touch on the page tells.
+  s.sensor.setPicking(true);
+  s.fire('pointerdown');
+  s.hide(true);
+  assert.deepEqual(s.names(), ['pause', 'leave']);
+});
