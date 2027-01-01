@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=5cf057e0f4';
-import { copyDemoText } from './clipboard.js?v=5cf057e0f4';
-import { h, icon, reducedMotion } from './dom.js?v=5cf057e0f4';
-import { sendGift } from './gift.js?v=5cf057e0f4';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=5cf057e0f4';
-import { createRoom } from './room.js?v=5cf057e0f4';
-import { createRound, currentStep, isAsking } from './round.js?v=5cf057e0f4';
-import { createSensor } from './sensor.js?v=5cf057e0f4';
-import { createTrapView } from './trap.js?v=5cf057e0f4';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=f780d276fb';
+import { copyDemoText } from './clipboard.js?v=f780d276fb';
+import { h, icon, reducedMotion } from './dom.js?v=f780d276fb';
+import { sendGift } from './gift.js?v=f780d276fb';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=f780d276fb';
+import { createRoom } from './room.js?v=f780d276fb';
+import { createRound, currentStep, isAsking } from './round.js?v=f780d276fb';
+import { createSensor } from './sensor.js?v=f780d276fb';
+import { createTrapView } from './trap.js?v=f780d276fb';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -227,8 +227,19 @@ const startButton = document.getElementById('start-button');
 // Fetch the nine photos while the player reads the start screen.
 new Image().src = 'img/tiles.jpg';
 
-// #level-2 starts the story there, for testing. Anything else starts at the beginning.
-const firstLevel = () => LEVELS.find((l) => location.hash === `#level-${l.number}`) ?? LEVELS[0];
+// ?level=3 starts the story there, for testing. #level-3 works too. Anything else
+// starts at the beginning. Only the digit is used. The ?level form is the safer one:
+// it is a new address, so the browser cannot answer with an old copy of the page.
+const firstLevel = () => {
+  const asked = new URLSearchParams(location.search).get('level')?.match(/^\d/)?.[0] ?? location.hash.match(/^#level-?(\d)/i)?.[1];
+  return LEVELS.find((l) => String(l.number) === asked) ?? LEVELS[0];
+};
+const showFirstLevel = () => {
+  const level = firstLevel();
+  startButton.textContent = level === LEVELS[0] ? 'Start' : `Start at level ${level.number}`;
+};
+addEventListener('hashchange', showFirstLevel);
+showFirstLevel();
 startButton.addEventListener('click', () => playStory(firstLevel()));
 // Shows which version is open, so that an old copy from the cache is easy to spot.
 document.getElementById('version').textContent = `Version ${new URL(import.meta.url).searchParams.get('v') ?? 'preview'}`;

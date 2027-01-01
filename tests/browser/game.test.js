@@ -66,7 +66,7 @@ async function open(options, { init, permissions, at = '' } = {}) {
       }
     },
     async start() {
-      await page.getByRole('button', { name: 'Start', exact: true }).click();
+      await page.getByRole('button', { name: /^Start( at level \d)?$/ }).click();
       await page.locator('main.trap').waitFor();
     },
     // Level 3 is on screen. Say no to it.
@@ -825,6 +825,16 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.done();
     });
   }
+
+  test('the address can name the level, in any form a phone makes of it; nonsense starts at the beginning', async () => {
+    for (const [at, level] of [['?level=3', 3], ['?level=2', 2], ['#level-3', 3], ['#Level-3', 3], ['#level-3%3E', 3], ['?level=3&x=1#top', 3], ['?level=9', 1], ['?level=%3Cb%3E', 1], ['', 1]]) {
+      const g = await open(PHONE, { at });
+      assert.ok(await g.button(level === 1 ? 'Start' : `Start at level ${level}`).isVisible(), at);
+      await g.start();
+      assert.ok((await g.page.locator('main h1').textContent()).startsWith(`Level ${level}:`), at);
+      await g.done();
+    }
+  });
 
   test('all scripts and styles carry the same version stamp', async () => {
     const context = await browser.newContext(PHONE);

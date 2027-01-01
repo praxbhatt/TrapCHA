@@ -7,8 +7,8 @@
 // again on the next screen is the same field, still on the page. The browser says
 // only "empty" or "does not match our made-up code". All fields are emptied at the end.
 
-import { buzz, unread } from '../alerts.js?v=5cf057e0f4';
-import { h, icon } from '../dom.js?v=5cf057e0f4';
+import { buzz, unread } from '../alerts.js?v=f780d276fb';
+import { h, icon } from '../dom.js?v=f780d276fb';
 
 const SITE_CODE = 'K7MQ-2XWD';
 const SMS_CODE = '482913';
@@ -185,6 +185,9 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
       doneTick.hidden = !done;
       tricks.hidden = done;
       page.dataset.at = at;
+
+      // The phone keyboard closes now, so that the message is not pushed off the screen.
+      if (live && state.busy && document.activeElement === number) number.blur();
 
       if (moved) {
         hints.forEach((el) => put(el, ''));

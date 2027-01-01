@@ -28,7 +28,7 @@ Each level starts with more trust than the one before, and asks for more.
 - **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. Anything typed there is accepted, right or wrong. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only "This is a scam" gets the player out.
 - **Level 3, the phone number.** The key must be "activated", one per student, so the page asks for a mobile number. On the chat app road, the page shows a code and a simulated chat app asks for it: typing it in would link the scammer's device. Then "Key activated", a message from Mom, and in that chat the player finds messages sent in their name, with more going out. On the SMS road, a simulated message brings the chat app's login code, which says "do not share", and the page asks for it. Then the player is logged out of the chat app and cannot get back in. Both roads are traps. Only "This is a scam" gets the player out.
 
-To start at a later level, add `#level-2` or `#level-3` to the address and press Start.
+To start at a later level, add `?level=2` or `?level=3` to the address. The button then says "Start at level 3".
 
 Everything that happens in a round is stored as one event in a timeline. The live screen and the replay are both drawn from those events by the same function, so the replay can only show what really happened.
 
