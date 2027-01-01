@@ -4,7 +4,8 @@ import { RULES, SIGNALS, TIMINGS } from './config.js';
 import { copyDemoText } from './clipboard.js';
 import { h, icon, reducedMotion } from './dom.js';
 import { sendGift } from './gift.js';
-import { getLevel, shuffleTiles } from './levels.js';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js';
+import { EVENT } from './recorder.js';
 import { createRoom } from './room.js';
 import { createRound, currentStep, isAsking } from './round.js';
 import { createSensor } from './sensor.js';
@@ -27,10 +28,22 @@ function show(el, side) {
   scrollTo(0, 0);
 }
 
-function playRound() {
+// What every website can see without asking. Shown on the page, never sent.
+function aboutDevice(device) {
+  let language = '';
+  try {
+    language = new Intl.DisplayNames(['en'], { type: 'language' }).of(navigator.language);
+  } catch {
+    // An old browser or an odd language tag: leave it out.
+  }
+  const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return [device === 'phone' ? 'Your phone' : 'Your computer', language, time].filter(Boolean).join(' · ');
+}
+
+/** after: how the level before ended, so that the story can go on from there. */
+function playRound(level, after = null) {
   cleanup();
   const device = pickDevice();
-  const level = getLevel('one-last-step');
   const version = level.versions[device];
 
   let over = false;
@@ -39,15 +52,16 @@ function playRound() {
   const startedAt = now();
 
   const view = createTrapView({
-    device, timings: TIMINGS, onStep: takeStep,
+    device, level, timings: TIMINGS, onStep: takeStep,
   });
   const scam = h('button', { type: 'button', class: 'btn btn--scam', onclick: () => round.callScam() }, 'This is a scam');
   const fine = h('button', { type: 'button', class: 'btn btn--fine', onclick: () => {
     const step = currentStep(round.state);
-    if (step) takeStep(step.id);
+    // Going along with the page means its first choice.
+    if (step) takeStep(step.id, step.choices ? { choice: Object.keys(step.choices)[0] } : {});
   } }, 'Looks fine, continue');
   const screen = h('main', { class: `trap trap--${device}` },
-    h('h1', { class: 'sr-only' }, 'Is this human check real?'),
+    h('h1', { class: 'sr-only' }, `Level ${level.number}: ${level.name}. Is this page real?`),
     view.el,
     h('div', { class: 'verdict' },
       h('p', { class: 'verdict__safe' }, icon('shield', 18), 'Safe simulation'),
@@ -59,7 +73,7 @@ function playRound() {
   });
 
   const round = createRound({
-    version, shuffle: () => shuffleTiles(Math.random), rules: RULES, timings: TIMINGS, now, timers,
+    version, shuffle: () => shuffleTiles(Math.random), after, about: aboutDevice(device), rules: RULES, timings: TIMINGS, now, timers,
     onChange(state, event) {
       view.update(state);
       view.tick(state, event.t);
@@ -76,12 +90,8 @@ function playRound() {
       // The step comes first, then the scammer notices how quick it was.
       if (round.step(id, extra) && fastMs !== null) round.signal(SIGNALS.FAST, { ms: fastMs });
     };
-    if (id === 'images') {
-      take({ picked: view.picks() });
-      return;
-    }
     if (id !== 'copy') {
-      take(data);
+      take({ ...data, ...view.answer(id) });
       return;
     }
     // This runs straight from the player's tap, which is when browsers allow it.
@@ -109,9 +119,10 @@ function playRound() {
     scam.setAttribute('aria-disabled', 'true');
     fine.setAttribute('aria-disabled', 'true');
     const trapped = round.state.outcome === 'trapped';
-    const gift = trapped ? sendGift() : null;
+    const picture = trapped ? endingOf(version, round.state.choice).gift : null;
+    const gift = picture ? sendGift(picture) : null;
     const hold = trapped ? TIMINGS.endHoldMs : 250;
-    const id = timers.set(() => openRoom({ device, level, events: round.events, size, gift, from: screen }), hold);
+    const id = timers.set(() => openRoom({ device, level, after, events: round.events, size, gift, from: screen }), hold);
     cleanup = () => timers.clear(id);
   }
 
@@ -120,11 +131,18 @@ function playRound() {
   show(screen, 'player');
   sensor.start();
   frame = requestAnimationFrame(paint);
-  view.el.querySelector('.check__box').focus({ preventScroll: true });
+  view.el.querySelector('.is-next').focus({ preventScroll: true });
 }
 
-async function openRoom({ device, level, events, size, gift, from }) {
-  const room = createRoom({ device, level, events, size, gift, timings: TIMINGS, timers, onAgain: playRound });
+async function openRoom({ device, level, after, events, size, gift, from }) {
+  const following = nextLevel(level);
+  const outcome = events.at(-1).type === EVENT.SCAM ? 'escaped' : 'trapped';
+  const room = createRoom({
+    device, level, events, size, gift, timings: TIMINGS, timers,
+    onAgain: () => playRound(level, after),
+    onNext: following && (() => playRound(following, outcome)),
+    onRestart: () => playRound(LEVELS[0]),
+  });
   let gone = false;
   cleanup = () => {
     gone = true;
@@ -173,6 +191,11 @@ addEventListener('error', showProblem);
 addEventListener('unhandledrejection', showProblem);
 
 const startButton = document.getElementById('start-button');
-startButton.addEventListener('click', playRound);
+// Fetch the nine photos while the player reads the start screen.
+new Image().src = 'img/tiles.jpg';
+
+// #level-2 opens that level directly, for testing. Anything else starts the story.
+const firstLevel = () => LEVELS.find((l) => location.hash === `#level-${l.number}`) ?? LEVELS[0];
+startButton.addEventListener('click', () => playRound(firstLevel()));
 startButton.disabled = false;
 startScreen.classList.add('is-ready');

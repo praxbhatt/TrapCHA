@@ -1,9 +1,8 @@
 // The scammer's control room: the player's own round, seen from the other side.
 
 import { h, icon } from './dom.js';
-import { LESSON, RULES } from './config.js';
-import { GIFT_NAME, GIFT_URL } from './gift.js';
-import { TILES } from './levels.js';
+import { RULES } from './config.js';
+import { endingOf, LEVELS } from './levels.js';
 import { EVENT } from './recorder.js';
 import { buildFacts, buildReplay, clock, createPlayer } from './replay.js';
 import { initialState, isAsking, reduce } from './round.js';
@@ -27,15 +26,15 @@ const moodOf = (line, state) => {
   return MOOD[line.kind] ?? 'On my page';
 };
 
-export function createRoom({ device, level, events, size, gift, timings, timers, onAgain }) {
+export function createRoom({ device, level, events, size, gift, timings, timers, onAgain, onNext, onRestart }) {
   const version = level.versions[device];
-  const lines = buildReplay(events, timings);
+  const lines = buildReplay(events, timings, level);
   const escaped = events.at(-1)?.type === EVENT.SCAM;
-  const blocked = events.at(-1)?.button === 'block';
+  const ending = escaped ? null : endingOf(version, events.at(-1)?.choice);
   const wroteClipboard = events.some((e) => e.type === EVENT.STEP && e.clipboard === 'written');
 
   let state = initialState(version);
-  const view = createTrapView({ device, timings, live: false });
+  const view = createTrapView({ device, level, timings, live: false });
   view.update(state);
   view.tick(state, 0);
 
@@ -44,9 +43,13 @@ export function createRoom({ device, level, events, size, gift, timings, timers,
   const lost = h('div', { class: 'monitor__lost', hidden: true }, 'Connection lost');
   const mood = h('strong', { class: 'vitals__mood' }, 'On my page');
   const time = h('span', { class: 'vitals__time' }, '00:00');
+  // The story rises: each level starts with more trust than the one before.
+  const trust = h('div', { class: 'trust', role: 'img', 'aria-label': `Trust I have built: ${level.trust} of 5` },
+    h('span', {}, 'Trust I have built'),
+    h('span', { class: 'trust__bar' }, Array.from({ length: 5 }, (_, i) => h('i', { class: i < level.trust ? 'is-on' : null }))));
   const monitor = h('section', { class: `monitor monitor--${device}`, 'aria-label': 'What the victim saw' },
     h('div', { class: 'monitor__case' }, glass, lost),
-    h('div', { class: 'vitals' }, h('span', { class: 'vitals__who' }, 'Victim: you'), mood, time));
+    h('div', { class: 'vitals' }, h('span', { class: 'vitals__who' }, 'Victim: you'), mood, time, trust));
 
   monitor.style.setProperty('--ratio', String(size.width / size.height));
   view.el.style.width = `${size.width}px`;
@@ -93,42 +96,45 @@ export function createRoom({ device, level, events, size, gift, timings, timers,
   const sawTheAsk = isAsking(events.slice(0, -1).reduce(reduce, initialState(version)));
   const escapedNote = sawTheAsk
     ? version.giveaway
-    : 'That was before the page asked for anything unusual. A tick box and images look the same on a real CAPTCHA.';
+    : level.beforeNote;
   const headline = h('h2', { class: 'result__title', tabindex: '-1' }, escaped ? 'You got away.' : 'You got trapped.');
   const result = h('section', { class: 'result', hidden: true },
     h('div', { class: 'result__main' },
       headline,
-      h('p', { class: 'result__time' }, escaped ? `You called it at ${total}. ${escapedNote}` : `It took ${total}. ${blocked ? version.blockedNote : version.trappedNote}`),
-      h('p', { class: 'result__lesson' }, LESSON),
-      h('button', { type: 'button', class: 'btn btn--main', onclick: onAgain }, icon('again', 22), 'Play again')),
+      h('p', { class: 'result__time' }, escaped ? `You called it at ${total}. ${escapedNote}` : `It took ${total}. ${ending.note}`),
+      h('p', { class: 'result__lesson' }, level.lesson),
+      h('div', { class: 'result__btns' },
+        onNext ? h('button', { type: 'button', class: 'btn btn--main', onclick: onNext }, `Go to Level ${level.number + 1}`) : null,
+        h('button', { type: 'button', class: onNext ? 'btn' : 'btn btn--main', onclick: onAgain }, icon('again', 22), 'Play again'),
+        level !== LEVELS[0] ? h('button', { type: 'button', class: 'btn', onclick: onRestart }, 'Start from Level 1') : null)),
     h('div', { class: 'result__side' },
-      escaped ? null : h('figure', { class: 'gift' },
-        h('a', { href: GIFT_URL, download: GIFT_NAME, class: 'gift__picture' },
-          h('img', { src: GIFT_URL, width: 1080, height: 1777, alt: 'The surprise picture: a cat, a dog, a sheep and an owl. “Thanks for using our website. You got something to learn today.”' })),
+      !ending?.gift ? null : h('figure', { class: 'gift' },
+        h('a', { href: ending.gift.url, download: ending.gift.name, class: 'gift__picture' },
+          h('img', { src: ending.gift.url, width: 1080, height: ending.gift.height, alt: ending.gift.alt })),
         h('figcaption', {}, 'The file from the scammer. No file on your device? Tap the picture to save it.')),
       h('h3', {}, 'In your round'),
-      h('ul', {}, buildFacts(events).map((f) => h('li', {}, f)),
+      h('ul', {}, buildFacts(events, level).map((f) => h('li', {}, f)),
         escaped ? null : h('li', {}, version.giveaway),
         wroteClipboard ? h('li', {}, 'Your clipboard now holds the harmless text TRAPCHA-DEMO-TEXT.') : null),
       h('h3', {}, 'These tricks are real'),
       h('p', {}, version.source.text, ' ',
         h('a', { href: version.source.href, target: '_blank', rel: 'noopener noreferrer' }, 'Read their report')),
-      h('p', { class: 'result__credits' }, `Photos, cropped, CC BY 2.0: ${TILES.map((t) => t.by).join(', ')}.`)));
+      level.credits ? h('p', { class: 'result__credits' }, level.credits) : null));
 
   // --- what the last tap set off: a made-up console, line by line ---
   const lineFor = (item) => (typeof item === 'string'
-    ? h('li', { hidden: true }, item.replace('{button}', blocked ? 'Block' : 'Allow'))
-    : h('li', { class: 'after__load', hidden: true }, h('span', {}, item.file), h('span', { class: 'after__bar' }, h('i'))));
-  const steps = escaped ? [] : version.aftermath.map((item) => ({ el: lineFor(item), ms: typeof item === 'string' ? timings.aftermathGapMs : timings.aftermathLoadMs }));
+    ? h('li', { hidden: true }, item)
+    : h('li', { class: 'after__load', hidden: true }, h('span', {}, item.load), h('span', { class: 'after__bar' }, h('i'))));
+  const steps = escaped ? [] : ending.console.map((item) => ({ el: lineFor(item), ms: typeof item === 'string' ? timings.aftermathGapMs : timings.aftermathLoadMs }));
   const after = escaped ? null : h('section', { class: 'after', hidden: true, 'aria-label': 'What happened behind the page (simulated)' },
     h('h2', {}, 'Behind the page'), h('ol', { role: 'log' }, steps.map((x) => x.el)),
-    h('p', {}, gift === 'already'
-      ? 'Simulation. No new file this time.'
+    h('p', {}, gift === null ? 'Simulation. Nothing was added to your browser.'
+      : gift === 'already' ? 'Simulation. No new file this time.'
       : 'Simulation, except for one thing: your browser was really sent this file. It is only a picture, and safe to open.'));
 
   const title = h('h1', { class: 'room__title', tabindex: '-1' }, 'The scammer’s side');
   const el = h('main', { class: `room room--${device}` },
-    h('header', { class: 'room__head' }, title, h('p', {}, 'Your round again. The victim on the screen is you.')),
+    h('header', { class: 'room__head' }, title, h('p', {}, `Level ${level.number}. The victim on the screen is you.`)),
     result,
     h('div', { class: 'room__floor' }, monitor, notes, deck, after),
     controls,

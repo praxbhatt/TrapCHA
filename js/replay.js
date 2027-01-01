@@ -5,6 +5,7 @@
 
 import { EVENT } from './recorder.js';
 import { SIGNALS } from './config.js';
+import { STORY } from './story.js';
 
 export const clock = (ms) => {
   const s = Math.floor(ms / 1000);
@@ -16,37 +17,23 @@ const seconds = (ms) => {
   return `${s} second${s === 1 ? '' : 's'}`;
 };
 
-// What the scammer writes down. "why" is the reasoning behind it.
-const STEP_LINES = {
-  tick: { text: 'Victim ticked my box.', why: 'The box checks nothing. It only makes the page feel familiar.' },
-  copy: { text: 'Victim tapped, text was copied.', why: 'They never saw what was inside.' },
-  open_run: { text: 'Victim opened the Run box.', why: 'Now we are outside the web page. That is what I need.' },
-  paste: { text: 'Victim pasted my text.', why: 'One click left.' },
-  run: { text: 'Victim pressed OK. Done.', why: 'In a real attack, my command would be running now.' },
-  images: { text: 'Victim picked the right images.', why: 'Now they feel that the hard part is over. That is when I ask.' },
-};
-
 const TRICK_LINES = {
   timer: 'so I started the timer.',
   crowd: 'so I showed a crowd.',
-  last: 'so I said “Only one step left”.',
   skip: 'so I jumped to the last step.',
 };
 const TRICK_EXTRA = {
   crowd: ' I made the number up.',
 };
 
-function describe(event, previous, tries) {
+function describe(event, previous, tries, { story, state }) {
   switch (event.type) {
     case EVENT.START:
-      return { text: 'Victim opened my page.', why: 'They want what is behind it. The check stands in the way.' };
+      return story.start(event);
     case EVENT.STEP:
-      if (event.step === 'permission') {
-        return event.button === 'block'
-          ? { text: 'Victim tapped Block. Done.', why: 'I drew that box. Block was my button too.' }
-          : { text: 'Victim tapped Allow. Done.', why: 'One tap is all my page was waiting for.' };
-      }
-      return STEP_LINES[event.step] ?? { text: 'Victim followed my next step.' };
+      return story.steps[event.choice ? `${event.step}:${event.choice}` : event.step] ?? { text: 'Victim followed my next step.' };
+    case EVENT.READY:
+      return story.ready?.(state) ?? null;
     case EVENT.RETRY:
       return {
         text: tries > 1 ? `Victim got the images wrong ${tries} times.` : 'Victim got the images wrong.',
@@ -59,7 +46,7 @@ function describe(event, previous, tries) {
         [SIGNALS.FAST]: `Victim tapped in ${((previous?.ms ?? 0) / 1000).toFixed(1)}\u00a0s, `,
       }[event.signal] ?? 'I saw my chance, ';
       return {
-        text: cause + (TRICK_LINES[event.trick] ?? 'so I played a trick.'),
+        text: cause + (event.trick === 'last' ? `so I said “${story.last}”.` : TRICK_LINES[event.trick] ?? 'so I played a trick.'),
         why: event.reason + (TRICK_EXTRA[event.trick] ?? ''),
       };
     }
@@ -85,7 +72,8 @@ function describe(event, previous, tries) {
  * Lines for the log. Each line carries the events it stands for, so the
  * replay screen can apply them with the same reduce() as the live game.
  */
-export function buildReplay(events, timings) {
+export function buildReplay(events, timings, level) {
+  const context = { story: STORY[level.id], state: { after: events[0]?.after ?? null } };
   const lines = [];
   let waiting = []; // events that have no line of their own
 
@@ -98,7 +86,10 @@ export function buildReplay(events, timings) {
     const triesAgain = event.type === EVENT.RETRY && nextReal?.type === EVENT.RETRY;
     waiting.push(event);
     const tries = waiting.filter((e) => e.type === EVENT.RETRY).length;
-    const line = joinsNext || triesAgain || event.type === EVENT.READY ? null : describe(event, events[i - 1], tries);
+    // The page being ready is news only when something new appears on it.
+    const lastStep = events.slice(0, i).findLast((e) => e.type === EVENT.STEP);
+    const quiet = event.type === EVENT.READY && (!lastStep || lastStep.step !== context.story.readyAfter);
+    const line = joinsNext || triesAgain || quiet ? null : describe(event, events[i - 1], tries, context);
     if (!line) return;
     lines.push({ t: event.t, clock: clock(event.t), kind: event.type, ...line, events: waiting });
     waiting = [];
@@ -122,10 +113,10 @@ export function buildReplay(events, timings) {
   );
 }
 
-const TRICK_NAMES = { timer: 'the timer', crowd: 'the crowd message', last: '“Only one step left”' };
+const TRICK_NAMES = { timer: 'the timer', crowd: 'the crowd message' };
 
 /** What happened, never what kind of person the player is. */
-export function buildFacts(events) {
+export function buildFacts(events, level) {
   const facts = [];
   const moves = events.filter((e) => e.type === EVENT.STEP || e.type === EVENT.SCAM);
 
@@ -141,7 +132,7 @@ export function buildFacts(events) {
     }
     const move = moves.find((m) => events.indexOf(m) > events.indexOf(trick));
     if (!move) continue;
-    const name = TRICK_NAMES[trick.trick] ?? 'the trick';
+    const name = trick.trick === 'last' ? `“${STORY[level.id].last}”` : TRICK_NAMES[trick.trick] ?? 'the trick';
     const did = move.type === EVENT.SCAM ? 'You called it a scam' : 'You moved ahead';
     facts.push(`${did} ${seconds(move.t - trick.t)} after ${name} appeared.`);
   }

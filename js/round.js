@@ -9,6 +9,9 @@ import { createRecorder, EVENT } from './recorder.js';
 export function initialState(version) {
   return Object.freeze({
     steps: version.steps,
+    after: null, // how the level before ended: null | 'trapped' | 'escaped'
+    about: '', // what the page can see about this device
+    choice: null, // the last button, where a step has several
     index: 0, // the step the page is asking for now
     busy: false,
     tiles: Object.freeze([]), // order of the nine images
@@ -21,6 +24,14 @@ export function initialState(version) {
   });
 }
 
+// A step with choices needs one of them. A step without choices takes none.
+const isChoice = (step, choice) => (step.choices ? Object.hasOwn(step.choices, choice ?? '') : choice === undefined);
+// 'end' and unknown places are both behind the last step, so a typo cannot lock a round.
+const placeOf = (steps, id) => {
+  const i = steps.findIndex((s) => s.id === id);
+  return i === -1 ? steps.length : i;
+};
+
 /** Pure and total: an event that makes no sense now returns the same state. */
 export function reduce(state, event) {
   if (state.outcome) return state;
@@ -28,14 +39,19 @@ export function reduce(state, event) {
 
   switch (event.type) {
     case EVENT.START:
-      return next({ tiles: Object.freeze([...(event.tiles ?? [])]) });
+      return next({
+        tiles: Object.freeze([...(event.tiles ?? [])]),
+        after: event.after ?? null,
+        about: event.about ?? '',
+      });
     case EVENT.STEP: {
       const step = state.steps[state.index];
-      if (state.busy || !step || step.id !== event.step) return state;
-      const index = state.index + 1;
-      if (index === state.steps.length) return next({ index, outcome: 'trapped' });
+      if (state.busy || !step || step.id !== event.step || !isChoice(step, event.choice)) return state;
+      const choice = event.choice ?? null;
+      const index = step.choices ? placeOf(state.steps, step.choices[choice]) : state.index + 1;
+      if (index === state.steps.length) return next({ index, choice, outcome: 'trapped' });
       const picked = event.picked ? Object.freeze([...event.picked]) : state.picked;
-      return next({ index, picked, busy: step.busyMs > 0 });
+      return next({ index, choice, picked, busy: step.busyMs > 0 });
     }
     case EVENT.RETRY:
       if (state.busy || state.steps[state.index]?.id !== 'images') return state;
@@ -73,10 +89,10 @@ export const busyStep = (state) => (!state.busy ? null : state.retry ? state.ste
 
 /**
  * timers: { set(fn, ms) -> id, clear(id) }, passed in so that tests control time.
- * shuffle() gives a new order for the nine images.
+ * shuffle() gives a new order for the nine images. after and about: see initialState.
  * onChange(state, event) runs after every event that was recorded.
  */
-export function createRound({ version, shuffle, rules, timings, now, timers, onChange = () => {} }) {
+export function createRound({ version, shuffle = () => [], after = null, about = '', rules, timings, now, timers, onChange = () => {} }) {
   const engine = createEngine(rules);
   const recorder = createRecorder(now);
   const pending = new Set();
@@ -106,13 +122,13 @@ export function createRound({ version, shuffle, rules, timings, now, timers, onC
   const canUse = (trick) =>
     version.tricks.includes(trick) && (trick !== 'skip' || state.index < state.steps.length - 1);
 
-  commit(EVENT.START, { tiles: Object.freeze(shuffle()) });
+  commit(EVENT.START, { tiles: Object.freeze(shuffle()), after, about });
 
   return {
     /** The player did what the page asked. Returns false when it was not accepted. */
     step(id, data = {}) {
       const step = currentStep(state);
-      if (!step || state.busy || step.id !== id) return false;
+      if (!step || state.busy || step.id !== id || !isChoice(step, data.choice)) return false;
       if (id === 'images') {
         // The images are really checked: all bicycles, and nothing else.
         const grade = gradeImages(data.picked ?? []);
