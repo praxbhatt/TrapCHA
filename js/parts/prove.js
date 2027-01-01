@@ -1,23 +1,15 @@
-// Level 4: "prove that you are a student", with a photo of the ID card or only a
-// selfie. Both give away what every student has, also with an empty bank account.
+// Level 4: the last step before the AI, a proof that the player is a student. A
+// photo of the ID card, or only a selfie. Both give away what every student has.
+// The page says thank you and goes on. What it was good for comes out at the end.
 //
 // The browser's own photo picker opens, so it feels real. No code opens, reads,
-// keeps or sends the photo. The page learns only whether a field is empty. The
-// loan form at the end shows the very same field, so the player sees the file
-// name there, drawn by the browser. The fields are emptied when the story goes on.
+// keeps or sends the photo. The page learns only whether a field is empty, and
+// empties it when the story goes on.
 
-import { unread } from '../alerts.js?v=3f772bcbee';
-import { h, icon } from '../dom.js?v=3f772bcbee';
-import { playAfter, put, sitePage } from './site.js?v=3f772bcbee';
+import { h, icon } from '../dom.js?v=1afd4879d4';
+import { put, sitePage } from './site.js?v=1afd4879d4';
 
-// The first instalment: the 5th of next month.
-const dueDate = () => {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth() + 1, 5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
-export function provePart({ device, level, timings, control, tricks, onPick, live }) {
-  const scenes = level.versions[device].endings;
+export function provePart({ level, timings, control, tricks, onPick, live }) {
   const button = (step, choice, text) => control(step, h('button', { type: 'button', class: 'alert__btn' }, text), choice);
   const hintLine = () => h('p', { class: 'typed__hint', role: live ? 'alert' : null });
 
@@ -60,30 +52,6 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
     doneTick, wait, title, lead, ways, typedView, tricks, status);
   const { page, sayAbout } = sitePage(2, card);
 
-  // --- what comes after: a loan nobody asked for ---
-  const last = h('div', { class: 'notice', hidden: true });
-  const tray = h('div', { class: 'tray', role: live ? 'log' : null, 'aria-label': 'Notifications (simulated)' }, last);
-  const proof = h('dd', { class: 'loan__proof' });
-  const amount = h('h2', {}, '');
-  const emi = h('dd', {}, '');
-  const answer = h('p', { class: 'loan__answer', role: live ? 'status' : null }, '');
-  const notMine = h('button', { type: 'button', class: 'alert__btn is-next' }, 'I did not take this loan');
-  const loan = h('section', { class: 'app loan', hidden: true, tabindex: '-1', 'aria-label': 'A loan in your name (simulated)' },
-    h('div', { class: 'chat__head' }, icon('card', 22), h('h2', {}, 'Loan app')),
-    h('div', { class: 'loan__body' },
-      amount,
-      h('dl', {},
-        h('div', {}, h('dt', {}, 'Who must pay it back'), h('dd', {}, 'You')),
-        h('div', {}, h('dt', {}, 'Proof used'), proof),
-        h('div', {}, h('dt', {}, 'Money sent to'), h('dd', {}, 'Account ending 4471')),
-        h('div', {}, h('dt', {}, 'First payment'), emi)),
-      answer, notMine));
-  const fillLoan = (scene) => {
-    put(amount, `${scene.amount} loan approved`);
-    put(emi, `${scene.emi} on ${dueDate()}`);
-    put(answer, 'You never asked for it. The money is already gone.');
-  };
-
   const fields = [cardPhoto.field, selfie.field, cardNumber];
   const empty = () => fields.forEach((field) => { field.value = ''; });
   let at = null;
@@ -91,7 +59,7 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
   return {
     page,
     card,
-    overlays: [loan, tray],
+    overlays: [],
 
     /** True when nothing was given yet. */
     refuses(step, choice) {
@@ -110,10 +78,10 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
       const hurry = !done && state.tricks.some((x) => x.trick === 'last');
 
       const why = {
-        trapped: 'Someone opened your account on another device. Show us that it is really you.',
+        trapped: 'This AI is for students only. Show that you are one, and it opens.',
         escaped: 'No number? No problem. Show that you are a student, and your AI opens.',
       }[state.after] ?? 'This AI is for students only. Show that you are one.';
-      put(title, { prove: 'Your AI is still locked', typed: 'College ID', done: live ? 'Checking…' : 'Verified. Opening your AI…' }[at]);
+      put(title, { prove: 'Last step', typed: 'College ID', done: live ? 'Checking…' : 'Verified. Opening your AI…' }[at]);
       put(lead, hurry ? level.words.last : {
         prove: why, typed: 'Any college or school card works.', done: live ? 'This takes a moment.' : 'This takes a moment.',
       }[at]);
@@ -128,51 +96,24 @@ export function provePart({ device, level, timings, control, tricks, onPick, liv
       if (moved) [wayHint, numberHint].forEach((el) => put(el, ''));
       if (state.outcome === 'escaped') empty();
 
-      // In the replay the end is a still picture, without the player's file.
-      if (done && !live && moved) {
-        fillLoan(scenes[state.choice].scene);
-        put(proof, state.choice === 'sendSelfie' ? 'Your selfie' : 'Your college ID');
-        loan.hidden = false;
-      }
       return before && !state.outcome && moved ? (at === 'typed' ? cardNumber : title) : null;
     },
 
-    /** Live only: what the player sees after the trap has closed. */
+    /** Live only: a short check, and the AI opens. */
     playEnding(choice, { timers, onDone }) {
-      const { scene } = scenes[choice];
-      const beat = timings.loan;
-      // The same field the player filled in, now on the loan form.
-      const used = [selfie.field, cardPhoto.field].find((field) => field.validity.valid) ?? cardNumber;
       const checked = timers.set(() => {
         put(title, 'Verified. Opening your AI…');
         doneTick.hidden = false;
         wait.hidden = true;
-      }, beat.checkMs);
-      const stop = playAfter({
-        scene, last, beat, timers, startMs: beat.checkMs,
-        onDone: () => {
-          empty();
-          onDone();
-        },
-        open(later) {
-          fillLoan(scene);
-          used.inert = true;
-          proof.replaceChildren(used);
-          loan.hidden = false;
-          notMine.focus({ preventScroll: true });
-          notMine.addEventListener('click', () => {
-            notMine.setAttribute('aria-disabled', 'true');
-            notMine.classList.remove('is-next');
-            put(answer, 'Checking…');
-            later(() => put(answer, scene.refusal), beat.checkMs);
-          }, { once: true });
-        },
-      });
+      }, timings.checkMs);
+      const end = timers.set(() => {
+        empty();
+        onDone();
+      }, timings.checkMs + timings.endHoldMs);
       return () => {
         timers.clear(checked);
-        stop();
+        timers.clear(end);
         empty();
-        unread(0);
       };
     },
   };

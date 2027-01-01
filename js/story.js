@@ -47,24 +47,18 @@ export const STORY = Object.freeze({
       return { text: 'Victim opened my page.', why: 'I tell them that their AI only needs to be unlocked.' };
     },
     ready: {
-      'number:app': { text: 'I showed them a code.', why: 'I asked the chat app to link my computer to their number. It gave me this code. Only they can enter it.' },
-      'number:sms': { text: 'Their chat app sent them a code.', why: 'I tried to log in with their number. The code in that message is all I need.' },
+      number: { text: 'Their chat app sent them a code.', why: 'I tried to log in with their number. The code in that message is all I need.' },
     },
     steps: {
-      'number:app': { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
-      'number:sms': { text: 'Victim gave me their number and chose SMS.', why: 'They know codes by SMS. What people know feels safe.' },
-      'app:open': { text: 'Victim opened their chat app.', why: 'That message was from the real app. It makes my page look real too.' },
-      'app:back': { text: 'Victim looked for another way.', why: 'There are two ways. Both end with me.' },
-      'code:confirm': { text: 'Victim typed my code. Done.', why: 'In a real attack, my computer would be linked to their chats now.' },
-      'code:back': { text: 'Victim closed the chat app.', why: 'My page still shows the code. I can wait.' },
-      'sms:send': { text: 'Victim gave me the code. Done.', why: 'The message said “do not share”. In a real attack, their chat account would be mine now.' },
-      'sms:back': { text: 'Victim looked for another way.', why: 'There are two ways. Both end with me.' },
+      number: { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
+      'sms:send': { text: 'Victim gave me the code. Done.', why: 'The message said “do not share”. Nobody reads that far. I say thank you and go on.' },
+      'sms:back': { text: 'Victim changed the number.', why: 'Any number is fine, as long as the code comes back to me.' },
     },
   },
   'prove-you-study': {
     last: 'Your AI will stay locked',
     start: ({ after }) => {
-      if (after === 'trapped') return { text: 'I told them that someone is in their account.', why: 'It is true. It is me. Now they want to prove that they are the real one.' };
+      if (after === 'trapped') return { text: 'I called it the last step.', why: 'They have come this far. Nobody turns back one step before the end.' };
       if (after === 'escaped') return { text: 'I stopped asking for a number.', why: 'They kept their phone safe. So I ask who they are.' };
       return { text: 'Victim opened my page.', why: 'I tell them that the offer is for students only. Proving it sounds fair.' };
     },

@@ -202,7 +202,6 @@
 .activate .check__lead { margin-top: 4px; }
 .activate .check__lead.is-trick { padding: 7px 11px; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; }
 .activate .alert__btn.is-next { background: #4a2fd6; color: #fff; }
-.alert__btns--even { grid-template-columns: 1fr 1fr; }
 .act[data-at='done'] .check { text-align: center; }
 .phone__label { display: block; margin: 11px 0 4px; font-size: 14px; color: #5a6069; }
 .phone__row { display: flex; align-items: center; gap: 8px; }
@@ -219,57 +218,18 @@
 .otp__cells:focus-within { outline: 3px solid #4a2fd6; outline-offset: 2px; border-radius: 4px; }
 .otp__field { width: calc(var(--cell) * 7.5); height: 51px; padding: 0 0 0 calc((var(--cell) - 1ch) / 2); border: 0; outline: 0; background: none; font: 700 26px ui-monospace, Menlo, Consolas, monospace; letter-spacing: calc(var(--cell) - 1ch); color: #17123d; }
 .otp__again { display: flex; align-items: center; min-height: 44px; font-size: 14.5px; color: #5a6069; white-space: pre; }
-.otp > .alert__btn { width: 100%; }
-.typed__code { letter-spacing: .08em; text-transform: uppercase; }
+.act__go { width: 100%; }
+.phone ~ .act__go { margin-top: 13px; }
 .typed__hint:not(:empty) { margin-top: 7px; font-size: 14.5px; font-weight: 650; line-height: 1.3; color: #a62a12; }
-.bigcode { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; margin: 10px 0 0; padding: 8px 14px; border-radius: 11px; background: #ecebff; }
-.bigcode span { font-size: 14px; color: #3c3670; }
-.bigcode strong { font-size: 27px; line-height: 1.25; font-weight: 800; letter-spacing: .05em; }
-
 /* Notifications come from the top on a phone, and in the corner on a laptop */
 .tray { position: absolute; inset: 8px 8px auto; z-index: 5; display: grid; gap: 8px; }
 .notice { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 22px; background: #fdfcff; color: #1b1b1f; text-align: left; box-shadow: 0 8px 30px #0008, 0 0 0 1px #0000001a; animation: land .38s cubic-bezier(.2, .9, .3, 1.1); }
 @keyframes land { from { transform: translateY(-110%); } }
-.notice__app { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: #134c8c; color: #fff; }
-.notice__app--sms { background: #1a6b3c; }
+.notice__app { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%; background: #1a6b3c; color: #fff; }
 .notice__body { flex: 1; }
 .notice__head { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; line-height: 1.3; }
 .notice__head span { flex: none; font-size: 13px; color: #5c5d63; }
 .notice__text { display: block; font-size: 15px; line-height: 1.35; }
-.chat { border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 10px 34px #0f2b2766, 0 0 0 1px #a9beb7; animation: pop .25s ease-out; }
-.chat__head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: #134c8c; color: #fff; }
-.chat__head h2 { font-size: 17px; line-height: 1.25; }
-.chat__body { padding: 0 14px 14px; }
-.chat .alert__btn.is-next, .app .alert__btn.is-next { background: #134c8c; color: #fff; }
-/* While the code is typed, the phone shows only the code and the chat app */
-.scene--phone .portal:has([data-at='code']) :is(.portal__head, .act__steps, .act__about, .act__foot) { display: none; }
-.scene--phone .act[data-at='code'] { padding-top: 8px; }
-.scene--phone .act[data-at='code'] .check { padding-block: 10px; }
-.scene--phone .act[data-at='code'] .check > :is(h2, .check__lead:not(.is-trick)) { display: none; }
-.scene--phone .act[data-at='code'] .bigcode { margin-top: 0; }
-.scene--phone .act[data-at='code'] .trick { margin-top: 7px; padding-block: 8px; }
-.scene--phone .chat { margin: 10px -8px -2px; }
-
-/* The chat app, opened after the trap */
-.app { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; background: #e9eef4; color: #1b1b1f; animation: fade .2s; }
-.app:focus { outline: none; }
-.app .chat__head { min-height: 58px; }
-.talk__face { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #f3c5a5; color: #5d2a0c; font-weight: 750; }
-.talk__state { font-size: 13.5px; line-height: 1.2; }
-.thread { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px; overflow: hidden auto; }
-.thread li { align-self: flex-start; max-width: 82%; padding: 7px 12px; border-radius: 4px 14px 14px; background: #fff; font-size: 16px; line-height: 1.35; animation: drop .25s ease-out; }
-.thread li:first-child { margin-top: auto; }
-.thread .is-me { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: #cfe3fb; }
-.thread__ticks { margin-left: 8px; color: #1868c4; white-space: nowrap; }
-.thread__ticks .icon { stroke-width: 3; vertical-align: -2px; }
-.thread__ticks .icon + .icon { margin-left: -7px; }
-.talk__write { margin: 0 10px 10px; padding: 10px 16px; border-radius: 22px; background: #fff; color: #5c5d63; }
-.lock { display: grid; align-content: center; justify-items: center; gap: 12px; flex: 1; padding: 20px; text-align: center; }
-.lock h2 { font-size: 23px; }
-.lock p { min-height: 4.2em; max-width: 30ch; line-height: 1.4; }
-.lock .alert__btn { width: min(260px, 100%); }
-.lock .alert__btn[aria-disabled='true'] { opacity: .55; }
-
 .scene--laptop .act .check { align-self: start; }
 .scene--laptop .act .tricks { grid-auto-flow: row; gap: 0; }
 .scene--laptop .act { display: grid; grid-template: auto auto 1fr auto / 1fr min(460px, 48%); gap: 0 40px; align-items: start; padding: 0 max(28px, (100% - 1180px) / 2); }
@@ -283,10 +243,7 @@
 .scene--laptop .tray { inset: 10px 14px auto auto; width: 380px; }
 .scene--laptop .notice { border-radius: 12px; animation-name: slide; }
 @keyframes slide { from { transform: translateX(110%); } }
-.scene--laptop .chat { position: absolute; left: max(28px, (100% - 1180px) / 2); bottom: 26px; width: min(370px, 44%); z-index: 3; }
-.scene--laptop .app { inset: auto auto 22px max(28px, (100% - 1180px) / 2); width: min(390px, 44%); height: min(440px, 100% - 44px); border-radius: 12px; overflow: hidden; box-shadow: 0 22px 60px #06201d66, 0 0 0 1px #0f2b2733; }
-
-/* Level 4: proof, and a loan nobody asked for */
+/* Level 4: one photo as proof */
 .ways { display: grid; gap: 10px; margin-top: 13px; }
 .way { position: relative; display: flex; align-items: center; gap: 14px; min-height: 74px; padding: 10px 16px; border-radius: 13px; background: #4a2fd6; color: #fff; line-height: 1.3; cursor: pointer; }
 .way + .way { background: #ecebff; color: #2b1f8a; }
@@ -302,32 +259,6 @@
 .prove .alert__btns { grid-template-columns: 2fr 3fr; }
 .wait { display: block; height: 6px; margin: 8px 0 14px; border-radius: 3px; background: #e4e0fd; overflow: hidden; }
 .wait i { display: block; height: 100%; background: #4a2fd6; transform-origin: 0 50%; animation: load 1.3s ease-out; }
-/* On a phone the loan comes up from below, so that "You are verified" stays in sight */
-.scene--phone .app.loan { inset: auto 8px 8px; max-height: calc(100% - 16px); border-radius: 18px; overflow: hidden; box-shadow: 0 -6px 44px #0008; animation: rise .35s cubic-bezier(.2, .8, .2, 1); }
-.scene--phone .app.loan .chat__head { min-height: 42px; padding-block: 5px; }
-.scene--phone .act[data-at='done']:has(.prove) .act__steps { display: none; }
-.scene--phone .act[data-at='done'] .prove { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 12px; margin-top: 7px; padding: 8px 14px; text-align: left; }
-.scene--phone .act[data-at='done'] .prove :is(.check__lead, .check__status) { display: none; }
-.scene--phone .act[data-at='done'] .prove .ready__tick { width: 32px; height: 32px; margin: 0; }
-.scene--phone .act[data-at='done'] .prove .ready__tick .icon { width: 20px; height: 20px; }
-.scene--phone .act[data-at='done'] .prove .wait { width: 60px; margin: 0; }
-.loan__body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow: hidden auto; }
-.loan h2 { font-size: 23px; line-height: 1.15; }
-.loan .chat__head { background: #7a1f5c; }
-.loan .chat__head h2 { font-size: 17px; }
-.loan dl { margin: 0; border-radius: 13px; background: #fff; }
-.loan dl div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 42px; padding: 7px 14px; font-size: 15px; line-height: 1.3; }
-.loan dl div + div { border-top: 1px solid #e3e6ec; }
-.loan dt { flex: none; color: #5c5d63; }
-.loan dd { margin: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
-.loan__proof input { position: static; field-sizing: content; width: auto; max-width: 100%; height: auto; padding: 0; border: 0; background: none; opacity: 1; font: inherit; font-size: 14px; text-align: right; color: inherit; }
-.loan dl div:has(.loan__proof) { background: #fff3f0; }
-.loan__answer { min-height: 2.8em; font-size: 15.5px; line-height: 1.4; }
-.app.loan .alert__btn.is-next { background: #7a1f5c; }
-.loan .alert__btn { flex: none; }
-.loan .alert__btn[aria-disabled='true'] { opacity: .55; }
-.thread__from { display: block; margin-bottom: 2px; font-size: 12.5px; font-weight: 700; color: #a62a12; }
-
 /* The AI behind its lock, in levels 3 and 4 */
 .act__steps li { opacity: .62; }
 .act__steps :is(.is-done, .is-now) { opacity: 1; }
@@ -338,7 +269,6 @@
 .act__chat i:nth-child(2) { width: 48%; justify-self: end; background: #8f80ea; }
 .act__lock { position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 20px; background: #17123d; color: #fff; font-size: 15px; }
 .act[data-at='done'] .act__ai { display: none; }
-.scene--phone .act[data-at='code'] .act__ai { display: none; }
 .scene--laptop .act__ai { grid-area: 3 / 1; width: 100%; height: 170px; margin-top: 22px; }
 @media (max-height: 620px) and (max-width: 819px), (max-height: 500px) { .act__ai { display: none; } }
 
@@ -421,8 +351,8 @@
   .act__steps { display: none; }
   .scene--phone .act { padding-top: 8px; }
   .scene--phone .act .check { width: min(560px, 100%); margin: 0; }
-  .scene--phone .act:is([data-at='app'], [data-at='sms']) { padding-top: 74px; }
-  .scene--phone .act:is([data-at='app'], [data-at='sms']) .check > h2 { display: none; }
+  .scene--phone .act[data-at='sms'] { padding-top: 74px; }
+  .scene--phone .act[data-at='sms'] .check > h2 { display: none; }
   .scene--phone .act[data-at='sms'] :is(.phone__label, .act__about) { display: none; }
   .scene--phone .act[data-at='sms'] .phone { margin-top: 0; }
   .otp { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; }
@@ -431,16 +361,6 @@
   .otp > .alert__btn { flex: 1; width: auto; }
   .ways { grid-template-columns: 1fr 1fr; }
   .ways .typed__hint { grid-column: 1 / 3; }
-  .app .chat__head { min-height: 44px; padding-block: 4px; }
-  .loan__body { gap: 7px; padding: 8px 14px; }
-  .loan h2 { font-size: 19px; }
-  .loan dl { display: grid; grid-template-columns: 1fr 1fr; }
-  .loan dl div { min-height: 36px; padding-block: 4px; font-size: 14px; }
-  .loan dl div:nth-child(2) { border-top: 0; }
-  .loan__answer { min-height: 1.4em; }
-  /* Code on the left, chat app on the right */
-  .scene--phone .act[data-at='code'] .check { display: grid; grid-template-columns: 2fr 3fr; align-content: start; gap: 0 20px; width: 100%; }
-  .scene--phone .chat { grid-area: 1 / 2 / span 5; margin: 0; }
 }
 /* Very short phones: the boxes still fit without scrolling */
 @media (max-width: 819px) and (max-height: 620px) {

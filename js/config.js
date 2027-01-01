@@ -29,28 +29,15 @@ export const TIMINGS = Object.freeze({
   calledHoldMs: 900, // the same after "This is a scam"
   flipMs: 900,
 
-  // Level 3: made-up messages
+  // Levels 3 and 4
   messageDelayMs: 1300, // a message needs a moment to arrive
   resendMs: 30000, // "Resend in 00:30"
-  ending: Object.freeze({
-    pingMs: 1700, // "Key activated" is seen for this long before the first message
-    waitMs: 5000, // the message opens by itself after this
-    checkMs: 1300, // "Log in again" pretends to work
-    lastMs: 6400, // from here on counted from the moment the message was opened
-    endMs: 9200,
-  }),
-  // Level 4: one photo, and the loan is there
-  loan: Object.freeze({
-    checkMs: 1200, // "Checking…", also after "I did not take this loan"
-    showMs: 1300, // "You are verified" is seen for this long
-    lastMs: 4600, // from here on counted from the moment the loan is shown
-    endMs: 7600,
-  }),
+  checkMs: 1200, // level 4: "Checking…"
   // Level 5: the answer comes line by line
   answer: Object.freeze({
     firstMs: 1500, // "typing…"
     lineMs: 1700, // between two lines
-    listMs: 850, // between the things the player gave away
+    listMs: 1250, // between the things the player gave away
     holdMs: 2600, // the last line stays for this long
   }),
 

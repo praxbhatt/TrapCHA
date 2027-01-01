@@ -1,8 +1,6 @@
-// What levels 3 and 4 share: the page of the offer as a real site has it, the
-// messages from outside the page, and the moments after the trap has closed.
+// What levels 3 and 4 share: the page of the offer, as a real site has it.
 
-import { buzz, unread } from '../alerts.js?v=3f772bcbee';
-import { h, icon } from '../dom.js?v=3f772bcbee';
+import { h, icon } from '../dom.js?v=1afd4879d4';
 
 export const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
@@ -36,76 +34,4 @@ export function sitePage(now, card) {
       about.hidden = !text;
     },
   };
-}
-
-/** The inside of a message, as a phone shows it. app: 'chat' | 'sms' */
-export const noticeParts = (app, from, text) => [
-  h('span', { class: `notice__app notice__app--${app}` }, icon(app === 'sms' ? 'message' : 'chat', 20)),
-  h('span', { class: 'notice__body' },
-    h('span', { class: 'notice__head' }, h('b', {}, from), h('span', {}, app === 'sms' ? 'Messages · now' : 'Chat app · now')),
-    h('span', { class: 'notice__text' }, text))];
-
-/** A message comes in: on the screen, as a buzz, and in the name of the tab. */
-export function arrive(el, live) {
-  if (!el.hidden) return false;
-  el.hidden = false;
-  if (live) {
-    buzz();
-    unread(1);
-  }
-  return true;
-}
-
-/**
- * After the trap: a message comes, the player opens it (or it opens by itself),
- * sees what was done, and gets one more message. Calls onDone once.
- *   scene  {ping?: {app, from, text}, last: {app, from, text}}. Without a ping, the scene
- *          comes by itself after beat.showMs.
- *   open(later)  shows the scene. later(fn, ms) counts from now.
- * Returns a function that stops everything.
- */
-export function playAfter({ scene, ping, last, open, beat, timers, onDone, startMs = 0 }) {
-  const ids = new Set();
-  const later = (fn, ms) => ids.add(timers.set(fn, ms));
-  const clear = () => {
-    ids.forEach((id) => timers.clear(id));
-    ids.clear();
-  };
-  let opened = false;
-  const openScene = () => {
-    if (opened) return;
-    opened = true;
-    clear();
-    if (ping) ping.hidden = true;
-    unread(0);
-    open(later);
-    later(() => {
-      last.replaceChildren(...noticeParts(scene.last.app, scene.last.from, scene.last.text));
-      arrive(last, true);
-    }, beat.lastMs);
-    later(() => {
-      clear();
-      unread(0);
-      onDone();
-    }, beat.endMs);
-  };
-  const stop = () => {
-    clear();
-    unread(0);
-  };
-  if (!scene.ping) {
-    later(() => {
-      buzz();
-      openScene();
-    }, startMs + beat.showMs);
-    return stop;
-  }
-  later(() => {
-    ping.replaceChildren(...noticeParts(scene.ping.app, scene.ping.from, scene.ping.text));
-    arrive(ping, true);
-    ping.focus({ preventScroll: true });
-  }, startMs + beat.pingMs);
-  later(openScene, startMs + beat.pingMs + beat.waitMs);
-  ping.addEventListener('click', openScene);
-  return stop;
 }

@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=3f772bcbee';
-import { GIFTS } from './gift.js?v=3f772bcbee';
+import { LESSON } from './config.js?v=1afd4879d4';
+import { GIFTS } from './gift.js?v=1afd4879d4';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -215,54 +215,25 @@ const LEVEL_2 = {
   },
 };
 
-// Level 3: the key must be activated with a phone number. The chat app road
-// links the scammer's device. The SMS road gives away the login code.
-const activateSteps = [
-  { id: 'number', busyMs: 1700, trap: true, choices: { app: 'app', sms: 'sms' } },
-  { id: 'app', busyMs: 0, trap: true, choices: { open: 'code', back: 'number' } },
-  { id: 'code', busyMs: 0, trap: true, choices: { confirm: 'end', back: 'app' } },
-  { id: 'sms', busyMs: 0, trap: true, choices: { send: 'end', back: 'number' } },
-];
+// Level 3: a phone number and a code by SMS. It looks like any sign-up. But the
+// code is the login code of the player's chat app.
 const ACTIVATE = {
-  steps: activateSteps,
+  steps: [
+    { id: 'number', busyMs: 1500, trap: true },
+    { id: 'sms', busyMs: 0, trap: true, choices: { send: 'end', back: 'number' } },
+  ],
   tricks: ['timer', 'crowd', 'last'],
-  giveaway: 'An AI key has nothing to do with your chat app. A code like this switches on no key. It opens your chats to someone else.',
+  giveaway: 'The message named the sender: your chat app, not this page. A code from one app is never meant for another website.',
   endings: {
-    confirm: {
-      note: 'What happened: the code was the key to your chat app. The scammer asked your chat app to open your chats on their computer. It wanted a code, and the page got you to type it in. Now they read your chats and ask Mom for money as you, while your phone works as before. The AI key was only an excuse. Here, nothing was linked, and your number was never read, kept or sent.',
-      gave: 'You opened your chats for me.',
-      // The phone still works. The player sees messages sent in their name.
-      // at: ms after the chat was opened. Without it, the message is already there.
-      scene: {
-        ping: { app: 'chat', from: 'Mom', text: 'Why? What happened?' },
-        messages: [
-          { me: false, text: 'Did you eat?' },
-          { me: true, text: 'Yes Mom' },
-          { me: true, other: true, text: 'Mom, I need ₹5,000' },
-          { me: true, other: true, text: 'It is urgent, please' },
-          { me: false, text: 'Why? What happened?' },
-          { me: true, other: true, text: 'I can’t talk now. Just send it.', at: 1700 },
-          { me: false, text: 'OK. Sending it now.', at: 4000 },
-          { me: true, other: true, text: 'Thank you Mom', at: 5300 },
-        ],
-        last: { app: 'chat', from: 'Riya', text: 'You sent me a free AI link. Is it real?' },
-      },
-      console: ['code accepted, my computer is linked', { load: 'reading their chats' }, 'my link sent to all their friends', 'asked Mom for money', 'their phone works as before, they notice nothing'],
-    },
     send: {
-      note: 'What happened: the code was the key to your chat app. The scammer tried to log in as you on their phone. Your chat app sent the code to you, and it said not to share it. The page got you to type it in. Now they are in, you are out, and they ask Mom for money as you. Here, no message was sent, and your number was never read, kept or sent.',
-      gave: 'You gave me your chat account.',
-      // The account is on another phone now, so Mom can only reach the player by SMS.
-      scene: {
-        ping: { app: 'chat', from: 'You were logged out', text: 'Your account was opened on another phone.' },
-        last: { app: 'sms', from: 'Mom', text: 'I sent the ₹5,000. Did you get it?' },
-      },
-      console: ['login code received', { load: 'moving the account to my phone' }, 'they are logged out, I am logged in', 'my link sent to all their friends', 'asked Mom for money'],
+      note: 'What happened: the scammer typed your number into the login of your chat app. The app sent you a code and said not to share it. The page asked for it, and you typed it in. In a real scam, they would now be logged in as you, and could ask your family for money. Here, no message was sent, and your number was never read, kept or sent.',
+      gave: 'You gave me your chat code. I can write to your family as you.',
+      console: ['login code received', { load: 'logging in to their chat app' }, 'I am in, as them', 'I can write to their friends and family now', 'I tell them nothing. They would only run away'],
     },
   },
   source: {
-    text: 'In December 2025, Gen described fake pages that ask for a phone number, show a code, and get people to type it into their chat app. The stolen accounts then sent the same link to friends.',
-    href: 'https://www.gendigital.com/blog/insights/research/ghostpairing-whatsapp-attack',
+    text: 'Bitdefender explains how it works: scammers enter your number into the login of a chat app, and then get you to pass on the code that arrives by SMS.',
+    href: 'https://www.bitdefender.com/en-us/blog/hotforsecurity/received-a-whatsapp-verification-code-without-requesting-it-beware-you-might-be-about-to-have-your-account-stolen',
   },
 };
 
@@ -273,7 +244,7 @@ const LEVEL_3 = {
   look: 'activate',
   trust: 3,
   isScam: true,
-  lesson: 'A code from your chat app opens your account. Never type it into a website, and never type a website’s code into your chat app. Look at “linked devices” in the app now and then, and switch on two-step verification.',
+  lesson: 'Read who a code is from before you type it in. A code from your chat app opens your account, so it never belongs on a website. Switch on two-step verification in the app.',
   // The page asks from the first moment, so this is said only for the seconds while it is "working".
   beforeNote: 'You stopped before any code was used. A phone number alone does not open your account, but scammers collect numbers too.',
   words: {
@@ -297,23 +268,13 @@ const PROVE = {
   endings: {
     sendId: {
       note: 'What happened: you gave your ID to unlock a free AI. With a name and an ID card, a scammer can ask for a loan or open a bank account as you. They take the money, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
-      gave: 'You gave me your ID card.',
-      scene: {
-        amount: '₹50,000', emi: '₹4,850',
-        refusal: 'Your ID matches our records. The loan stays in your name.',
-        last: { app: 'sms', from: 'NEWBANK', text: 'Welcome! Your new account ending 4471 is open.' },
-      },
-      console: ['ID received', { load: 'filling in a loan form in their name' }, 'loan approved, the money is mine', 'new bank account opened in their name', 'I will need that account soon'],
+      gave: 'You gave me your ID. I can take a loan with it.',
+      console: ['ID received', { load: 'saving it with their number' }, 'a name, an ID and a phone number', 'enough to ask for a loan as them', 'I tell them nothing. They would only run away'],
     },
     sendSelfie: {
       note: 'What happened: you kept your ID to yourself, and gave your face. A scammer can put that face on a forged ID card and pass a photo check as you. Then they take a loan, and you get the bill. It does not matter that your own account is empty. Here, your photo was never opened, kept or sent.',
-      gave: 'You gave me your face.',
-      scene: {
-        amount: '₹30,000', emi: '₹2,950',
-        refusal: 'Your face matches our records. The loan stays in your name.',
-        last: { app: 'sms', from: 'NEWBANK', text: 'Welcome! Your new account ending 4471 is open.' },
-      },
-      console: ['face received', { load: 'putting the face on a forged ID card' }, 'photo check passed, loan approved', 'new bank account opened in their name', 'I will need that account soon'],
+      gave: 'You gave me your face. I can take a loan with it.',
+      console: ['face received', { load: 'saving it with their number' }, 'a face fits on a forged ID card', 'enough to ask for a loan as them', 'I tell them nothing. They would only run away'],
     },
   },
   source: {
