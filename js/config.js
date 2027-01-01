@@ -23,10 +23,8 @@ export const TIMINGS = Object.freeze({
   crowdStart: 1482, // the made-up "people verified" number
   crowdTickMs: 1700, // how often the made-up number grows
 
-  // Level 1 on phones: how long the Allow button waits for the second tap. A player
-  // who was too slow once gets longer, and so has more time to notice it.
-  secondTapMs: 800,
-  secondTapSlowMs: 2200,
+  // Level 1 on phones: how long the made-up views climb after the copy
+  viewsMs: 3500,
 
   // Scene changes
   clipboardWaitMs: 500, // stop waiting for the clipboard after this

@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=05f5e81411';
-import { GIFTS } from './gift.js?v=05f5e81411';
+import { LESSON } from './config.js?v=92024a86fd';
+import { GIFTS } from './gift.js?v=92024a86fd';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -107,37 +107,34 @@ const LEVEL_1 = {
       },
     },
     phone: {
-      // One double tap, as if it were part of the check. Between the two taps, the page
-      // puts an Allow button in the place of the first one. 'late' is the page, not the
-      // player: no second tap came, so it puts the first button back.
+      // "Show us the post you came from": copy its link, paste it here. Nobody needs the
+      // link. The copy itself is what counts: it makes the post look popular.
       steps: [
         TICK,
         IMAGES,
-        { id: 'tap', busyMs: 0, trap: true },
-        { id: 'allow', busyMs: 0, trap: true, choices: { allow: 'end', late: 'tap' } },
+        { id: 'share', busyMs: 0, trap: true },
+        { id: 'copylink', busyMs: 0, trap: true, choices: { copy: 'pastelink', back: 'share' } },
+        { id: 'pastelink', busyMs: 0, trap: true },
       ],
-      // The second tap has to be the player's own, so there is nothing to skip.
+      // Every step has to be the player's own, so there is nothing to skip.
       tricks: ['timer', 'crowd', 'last'],
-      giveaway: 'Choosing images is normal. A double tap on one spot is not: between the two taps, the page can put another button under your finger.',
+      giveaway: 'Choosing images is normal. A human check has no use for a post, a share button or a link. Did you see the number of views jump when you copied it?',
       endings: {
-        allow: {
-          note: 'You tapped the same spot twice. But after your first tap, the page put an “Allow” button there, and your second tap landed on it. In a real attack, such a tap can give a stranger access to an account where you are logged in. Here, you only got a funny picture.',
-          gave: 'You gave me your second tap. I had put an Allow button under it.',
-          chip: 'Downloading file…',
-          gift: GIFTS.surprise,
+        default: {
+          note: 'What happened: nobody needed that link. In some apps, a copied link is a strong sign that a post is popular, and the app then shows it to more people. So every copy brings the fake offer to more students. You lost nothing yet, but you helped to spread the bait. Here, the post, the app and its numbers were only drawn on this page.',
+          gave: 'You copied the link of my post. Now more students see it.',
           console: [
-            'first tap received, button changed',
-            'second tap received: Allow',
-            { load: GIFTS.surprise.name },
-            'file saved in Downloads',
-            'they think it was part of the check',
+            'link received, thrown away',
+            'I never needed the link, I needed the copy',
+            { load: 'the app shows my post to more students' },
+            '48.2K views, now 61.4K',
+            'the next ones are already on their way',
           ],
         },
       },
       source: {
-        label: 'This can be done.',
-        text: 'In January 2025, BleepingComputer reported on a researcher, Paulos Yibelo, who showed this trick with a fake CAPTCHA. He says that it works on phones too, with a double tap. We know of no report about real victims.',
-        href: 'https://www.bleepingcomputer.com/news/security/new-doubleclickjacking-attack-exploits-double-clicks-to-hijack-accounts/',
+        text: 'In December 2026, a researcher called dethective described 536 accounts that promised free AI, films and music, and first made people copy the link of the post. The numbers are the researcher’s own count.',
+        href: 'https://x.com/dethective/status/2137683470910673264',
       },
     },
   },

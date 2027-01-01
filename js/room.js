@@ -4,13 +4,13 @@
 // rounds: [{ device, level, events, offset, size, gift }], in the order played.
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=05f5e81411';
-import { h, icon } from './dom.js?v=05f5e81411';
-import { endingOf, HOOK } from './levels.js?v=05f5e81411';
-import { EVENT } from './recorder.js?v=05f5e81411';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=05f5e81411';
-import { initialState, isAsking, reduce } from './round.js?v=05f5e81411';
-import { createTrapView } from './trap.js?v=05f5e81411';
+import { LESSON, RULES } from './config.js?v=92024a86fd';
+import { h, icon } from './dom.js?v=92024a86fd';
+import { endingOf, HOOK } from './levels.js?v=92024a86fd';
+import { EVENT } from './recorder.js?v=92024a86fd';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=92024a86fd';
+import { initialState, isAsking, reduce } from './round.js?v=92024a86fd';
+import { createTrapView } from './trap.js?v=92024a86fd';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 
@@ -212,7 +212,7 @@ export function createRoom({ rounds, timings, timers, onAgain }) {
         h('figcaption', {}, 'The file from the scammer. No file on your device? Tap the picture to save it.')),
       h('ul', {}, facts.map((f) => h('li', {}, f))),
       played.lesson === LESSON ? null : h('p', { class: 'report__lesson' }, played.lesson),
-      h('p', { class: 'report__source' }, h('b', {}, `${source.label ?? 'This is real.'} `), source.text, ' ',
+      h('p', { class: 'report__source' }, h('b', {}, 'This is real. '), source.text, ' ',
         h('a', { href: source.href, target: '_blank', rel: 'noopener noreferrer' }, 'Read their report')),
       played.credits ? h('p', { class: 'result__credits' }, played.credits) : null);
   const result = h('section', { class: 'result', hidden: true },

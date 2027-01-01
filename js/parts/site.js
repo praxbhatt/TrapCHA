@@ -1,6 +1,6 @@
 // What levels 3 and 4 share: the page of the offer, as a real site has it.
 
-import { h, icon } from '../dom.js?v=05f5e81411';
+import { h, icon } from '../dom.js?v=92024a86fd';
 
 export const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 

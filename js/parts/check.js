@@ -1,9 +1,10 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=05f5e81411';
-import { h, icon } from '../dom.js?v=05f5e81411';
-import { TILES } from '../levels.js?v=05f5e81411';
-import { busyStep, currentStep, isAsking } from '../round.js?v=05f5e81411';
+import { DEMO_TEXT } from '../config.js?v=92024a86fd';
+import { h, icon } from '../dom.js?v=92024a86fd';
+import { TILES } from '../levels.js?v=92024a86fd';
+import { busyStep, currentStep, isAsking } from '../round.js?v=92024a86fd';
+import { postPart } from './post.js?v=92024a86fd';
 
 // What the page asks for once the images are right.
 const ASK = {
@@ -15,10 +16,10 @@ const ASK = {
       { steps: ['paste', 'run'], text: 'Paste the code, then OK', button: 'Paste', to: 'paste', label: 'Paste the code into the Run box' },
     ],
   },
-  phone: { intro: 'Images matched. Last check to unlock your free year:', rows: [] },
+  phone: { intro: 'Images matched. Last check: bots come from nowhere. Show us the post you came from.', rows: [] },
 };
 
-export function checkPart({ device, level, site, timings, control, tricks, onStep, onPage, live }) {
+export function checkPart({ device, level, timings, control, tricks, onStep, live }) {
   const ask = ASK[device];
   let shown = null;
   let drawnTiles = null;
@@ -58,19 +59,8 @@ export function checkPart({ device, level, site, timings, control, tricks, onSte
   });
   const intro = h('p', { class: 'check__intro' }, ask.intro);
 
-  // --- phones: a double tap. The Allow button takes exactly the place of the first one.
-  // It is drawn by us. The browser is never asked for a real permission.
-  let double = null;
-  if (device === 'phone') {
-    const first = control('tap', h('button', { type: 'button', class: 'double__btn' }, icon('tap', 26), 'Double tap here'));
-    const second = control('allow', h('button', { type: 'button', class: 'double__btn' }, 'Allow'), 'allow');
-    const swap = h('div', { class: 'double__swap', role: 'group', 'aria-label': 'Simulated permission box', hidden: true },
-      h('span', { class: 'sim' }, 'simulated'),
-      h('p', {}, h('strong', {}, site), ' wants to save files on your phone'), second);
-    const hint = h('p', { class: 'typed__hint', role: live ? 'alert' : null });
-    double = { first, second, swap, hint, slips: 0, el: h('div', { class: 'double' }, h('div', { class: 'double__spot' }, first, swap), hint) };
-  }
-  const steps = h('div', { class: 'check__steps', hidden: true }, intro, rows.length ? h('ol', {}, rows.map((r) => r.el)) : null, double?.el);
+  const post = device === 'phone' ? postPart({ control, timings, live }) : null;
+  const steps = h('div', { class: 'check__steps', hidden: true }, intro, rows.length ? h('ol', {}, rows.map((r) => r.el)) : null, post?.el);
 
   const status = h('p', { class: 'check__status', role: live ? 'status' : null });
   const card = h('section', { class: 'check', 'aria-label': 'Human check (simulated)' },
@@ -107,7 +97,7 @@ export function checkPart({ device, level, site, timings, control, tricks, onSte
 
   return {
     card,
-    overlays: [runBox].filter(Boolean),
+    overlays: [runBox, post?.sheet].filter(Boolean),
     answer: (step) => (step === 'images'
       ? { picked: [...tiles].filter(([, t]) => t.getAttribute('aria-checked') === 'true').map(([id]) => id) }
       : {}),
@@ -164,35 +154,20 @@ export function checkPart({ device, level, site, timings, control, tricks, onSte
         card.classList.toggle('is-beside', !runBox.hidden);
         field.value = done('paste') ? DEMO_TEXT : '';
       }
-      if (double) {
-        // In the replay the box stays, so that the second tap can be seen.
-        const hit = state.outcome === 'trapped';
-        double.swap.hidden = hit ? live : now?.id !== 'allow';
-        double.el.hidden = hit && live;
-        if (before && !state.outcome && before.index > state.index) {
-          double.slips += 1;
-          double.hint.textContent = 'Too slow. Tap twice, quickly.';
-        }
-      }
+      post?.update(state);
 
       if (!before || state.outcome) return null;
       const was = (id) => before.index > place(id);
       if (before.busy && !state.busy) {
         if (now?.id === 'images') return grid.firstElementChild;
-        return double && now?.id === 'tap' ? double.first : buttons.get(now?.id);
+        return post?.focus(now?.id) ?? buttons.get(now?.id);
       }
-      if (double && before.index !== state.index && asked) return now.id === 'allow' ? double.second : double.first;
+      if (post && asked && before.index !== state.index) return post.focus(now.id);
       if (runBox && done('paste') && !was('paste')) return buttons.get('run');
       if (runBox && done('open_run') && !was('open_run')) return field;
       return null;
     },
 
-    /** Live only: when no second tap comes, the page puts the first button back. */
-    tick(state, t) {
-      if (!live || !double || state.outcome || currentStep(state)?.id !== 'allow') return;
-      if (t - state.since < (double.slips > 0 ? timings.secondTapSlowMs : timings.secondTapMs)) return;
-      // Not from here: this can run while another event is still being handled.
-      setTimeout(() => onPage('allow', { choice: 'late' }));
-    },
+    tick: (state, t) => post?.tick(state, t),
   };
 }

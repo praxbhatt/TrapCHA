@@ -64,11 +64,9 @@ test('wrong tries in a row become one line', () => {
   assert.equal(once[2], 'Victim got the images wrong.');
 });
 
-test('the double tap is told tap by tap, and a late second tap is no move of the player', () => {
-  const events = [{ type: 'start', t: 0 }, ...trick('timer', 1, 1000), { type: 'step', step: 'tap', t: 2000 }, { type: 'step', step: 'allow', choice: 'late', t: 2800 }, { type: 'step', step: 'tap', t: 4000 }, { type: 'step', step: 'allow', choice: 'allow', t: 4200 }];
-  assert.deepEqual(buildReplay(events, TIMINGS, LEVELS[0]).slice(-4).map((l) => l.text), ['Victim tapped once.', 'No second tap came.', 'Victim tapped once.', 'The second tap hit Allow. Done.']);
-  const late = [events[0], events[3], ...trick('timer', 1, 2500), events[4], { type: 'scam', t: 9500 }];
-  assert.ok(buildFacts(late, LEVELS[0]).some((f) => /You called it a scam 7 seconds after the timer/.test(f)));
+test('the copied link is told step by step', () => {
+  const events = [{ type: 'start', t: 0 }, { type: 'step', step: 'share', t: 1000 }, { type: 'step', step: 'copylink', choice: 'copy', t: 2000 }, { type: 'step', step: 'pastelink', t: 4000 }];
+  assert.deepEqual(buildReplay(events, TIMINGS, LEVELS[0]).slice(1).map((l) => l.text), ['Victim tapped Share on my post.', 'Victim copied the link.', 'Victim pasted the link. Done.']);
 });
 
 test('level 2: the story depends on how level 1 ended, and tells each move', () => {
