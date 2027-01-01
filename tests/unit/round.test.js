@@ -183,17 +183,21 @@ test('level 2: while the line is moving, no button works but the scam button doe
   assert.equal(game.round.callScam(), true);
 });
 
-test('level 3: a number, a code, and the trap has closed; the number can be changed', () => {
+test('level 3: a number, a message, a code, and the trap has closed; there is a way back from each', () => {
   const game = begin(activate);
   const go = (id, data) => {
     assert.equal(game.round.step(id, data), true, id);
     game.time.advance(2000);
   };
   go('number');
-  go('sms', { choice: 'back' });
+  go('open', { choice: 'back' });
   assert.equal(game.round.state.steps[game.round.state.index].id, 'number');
   go('number');
-  go('sms', { choice: 'send' });
+  go('open', { choice: 'open' });
+  go('link', { choice: 'back' });
+  assert.equal(game.round.state.steps[game.round.state.index].id, 'open');
+  go('open', { choice: 'open' });
+  go('link', { choice: 'send' });
   assert.deepEqual([game.round.state.outcome, game.round.state.choice], ['trapped', 'send']);
 });
 
@@ -214,9 +218,16 @@ test('level 4: one photo ends in the trap, and so does the number of the card', 
     const end = play(['prove', choice]);
     assert.deepEqual([end.outcome, end.choice], ['trapped', choice], 'one step is enough');
   }
-  assert.equal(play(['prove', 'type'], ['typed', 'sendId']).outcome, 'trapped');
+  assert.equal(play(['prove', 'type'], ['typed', 'sendNumber']).choice, 'sendNumber');
   const circle = play(['prove', 'type'], ['typed', 'back']);
   assert.equal(circle.steps[circle.index].id, 'prove');
+});
+
+test('level 4 never says that one photo or one number is enough for a loan', () => {
+  for (const ending of Object.values(prove.endings)) {
+    assert.match(ending.note, /not enough for a loan/);
+    assert.doesNotMatch(ending.gave, /loan/);
+  }
 });
 
 test('level 5: any question is the trap, and the answer names only what was really given', () => {

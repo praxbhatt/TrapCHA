@@ -47,12 +47,14 @@ export const STORY = Object.freeze({
       return { text: 'Victim opened my page.', why: 'I tell them that their AI only needs to be unlocked.' };
     },
     ready: {
-      number: { text: 'Their chat app sent them a code.', why: 'I tried to log in with their number. The code in that message is all I need.' },
+      number: { text: 'I gave them a code.', why: 'I asked their chat app to link my computer to that number. The code is from there.' },
     },
     steps: {
       number: { text: 'Victim gave me their number.', why: 'Many real sites ask for one, so it feels normal.' },
-      'sms:send': { text: 'Victim gave me the code. Done.', why: 'The message said “do not share”. Nobody reads that far. I say thank you and go on.' },
-      'sms:back': { text: 'Victim changed the number.', why: 'Any number is fine, as long as the code comes back to me.' },
+      'open:open': { text: 'Victim opened the message.', why: 'It is a real message from their own app. That is why they trust it.' },
+      'open:back': { text: 'Victim changed the number.', why: 'Any number is fine, as long as they type in my code.' },
+      'link:send': { text: 'Victim linked my computer. Done.', why: 'The app said what the code does. Nobody reads that far. I say thank you and go on.' },
+      'link:back': { text: 'Victim closed the app.', why: 'My code is still on the page, and the message is still there.' },
     },
   },
   'prove-you-study': {
@@ -60,13 +62,13 @@ export const STORY = Object.freeze({
     start: ({ after }) => {
       if (after === 'trapped') return { text: 'I called it the last step.', why: 'They have come this far. Nobody turns back one step before the end.' };
       if (after === 'escaped') return { text: 'I stopped asking for a number.', why: 'They kept their phone safe. So I ask who they are.' };
-      return { text: 'Victim opened my page.', why: 'I tell them that the offer is for students only. Proving it sounds fair.' };
+      return { text: 'Victim opened my page.', why: 'I tell them that every student gets one free year. Showing who you are sounds fair.' };
     },
     steps: {
-      'prove:sendId': { text: 'Victim gave me their ID. Done.', why: 'Students show it every day. In a real attack, I would borrow in their name now. Their empty bank account does not matter.' },
-      'prove:sendSelfie': { text: 'Victim gave me their face. Done.', why: 'Careful people keep their ID. But a face is an ID too. In a real attack, I would borrow in their name now.' },
+      'prove:sendId': { text: 'Victim gave me their ID. Done.', why: 'People show it every day. One photo is no loan yet, but it is a real name and a real face for my forged ID.' },
+      'prove:sendSelfie': { text: 'Victim gave me their face. Done.', why: 'Careful people keep their ID. But a face is what I need for a forged one.' },
       'prove:type': { text: 'Victim had no photo.', why: 'The number of the card is fine too.' },
-      'typed:sendId': { text: 'Victim gave me their ID number. Done.', why: 'In a real attack, I would borrow in their name now. Their empty bank account does not matter.' },
+      'typed:sendNumber': { text: 'Victim gave me their ID number. Done.', why: 'A real number makes a forged ID look real.' },
       'typed:back': { text: 'Victim went back.', why: 'The other two ways are mine too.' },
     },
   },

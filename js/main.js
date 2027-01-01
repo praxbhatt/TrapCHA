@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=1afd4879d4';
-import { copyDemoText } from './clipboard.js?v=1afd4879d4';
-import { h, icon, reducedMotion } from './dom.js?v=1afd4879d4';
-import { sendGift } from './gift.js?v=1afd4879d4';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=1afd4879d4';
-import { createRoom } from './room.js?v=1afd4879d4';
-import { createRound, currentStep, isAsking } from './round.js?v=1afd4879d4';
-import { createSensor } from './sensor.js?v=1afd4879d4';
-import { createTrapView } from './trap.js?v=1afd4879d4';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=962a46407f';
+import { copyDemoText } from './clipboard.js?v=962a46407f';
+import { h, icon, reducedMotion } from './dom.js?v=962a46407f';
+import { sendGift } from './gift.js?v=962a46407f';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=962a46407f';
+import { createRoom } from './room.js?v=962a46407f';
+import { createRound, currentStep, isAsking } from './round.js?v=962a46407f';
+import { createSensor } from './sensor.js?v=962a46407f';
+import { createTrapView } from './trap.js?v=962a46407f';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');

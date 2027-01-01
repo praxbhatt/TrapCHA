@@ -1,13 +1,13 @@
-// Level 4: the last step before the AI, a proof that the player is a student. A
-// photo of the ID card, or only a selfie. Both give away what every student has.
+// Level 4: the last step before the AI, a proof of who the player is. A photo of any
+// ID card, or only a selfie. Both give away what every student has.
 // The page says thank you and goes on. What it was good for comes out at the end.
 //
 // The browser's own photo picker opens, so it feels real. No code opens, reads,
 // keeps or sends the photo. The page learns only whether a field is empty, and
 // empties it when the story goes on.
 
-import { h, icon } from '../dom.js?v=1afd4879d4';
-import { put, sitePage } from './site.js?v=1afd4879d4';
+import { h, icon } from '../dom.js?v=962a46407f';
+import { put, sitePage } from './site.js?v=962a46407f';
 
 export function provePart({ level, timings, control, tricks, onPick, live }) {
   const button = (step, choice, text) => control(step, h('button', { type: 'button', class: 'alert__btn' }, text), choice);
@@ -31,7 +31,7 @@ export function provePart({ level, timings, control, tricks, onPick, live }) {
     });
     return { field, el: h('label', { class: 'way' }, icon(picture, 30), h('span', {}, h('b', {}, name), h('small', {}, text)), field, go) };
   };
-  const cardPhoto = way('sendId', 'College ID', 'Take a photo of the card', 'card', null);
+  const cardPhoto = way('sendId', 'Photo ID', 'Any card with your photo', 'card', null);
   const selfie = way('sendSelfie', 'Selfie only', 'No document needed', 'face', 'user');
   const wayHint = hintLine();
   const ways = h('div', { class: 'ways' }, cardPhoto.el, selfie.el, wayHint,
@@ -40,7 +40,7 @@ export function provePart({ level, timings, control, tricks, onPick, live }) {
   // --- for those without a photo, and for browsers that open no picker ---
   const cardNumber = h('input', { class: 'site__field', type: 'text', required: true, autocomplete: 'off', spellcheck: 'false' });
   const numberHint = hintLine();
-  const sendNumber = button('typed', 'sendId', 'Submit');
+  const sendNumber = button('typed', 'sendNumber', 'Submit');
   cardNumber.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendNumber.click(); });
   const typedView = h('div', {},
     h('label', { class: 'site__label' }, h('span', {}, 'ID number'), cardNumber), numberHint,
@@ -64,8 +64,8 @@ export function provePart({ level, timings, control, tricks, onPick, live }) {
     /** True when nothing was given yet. */
     refuses(step, choice) {
       const missing = (field) => !field.validity.valid;
-      if (step === 'prove' && choice === 'sendId' && missing(cardPhoto.field)) put(wayHint, 'Choose College ID or Selfie only.');
-      else if (step === 'typed' && choice === 'sendId' && missing(cardNumber)) put(numberHint, 'Type your ID number first.');
+      if (step === 'prove' && choice === 'sendId' && missing(cardPhoto.field)) put(wayHint, 'Choose Photo ID or Selfie only.');
+      else if (step === 'typed' && choice === 'sendNumber' && missing(cardNumber)) put(numberHint, 'Type your ID number first.');
       else return false;
       return true;
     },
@@ -78,12 +78,12 @@ export function provePart({ level, timings, control, tricks, onPick, live }) {
       const hurry = !done && state.tricks.some((x) => x.trick === 'last');
 
       const why = {
-        trapped: 'This AI is for students only. Show that you are one, and it opens.',
-        escaped: 'No number? No problem. Show that you are a student, and your AI opens.',
-      }[state.after] ?? 'This AI is for students only. Show that you are one.';
-      put(title, { prove: 'Last step', typed: 'College ID', done: live ? 'Checking…' : 'Verified. Opening your AI…' }[at]);
+        trapped: 'Every student gets one free year. Show who you are, and your AI opens.',
+        escaped: 'No number? No problem. Show who you are, and your AI opens.',
+      }[state.after] ?? 'Every student gets one free year. Show who you are.';
+      put(title, { prove: 'Last step', typed: 'Photo ID', done: live ? 'Checking…' : 'Verified. Opening your AI…' }[at]);
       put(lead, hurry ? level.words.last : {
-        prove: why, typed: 'Any college or school card works.', done: live ? 'This takes a moment.' : 'This takes a moment.',
+        prove: why, typed: 'Any card with your photo works.', done: live ? 'This takes a moment.' : 'This takes a moment.',
       }[at]);
       lead.classList.toggle('is-trick', hurry);
       ways.hidden = at !== 'prove';
