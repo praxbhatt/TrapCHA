@@ -85,8 +85,15 @@ test('level 2: the story depends on how level 1 ended', () => {
   const warning = caught.find((l) => l.text === 'I showed a virus warning.');
   assert.match(warning.why, /the file that I sent them myself/);
   assert.equal(caught.at(-1).text, 'Victim added my Shield. Done.');
-  assert.equal(tell('escaped')[0].text, 'Victim is back on my page.');
-  assert.equal(tell(null)[0].text, 'Victim is back on my page.');
+  assert.equal(tell('escaped')[0].text, 'I took the check away and said sorry.');
+  assert.equal(tell(null)[0].text, 'Victim opened my page.');
+});
+
+test('calling it a scam ends the story only in the last level', () => {
+  const end = (isLast) => buildReplay([{ type: 'start', t: 0 }, { type: 'scam', t: 9 }], TIMINGS, LEVELS[0], { isLast }).at(-1);
+  assert.equal(end(true).text, 'Victim called it a scam. I lost them.');
+  assert.equal(end(false).text, 'Victim called it a scam.');
+  assert.match(end(false).why, /still open/);
 });
 
 test('every step and choice of every level has its own line', () => {

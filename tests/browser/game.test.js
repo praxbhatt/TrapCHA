@@ -73,8 +73,16 @@ async function open(options, { init, permissions, at = '' } = {}) {
       const [wide, view] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       assert.ok(wide <= view, `page is ${wide}px wide on a ${view}px screen`);
     },
+    // Goes on to the result. If level 2 starts on the way, it is called a scam at once.
     async toResult(title) {
-      await page.locator('main.room').waitFor({ timeout: 5000 });
+      const two = page.getByRole('button', { name: 'Open my result', exact: true });
+      const room = page.locator('main.room');
+      await two.or(room).first().waitFor({ timeout: 6000 });
+      if (await two.isVisible()) {
+        assert.equal(await room.count(), 0, 'the scammer waits for the last level');
+        await page.getByRole('button', { name: 'This is a scam' }).click();
+      }
+      await room.waitFor({ timeout: 5000 });
       await page.getByRole('button', { name: 'Skip to result' }).click();
       const heading = page.locator('.result__title');
       await heading.waitFor({ timeout: 5000 });
@@ -87,9 +95,15 @@ async function open(options, { init, permissions, at = '' } = {}) {
   };
 }
 
-const notes = (page) => page.locator('.note strong').allTextContents();
+// The scammer's notes about one level.
+const notes = (page, level = 1) => page.locator('.notes__log > li').evaluateAll((all, n) => {
+  const starts = all.map((li, i) => (li.classList.contains('notes__level') ? i : -1)).filter((i) => i >= 0);
+  const from = starts.find((i) => all[i].textContent.startsWith(`Level ${n}:`));
+  const to = starts.find((i) => i > from) ?? all.length;
+  return all.slice(from + 1, to).map((li) => li.querySelector('strong').textContent);
+}, level);
 
-describe('TrapCHA in a browser', { concurrency: 6 }, () => {
+describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   test('laptop: trapped with the on-screen buttons, full replay, play again', async () => {
     // Tests run side by side and share one system clipboard, so note what this page writes.
     const init = () => {
@@ -105,12 +119,15 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.reachTrap();
     await g.follow('copy', 'open_run', 'paste', 'run');
 
+    await g.button('Open my result').waitFor();
+    await g.button('This is a scam').click();
+
     // Let the replay run by itself, without skipping.
     await g.page.locator('main.room').waitFor();
     await g.button('Speed up').click();
     await g.noOverflow();
-    await g.page.locator('.result__title').waitFor({ timeout: 20_000 });
-    assert.equal(await g.page.locator('.result__title').textContent(), 'You got trapped.');
+    await g.page.locator('.result__title').waitFor({ timeout: 25_000 });
+    assert.equal(await g.page.locator('.result__title').textContent(), 'Trapped 1 out of 2.');
     assert.ok(await g.page.getByText('A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.').isVisible());
     const lines = await notes(g.page);
     assert.match(lines[0], /opened my page/);
@@ -126,8 +143,8 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     // A second trap in the same visit sends no second file.
     await g.reachTrap();
     await g.follow('copy', 'open_run', 'paste', 'run');
-    await g.toResult('You got trapped.');
-    assert.ok(await g.page.getByText('No new file this time.').isVisible());
+    await g.toResult('Trapped 1 out of 2.');
+    assert.match(await g.page.locator('.after').textContent(), /No new file this time\./);
     assert.equal(g.downloads.length, 1);
     assert.ok(await g.page.locator('.gift img').evaluate((img) => img.decode().then(() => img.naturalWidth > 500)));
     await g.done();
@@ -141,6 +158,8 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       await g.page.evaluate(() => { Notification.requestPermission = () => { throw new Error('real permission asked'); }; });
       await g.button(button).click();
       await g.page.getByText('Downloading file…').first().waitFor();
+      await g.button('Open my result').waitFor();
+      await g.button('This is a scam').click();
       await g.page.locator('.after li').last().waitFor({ timeout: 25_000 });
       assert.equal(await g.page.locator('.result__title').isVisible(), false, 'the console comes before the result');
       assert.ok(await g.page.getByText(`tap received: ${button}`).isVisible());
@@ -148,9 +167,9 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       assert.equal(g.downloads.length, 1, 'the surprise came by itself');
       assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL(`../../img/${GIFT}`, import.meta.url)));
       assert.ok(g.page.url().endsWith('/trapcha/'), 'the game was not replaced');
-      await g.page.locator('.result__title').waitFor({ timeout: 6000 });
-      assert.equal(await g.page.locator('.result__title').textContent(), 'You got trapped.');
-      assert.ok((await g.page.locator('.result__time').textContent()).includes(note));
+      await g.button('Skip to result').click();
+      assert.equal(await g.page.locator('.result__title').textContent(), 'Trapped 1 out of 2.');
+      assert.ok((await g.page.locator('.report__note >> nth=0').textContent()).includes(note));
       assert.equal((await notes(g.page)).at(-1), `Victim tapped ${button}. Done.`);
       await g.noOverflow();
       await g.done();
@@ -192,7 +211,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.step('run').waitFor();
     assert.equal(await g.page.locator('main.trap .run__field').inputValue(), OK_TEXT);
     await g.step('run').click();
-    await g.toResult('You got trapped.');
+    await g.toResult('Trapped 1 out of 2.');
     assert.ok((await notes(g.page)).some((l) => /tapped in \d\.\d\ss, so I jumped to the last step/.test(l)));
     assert.equal((await notes(g.page)).some((l) => l.includes('pasted')), false, 'the player did not paste, so no note says so');
     await g.done();
@@ -225,7 +244,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       assert.equal(await g.page.locator('.trick:visible').count(), 0);
       await g.button('This is a scam').click();
       await g.toResult('You got away.');
-      assert.match(await g.page.locator('.result__time').textContent(), /before the page asked for anything unusual/);
+      assert.match(await g.page.locator('.report__note >> nth=0').textContent(), /before the page asked for anything unusual/);
       await g.done();
     }
   });
@@ -255,7 +274,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       const lines = await notes(g.page);
       assert.ok(lines.includes('Victim paused, so I started the timer.'));
       assert.ok(lines.includes('Victim paused again, so I showed a crowd.'));
-      assert.equal(lines.at(-1), 'Victim called it a scam. I lost them.');
+      assert.equal(lines.at(-1), 'Victim called it a scam.');
       assert.ok(await g.page.getByText(/You called it a scam \d+ seconds? after the timer appeared\./).isVisible());
       await g.done();
     });
@@ -285,7 +304,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.page.getByText('Try again. All images with a').waitFor();
     for (const id of ['bike-orange', 'bike-teal', 'bike-street']) await g.tile(id).click();
     for (const id of ['images', 'copy', 'run']) await go(id);
-    await g.toResult('You got trapped.');
+    await g.toResult('Trapped 1 out of 2.');
     await g.done();
   });
 
@@ -317,7 +336,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     assert.equal(await g.page.locator('main.trap .run__field').inputValue(), OK_TEXT);
     assert.equal((await g.page.content()).includes('my private text'), false);
     await g.page.keyboard.press('Enter');
-    await g.toResult('You got trapped.');
+    await g.toResult('Trapped 1 out of 2.');
     assert.equal((await notes(g.page)).filter((n) => n.includes('pasted')).length, 1, 'one paste, one note');
     await g.done();
   });
@@ -332,7 +351,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       await g.start();
       await g.reachTrap();
       await g.follow('copy', 'open_run', 'paste', 'run');
-      await g.toResult('You got trapped.');
+      await g.toResult('Trapped 1 out of 2.');
       assert.equal(await g.page.getByText('Your clipboard now holds').count(), 0, 'no false claim');
       await g.done();
     });
@@ -387,7 +406,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.button('This is a scam').click();
     await g.toResult('You got away.');
     assert.equal(g.downloads.length, 0, 'no file for those who get away');
-    assert.match(await g.page.locator('.result__time').textContent(), /before the page asked for anything unusual/);
+    assert.match(await g.page.locator('.report__note >> nth=0').textContent(), /before the page asked for anything unusual/);
     await g.done();
   });
 
@@ -408,6 +427,9 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       const small = await g.page.locator('main button:visible').evaluateAll((all) => all.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
       assert.deepEqual(small, []);
       await g.button('This is a scam').click();
+      await g.button('Open my result').waitFor();
+      await g.noOverflow();
+      await g.button('This is a scam').click();
       await g.page.locator('main.room').waitFor();
       await g.page.waitForTimeout(1000);
       await g.noOverflow();
@@ -422,9 +444,8 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.start();
     await g.reachTrap();
     await g.button('Allow').click();
-    await g.toResult('You got trapped.');
-    await g.button('Go to Level 2').click();
     await g.button('Open my result').click();
+    assert.equal(await g.page.locator('main.room').count(), 0, 'no scammer screen between the levels');
     await g.page.getByText('Malicious code detected').waitFor();
     assert.ok(await g.page.getByText(`${GIFT} is running in the background`).isVisible(), 'it names the file from level 1');
     await g.button('Update browser').click();
@@ -432,13 +453,18 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.toResult('You got trapped.');
     assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'browser-update.apk.jpg']);
     assert.deepEqual(await readFile(await g.downloads[1].path()), await readFile(new URL('../../img/update-complete.jpg', import.meta.url)));
-    assert.match(await g.page.locator('.result__lesson').textContent(), /A web page cannot scan your device/);
-    const lines = await notes(g.page);
+    assert.match(await g.page.locator('.report__lesson').textContent(), /A web page cannot scan your device/);
+    const lines = await notes(g.page, 2);
     assert.equal(lines[0], 'Victim is still on my page.');
     assert.equal(lines.at(-1), 'Victim tapped Update browser. Done.');
     assert.equal(await g.page.locator('.trust__bar .is-on').count(), 2);
+    const first = await notes(g.page, 1);
+    assert.equal(first.at(-1), 'Victim tapped Allow. Done.');
+    const times = await g.page.locator('.note time').allTextContents();
+    assert.deepEqual(times, [...times].sort(), 'one clock for the whole story');
+    assert.equal(await g.page.locator('.report').count(), 2);
     await g.noOverflow();
-    await g.button('Start from Level 1').click();
+    await g.button('Play again').click();
     await g.page.getByRole('checkbox', { name: 'I am not a robot' }).waitFor();
     await g.done();
   });
@@ -455,11 +481,11 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.button('Not now').click();
     await g.button('Add Shield').click();
     await g.toResult('You got trapped.');
-    assert.match(await g.page.locator('.result__time').textContent(), /Saying no to the update was right/);
+    assert.match(await g.page.locator('.report__note').textContent(), /Saying no to the update was right/);
     assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), ['browser-shield-setup.jpg']);
     assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL('../../img/shield-activated.jpg', import.meta.url)));
     assert.ok(await g.page.locator('.gift img').evaluate((img) => img.decode().then(() => img.naturalHeight === 1851)));
-    const lines = await notes(g.page);
+    const lines = await notes(g.page, 2);
     for (const line of ['Victim said no to the update.', 'Victim cancelled the Shield.', 'Victim added my Shield. Done.']) assert.ok(lines.includes(line), line);
     await g.done();
   });
@@ -469,17 +495,17 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
     await g.start();
     await g.reachTrap();
     await g.button('Block').click();
-    await g.toResult('You got trapped.');
-    await g.button('Go to Level 2').click();
     await g.button('Open my result').click();
     await g.button('Update browser').click();
     await g.toResult('You got trapped.');
     await g.button('Play again').click();
+    await g.button('This is a scam').click();
+    await g.page.getByText('We removed the check.').waitFor();
     await g.button('Open my result').click();
     await g.button('Not now').click();
     await g.button('Add Shield').click();
     await g.page.getByText('Downloading browser-shield.apk…').first().waitFor();
-    await g.toResult('You got trapped.');
+    await g.toResult('Trapped 1 out of 2.');
     assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'browser-update.apk.jpg', 'browser-shield.apk.jpg']);
     await g.done();
   });
@@ -512,7 +538,7 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       await g.noOverflow();
       await g.button('This is a scam').click();
       await g.toResult('You got away.');
-      assert.ok((await notes(g.page)).includes('Victim was leaving, so I said “Do not leave”.'));
+      assert.ok((await notes(g.page, 2)).includes('Victim was leaving, so I said “Do not leave”.'));
       await g.done();
     });
   }
