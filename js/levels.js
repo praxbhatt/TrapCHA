@@ -182,7 +182,7 @@ const LEVEL_2 = {
     laptop: {
       steps: updateSteps,
       tricks: ['timer', 'crowd', 'last'],
-      giveaway: 'A web page cannot look for viruses on your device. The warning was only text on the page.',
+      giveaway: 'Nothing was scanned. The warning was only text on the page.',
       endings: {
         update: updateEnding(GIFTS.updateLaptop, 'browser-update-setup', 'now I wait for them to open it',
           'In a real scam, this file would be a program that takes over once you open it. Here, it is only a funny picture, and your browser is as old as before.'),
@@ -196,7 +196,7 @@ const LEVEL_2 = {
     phone: {
       steps: updateSteps,
       tricks: ['timer', 'crowd', 'last'],
-      giveaway: 'A web page cannot look for viruses on your phone. The warning was only text on the page.',
+      giveaway: 'Nothing was scanned. The warning was only text on the page.',
       endings: {
         update: updateEnding(GIFTS.updatePhone, 'browser-update.apk', 'now I wait for them to install it',
           'In a real scam, this would be an app that can take over the phone once installed. Here, it is only a funny picture. Read its name to the end: browser-update.apk.jpg.'),

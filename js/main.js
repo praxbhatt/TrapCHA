@@ -5,7 +5,6 @@ import { copyDemoText } from './clipboard.js';
 import { h, icon, reducedMotion } from './dom.js';
 import { sendGift } from './gift.js';
 import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js';
-import { EVENT } from './recorder.js';
 import { createRoom } from './room.js';
 import { createRound, currentStep, isAsking } from './round.js';
 import { createSensor } from './sensor.js';
@@ -40,8 +39,17 @@ function aboutDevice(device) {
   return [device === 'phone' ? 'Your phone' : 'Your computer', language, time].filter(Boolean).join(' · ');
 }
 
-/** after: how the level before ended, so that the story can go on from there. */
-function playRound(level, after = null) {
+// The levels follow each other without a break, as one visit to one page.
+// The scammer's side opens once, after the last level.
+function playStory(level) {
+  playRound(level, null, []);
+}
+
+/**
+ * after   how the level before ended, so that the story can go on from there
+ * played  the finished rounds of this story
+ */
+function playRound(level, after, played) {
   cleanup();
   const device = pickDevice();
   const version = level.versions[device];
@@ -60,11 +68,12 @@ function playRound(level, after = null) {
     // Going along with the page means its first choice.
     if (step) takeStep(step.id, step.choices ? { choice: Object.keys(step.choices)[0] } : {});
   } }, 'Looks fine, continue');
+  const safe = h('p', { class: 'verdict__safe', role: 'status' }, icon('shield', 18), 'Safe simulation');
   const screen = h('main', { class: `trap trap--${device}` },
     h('h1', { class: 'sr-only' }, `Level ${level.number}: ${level.name}. Is this page real?`),
     view.el,
     h('div', { class: 'verdict' },
-      h('p', { class: 'verdict__safe' }, icon('shield', 18), 'Safe simulation'),
+      safe,
       h('div', { class: 'verdict__btns' }, scam, fine)));
 
   const sensor = createSensor({
@@ -121,8 +130,15 @@ function playRound(level, after = null) {
     const trapped = round.state.outcome === 'trapped';
     const picture = trapped ? endingOf(version, round.state.choice).gift : null;
     const gift = picture ? sendGift(picture) : null;
-    const hold = trapped ? TIMINGS.endHoldMs : 250;
-    const id = timers.set(() => openRoom({ device, level, after, events: round.events, size, gift, from: screen }), hold);
+    const rounds = [...played, {
+      device, level, events: round.events, size, gift, startedAt, offset: startedAt - (played[0]?.startedAt ?? startedAt),
+    }];
+    const following = nextLevel(level);
+    if (!trapped) safe.replaceChildren(icon('tick', 18), 'Safe simulation. Your call is saved.');
+    const id = timers.set(
+      () => (following ? playRound(following, round.state.outcome, rounds) : openRoom(rounds, screen)),
+      trapped ? TIMINGS.endHoldMs : TIMINGS.calledHoldMs,
+    );
     cleanup = () => timers.clear(id);
   }
 
@@ -134,15 +150,8 @@ function playRound(level, after = null) {
   view.el.querySelector('.is-next').focus({ preventScroll: true });
 }
 
-async function openRoom({ device, level, after, events, size, gift, from }) {
-  const following = nextLevel(level);
-  const outcome = events.at(-1).type === EVENT.SCAM ? 'escaped' : 'trapped';
-  const room = createRoom({
-    device, level, events, size, gift, timings: TIMINGS, timers,
-    onAgain: () => playRound(level, after),
-    onNext: following && (() => playRound(following, outcome)),
-    onRestart: () => playRound(LEVELS[0]),
-  });
+async function openRoom(rounds, from) {
+  const room = createRoom({ rounds, timings: TIMINGS, timers, onAgain: () => playStory(LEVELS[0]) });
   let gone = false;
   cleanup = () => {
     gone = true;
@@ -194,8 +203,8 @@ const startButton = document.getElementById('start-button');
 // Fetch the nine photos while the player reads the start screen.
 new Image().src = 'img/tiles.jpg';
 
-// #level-2 opens that level directly, for testing. Anything else starts the story.
+// #level-2 starts the story there, for testing. Anything else starts at the beginning.
 const firstLevel = () => LEVELS.find((l) => location.hash === `#level-${l.number}`) ?? LEVELS[0];
-startButton.addEventListener('click', () => playRound(firstLevel()));
+startButton.addEventListener('click', () => playStory(firstLevel()));
 startButton.disabled = false;
 startScreen.classList.add('is-ready');

@@ -26,7 +26,7 @@ const TRICK_EXTRA = {
   crowd: ' I made the number up.',
 };
 
-function describe(event, previous, tries, { story, state }) {
+function describe(event, previous, tries, { story, state, isLast }) {
   switch (event.type) {
     case EVENT.START:
       return story.start(event);
@@ -62,6 +62,7 @@ function describe(event, previous, tries, { story, state }) {
     case EVENT.TIMER_END:
       return { text: 'My timer hit zero. Nothing happened.', why: 'It was never connected to anything.' };
     case EVENT.SCAM:
+      if (!isLast) return { text: 'Victim called it a scam.', why: 'But my page is still open. So I change my story.' };
       return { text: 'Victim called it a scam. I lost them.', why: 'Once they stop and name it, I have nothing.' };
     default:
       return null;
@@ -72,8 +73,8 @@ function describe(event, previous, tries, { story, state }) {
  * Lines for the log. Each line carries the events it stands for, so the
  * replay screen can apply them with the same reduce() as the live game.
  */
-export function buildReplay(events, timings, level) {
-  const context = { story: STORY[level.id], state: { after: events[0]?.after ?? null } };
+export function buildReplay(events, timings, level, { isLast = true } = {}) {
+  const context = { isLast, story: STORY[level.id], state: { after: events[0]?.after ?? null } };
   const lines = [];
   let waiting = []; // events that have no line of their own
 

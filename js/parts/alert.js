@@ -8,12 +8,13 @@ import { busyStep, currentStep } from '../round.js';
 
 export function alertPart({ level, control, tricks, live }) {
   // --- the calm start: the result is one tap away ---
+  const readyTitle = h('h2', {}, '');
+  const readyLead = h('p', { class: 'check__lead' }, '');
   const open = control('open', h('button', { type: 'button', class: 'ready__btn' }, 'Open my result'));
   const status = h('p', { class: 'check__status', role: live ? 'status' : null });
   const card = h('section', { class: 'check ready', 'aria-label': 'Result page (simulated)' },
     h('span', { class: 'ready__tick' }, icon('tick', 30)),
-    h('h2', {}, 'You are verified'),
-    h('p', { class: 'check__lead' }, 'Your Semester 4 result is ready.'),
+    readyTitle, readyLead,
     open, h('span', { class: 'ready__bar' }, h('i')), status);
 
   // --- the warning ---
@@ -59,6 +60,10 @@ export function alertPart({ level, control, tricks, live }) {
       // After the last tap the box that was used stays, so the tap makes sense.
       const at = ended ? (state.choice === 'add' ? 'shield' : 'alert') : working ? null : now?.id;
 
+      // After "This is a scam" the page changes its tone. It does not give up.
+      const sorry = state.after === 'escaped';
+      readyTitle.textContent = sorry ? 'Sorry about that' : 'You are verified';
+      readyLead.textContent = sorry ? 'We removed the check. Your Semester 4 result is ready.' : 'Your Semester 4 result is ready.';
       cause.textContent = state.after === 'trapped'
         ? `${GIFTS.surprise.name} is running in the background`
         : 'An unsafe page was opened on this device';

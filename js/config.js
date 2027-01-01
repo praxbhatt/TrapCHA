@@ -25,18 +25,20 @@ export const TIMINGS = Object.freeze({
 
   // Scene changes
   clipboardWaitMs: 500, // stop waiting for the clipboard after this
-  endHoldMs: 1700, // the "download" is seen for this long before the flip
+  endHoldMs: 1700, // the "download" is seen for this long before the story goes on
+  calledHoldMs: 900, // the same after "This is a scam"
   flipMs: 900,
 
-  // Replay. Real gaps are squeezed between these two values.
+  // Replay. Real gaps are squeezed between these two values. Totals are per level.
   replayMinGapMs: 750,
   replayMaxGapMs: 1400,
-  replayMaxTotalMs: 13000,
+  replayMaxTotalMs: 11000,
   replayFloorGapMs: 450, // never faster than this at normal speed
   replayEndHoldMs: 1100,
-  aftermathGapMs: 700, // between the lines of the fake console
-  aftermathLoadMs: 1700, // the fake progress bar
-  aftermathHoldMs: 2000,
+  replayLevelGapMs: 1800, // the last picture of a level stays this long
+  consoleGapMs: 550, // between the lines of the fake console
+  consoleLoadMs: 1500, // the fake progress bar
+  consoleHoldMs: 1800,
 });
 
 // Adaptive rules: plain data, read from top to bottom.

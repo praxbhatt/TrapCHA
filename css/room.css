@@ -64,6 +64,10 @@
 .note span { display: block; font-size: 15px; color: var(--dim); }
 .note--trick time, .note--trick strong { color: var(--hot); }
 
+.notes__level { margin: 10px -14px 0; padding: 7px 14px; background: #2f2125; font-size: 14px; font-weight: 700; }
+.notes__level:first-child { margin-top: -4px; }
+.notes__level + .note { border-top: 0; }
+
 /* Trick cards */
 .deck ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .card { min-height: 54px; padding: 7px 9px; border: 1.5px dashed #6b4d53; border-radius: 12px; color: var(--dim); background: var(--wall); }
@@ -86,11 +90,8 @@
 .after__bar i { display: block; height: 100%; background: var(--hot); transform-origin: 0 50%; animation: load 1.6s cubic-bezier(.3, .1, .4, 1); }
 @keyframes load { from { transform: scaleX(0); } 35% { transform: scaleX(.3); } 60% { transform: scaleX(.72); } }
 .after p { margin-top: 14px; font: 14px/1.4 Archivo, system-ui, sans-serif; color: var(--dim); }
-.result__side .after { margin-bottom: 24px; padding: 16px; border: 1px solid var(--edge); border-radius: 14px; background: #0c0708; }
-.result__side .after li { padding: 0 0 0 20px; border: 0; }
 
-.gift { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center; margin: 0 0 24px; }
-.result__side .gift__picture { padding: 0; }
+.gift { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 16px; align-items: center; margin: 16px 0 4px; }
 .gift img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--edge); rotate: -2deg; }
 
 @media (min-width: 820px) {
@@ -106,17 +107,24 @@
 .room__safe { font-size: 14px; color: var(--dim); }
 
 /* Result */
+.result { display: grid; gap: 26px; animation: fade .5s; }
 .result__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.result { display: grid; gap: 22px; animation: fade .5s; }
-.result__title { font-size: clamp(42px, 8vw, 88px); font-weight: 850; font-stretch: 112%; letter-spacing: -.04em; line-height: .95; color: var(--hot); }
-.result__time { margin-top: 12px; max-width: 34em; text-wrap: pretty; }
-.result__lesson { margin: 18px 0 22px; font-size: clamp(21px, 2.3vw, 29px); font-weight: 700; line-height: 1.25; max-width: 24em; text-wrap: pretty; }
-.result__side h3 { font-size: 17px; margin-bottom: 6px; }
-.result__side h3:not(:first-child) { margin-top: 18px; }
-.result__side li { padding: 7px 0; border-top: 1px solid var(--edge); }
-.result__side p { color: var(--dim); }
-.result__side .result__credits { margin-top: 14px; font-size: 14px; }
-.result__side a { display: block; width: fit-content; padding: 10px 0; color: var(--text); }
+.result__title { font-size: clamp(42px, 8vw, 92px); font-weight: 850; font-stretch: 112%; letter-spacing: -.04em; line-height: .95; color: var(--hot); text-wrap: balance; }
+.result__sum { margin-top: 14px; max-width: 34em; text-wrap: pretty; }
+.result__lesson { margin: 18px 0 22px; font-size: clamp(21px, 2.3vw, 29px); font-weight: 700; line-height: 1.25; max-width: 27em; text-wrap: pretty; }
+.result__credits { margin-top: 12px; font-size: 14px; color: var(--dim); }
+.result__reports { display: grid; gap: 16px; }
+.report { padding: 18px 16px; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); }
+.report h3 { font-size: 20px; line-height: 1.25; }
+.report header strong { display: block; margin-top: 2px; color: var(--hot); }
+.report--away header strong { color: #9fe3cf; }
+.report__note { margin-top: 10px; }
+.report ul { margin-top: 14px; }
+.report li { padding: 8px 0; border-top: 1px solid var(--edge); }
+.report__lesson { margin-top: 10px; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.report__source { margin-top: 14px; color: var(--dim); }
+.report__source b { color: var(--text); }
+.report__source a { display: block; width: fit-content; padding: 10px 0; color: var(--text); }
 .is-finished .room__head { order: 1; padding-top: 18px; border-top: 1px solid var(--edge); }
 .is-finished .room__title { font-size: 24px; }
 .room.is-finished { background-image: none; }
@@ -143,7 +151,9 @@
   .is-finished .room__floor { grid-template-rows: auto 1fr; }
   .notes__log { height: max(220px, calc(100svh - 400px)); }
   .room__controls { grid-template-columns: repeat(2, 180px); justify-content: end; }
-  .result { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; padding: 20px 0 28px; }
+  .result { gap: 34px; padding: 20px 0 28px; }
+  .result__reports { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+  .report { padding: 22px 24px; }
 }
 @media (min-width: 820px) and (max-width: 1023px) {
   .room__floor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

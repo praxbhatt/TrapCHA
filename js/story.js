@@ -22,9 +22,11 @@ export const STORY = Object.freeze({
   'update-now': {
     last: 'Do not leave',
     readyAfter: 'open',
-    start: ({ after }) => (after === 'trapped'
-      ? { text: 'Victim is still on my page.', why: 'They fell for the check, so they trust this page a little more.' }
-      : { text: 'Victim is back on my page.', why: 'The check alone was not enough. This time I use fear.' }),
+    start: ({ after }) => {
+      if (after === 'trapped') return { text: 'Victim is still on my page.', why: 'They fell for the check, so they trust this page a little more.' };
+      if (after === 'escaped') return { text: 'I took the check away and said sorry.', why: 'They saw through it. An apology makes me look honest.' };
+      return { text: 'Victim opened my page.', why: 'I tell them that their result is ready.' };
+    },
     ready: ({ after }) => (after === 'trapped'
       ? { text: 'I showed a virus warning.', why: 'I named the file that I sent them myself. That makes it look true.' }
       : { text: 'I showed a virus warning.', why: 'I found nothing. I only wrote it on the page.' }),
