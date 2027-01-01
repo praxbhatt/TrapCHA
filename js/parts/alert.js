@@ -71,7 +71,7 @@ export function alertPart({ level, control, tricks, live }) {
         el.classList.toggle('is-trick', hurry);
       };
       say(warnText, 'Update your browser so that this site runs smoothly and nothing gets blocked.');
-      say(shieldText, 'If you do not want to update, raise the security of your browser instead. One step, no download.');
+      say(shieldText, 'If you do not want to update, raise the security of your browser instead. It is one small step.');
 
       warning.hidden = at !== 'alert';
       shield.hidden = at !== 'shield';

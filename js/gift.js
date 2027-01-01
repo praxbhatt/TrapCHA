@@ -22,6 +22,18 @@ export const GIFTS = Object.freeze({
     height: 1814,
     alt: 'The update picture: two cats, a dog and a goat. “Update complete. Your browser is exactly as old as it was before.”',
   }),
+  shieldPhone: Object.freeze({
+    url: 'img/shield-activated.jpg',
+    name: 'browser-shield.apk.jpg',
+    height: 1851,
+    alt: 'The shield picture: a sleeping dog, an owl, a bulldog and a ram. “Shield activated. It protects you from absolutely nothing.”',
+  }),
+  shieldLaptop: Object.freeze({
+    url: 'img/shield-activated.jpg',
+    name: 'browser-shield-setup.jpg',
+    height: 1851,
+    alt: 'The shield picture: a sleeping dog, an owl, a bulldog and a ram. “Shield activated. It protects you from absolutely nothing.”',
+  }),
 });
 
 const sent = new Set();

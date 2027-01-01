@@ -128,7 +128,7 @@ export function createRoom({ device, level, events, size, gift, timings, timers,
   const steps = escaped ? [] : ending.console.map((item) => ({ el: lineFor(item), ms: typeof item === 'string' ? timings.aftermathGapMs : timings.aftermathLoadMs }));
   const after = escaped ? null : h('section', { class: 'after', hidden: true, 'aria-label': 'What happened behind the page (simulated)' },
     h('h2', {}, 'Behind the page'), h('ol', { role: 'log' }, steps.map((x) => x.el)),
-    h('p', {}, gift === null ? 'Simulation. Nothing was added to your browser.'
+    h('p', {}, gift === null ? 'Simulation. No file was sent.'
       : gift === 'already' ? 'Simulation. No new file this time.'
       : 'Simulation, except for one thing: your browser was really sent this file. It is only a picture, and safe to open.'));
 

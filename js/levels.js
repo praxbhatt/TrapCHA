@@ -144,18 +144,18 @@ const updateSteps = [
   { id: 'alert', busyMs: 0, trap: true, choices: { update: 'end', later: 'shield' } },
   { id: 'shield', busyMs: 0, trap: true, choices: { add: 'end', cancel: 'alert' } },
 ];
-const shieldEnding = {
-  note: 'Saying no to the update was right. But the “safer” offer came from the same page. A real add-on like this could read every page you open. Here, nothing was added.',
-  chip: 'Browser Shield added',
-  gift: null,
+const shieldEnding = (gift, shownName) => ({
+  note: `Saying no to the update was right. But the “safer” offer came from the same page. A real add-on like this could read every page you open. Here, it is only a funny picture. Read its name to the end: ${gift.name}.`,
+  chip: `Downloading ${shownName}…`,
+  gift,
   console: [
     'they said no to the update',
     'so I offered a shield',
-    { load: 'Browser Shield' },
-    'my add-on can read every page they open',
+    { load: gift.name },
+    'a real one could read every page they open',
     'now I wait for them to log in somewhere',
   ],
-};
+});
 const updateEnding = (gift, shownName, opened, note) => ({
   note,
   chip: `Downloading ${shownName}…`,
@@ -186,7 +186,7 @@ const LEVEL_2 = {
       endings: {
         update: updateEnding(GIFTS.updateLaptop, 'browser-update-setup', 'now I wait for them to open it',
           'In a real scam, this file would be a program that takes over once you open it. Here, it is only a funny picture, and your browser is as old as before.'),
-        add: shieldEnding,
+        add: shieldEnding(GIFTS.shieldLaptop, 'browser-shield-setup'),
       },
       source: {
         text: 'Proofpoint describes hacked websites that show a fake browser update. Whoever clicks gets malware, not an update.',
@@ -200,7 +200,7 @@ const LEVEL_2 = {
       endings: {
         update: updateEnding(GIFTS.updatePhone, 'browser-update.apk', 'now I wait for them to install it',
           'In a real scam, this would be an app that can take over the phone once installed. Here, it is only a funny picture. Read its name to the end: browser-update.apk.jpg.'),
-        add: shieldEnding,
+        add: shieldEnding(GIFTS.shieldPhone, 'browser-shield.apk'),
       },
       source: {
         text: 'In December 2026, DomainTools described a fake browser update page that downloads an APK as soon as it opens. The app inside can watch the screen and read messages.',
