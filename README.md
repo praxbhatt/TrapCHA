@@ -13,9 +13,9 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 ## How it works
 
 1. **Start.** One button.
-2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Any answer passes, because the scammer never checks it.
-3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. On a phone: tap Allow on a simulated notification box. "This is a scam" and "Looks fine, continue" are always visible.
-4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. On a phone it ends with the fake messages that one tap on Allow could lead to.
+2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
+3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. On a phone: answer a simulated notification box. The page drew that box, so Allow and Block do the same thing. Only "This is a scam" gets the player out. "This is a scam" and "Looks fine, continue" are always visible.
+4. **The flip.** The scammer's control room replays your own timeline, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs and no file is downloaded.
 
 Everything that happens in a round is stored as one event in a timeline. The live screen and the replay are both drawn from those events by the same function, so the replay can only show what really happened.
 
@@ -78,7 +78,8 @@ npm test
 
 ## Limits
 
-- The notification trick is mostly an Android and computer scam. iPhones do not normally let a website ask this way.
+- The pretend download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
+- The Block button of a real browser prompt is safe. Only the box drawn by the page is not. The result screen says this too.
 - The automatic tests use Chromium only. Safari and Firefox are not tested.
 - "Leaving the tab" is tested with an imitated browser event.
 - The rules react to simple signals. They do not know why someone paused.
@@ -89,6 +90,7 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 ## Sources
 
 - ESET, 20 October 2026, [Fake CAPTCHA scam](https://www.eset.com/blog/en/home-topics/privacy-and-identity-protection/fake-captcha-scam-clickfix): being asked to click "allow" for notifications is listed as a sign of a fake CAPTCHA.
+- Netskope Threat Labs, [FakeCaptcha](https://threatlabs.netskope.com/library/malware/fakecaptcha): fake CAPTCHA pages trick people into enabling notifications or downloading malware.
 - Push Security, 6 November 2025, [The most advanced ClickFix yet?](https://pushsecurity.com/blog/the-most-advanced-clickfix-yet/): a real scam page used a countdown timer and a "users verified in the last hour" counter.
 - Microsoft, 2026 [Digital Defense Report](https://www.microsoft.com/en-us/security/security-insider/threat-landscape/2026-digital-defense-report): between February and early May 2026, Microsoft Defender observed ClickFix-style commands executed on more than 1.1 million devices.
 - Swiss NCSC, 7 August 2026, [Increase in compromised websites with fake CAPTCHAs](https://www.bacs.admin.ch/en/clickfix-en): more than 100,000 websites affected worldwide.
