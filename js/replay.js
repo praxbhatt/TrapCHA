@@ -3,9 +3,9 @@
 //   buildFacts()    events -> plain facts for the result
 //   createPlayer()  plays the lines: speed, skip
 
-import { EVENT } from './recorder.js?v=962a46407f';
-import { SIGNALS } from './config.js?v=962a46407f';
-import { STORY } from './story.js?v=962a46407f';
+import { EVENT } from './recorder.js?v=9410bfa09e';
+import { SIGNALS } from './config.js?v=9410bfa09e';
+import { STORY } from './story.js?v=9410bfa09e';
 
 export const clock = (ms) => {
   const s = Math.floor(ms / 1000);

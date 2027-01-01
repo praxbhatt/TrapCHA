@@ -81,7 +81,8 @@ h1:focus, h2:focus { outline: none; }
   letter-spacing: -.045em;
   line-height: .95;
 }
-.start__line { margin: 14px 0 20px; font-size: clamp(18px, 2vw, 22px); line-height: 1.35; max-width: 27em; text-wrap: pretty; }
+.start__line { margin: 14px 0 10px; font-size: clamp(18px, 2vw, 22px); line-height: 1.35; max-width: 27em; text-wrap: pretty; }
+.start__rule { margin-bottom: 18px; font-size: 16px; line-height: 1.4; max-width: 34em; text-wrap: pretty; }
 .btn--start {
   width: 100%;
   min-height: 72px;
@@ -114,7 +115,8 @@ h1:focus, h2:focus { outline: none; }
   .start__art { order: 2; height: 100svh; }
   .start__art img { width: min(34vw, 70svh); }
   .start h1 { font-size: 56px; }
-  .start__line { margin: 8px 0 12px; }
+  .start__line { margin: 8px 0 6px; }
+  .start__rule { margin-bottom: 10px; }
   .btn--start { min-height: 56px; }
   .start__safe { margin-top: 10px; }
 }

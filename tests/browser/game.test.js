@@ -322,21 +322,49 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.done();
   });
 
-  test('"Looks fine, continue" follows the page, but does not solve the images', async () => {
-    const g = await open(LAPTOP);
-    await g.start();
-    const go = async (id) => {
-      await g.step(id).waitFor();
-      await g.button('Looks fine, continue').click();
-    };
-    await go('tick');
-    await go('images');
-    await g.page.getByText('Try again. All images with a').waitFor();
-    for (const id of ['bike-orange', 'bike-teal', 'bike-street']) await g.tile(id).click();
-    for (const id of ['images', 'copy', 'run']) await go(id);
-    await g.toResult(`Trapped 1 out of ${levelsFrom(1)}.`);
-    await g.done();
+  test('the rule is told before the start, and on the trap there is one way out and no second way on', async () => {
+    for (const size of [PHONE, LAPTOP]) {
+      const g = await open(size);
+      assert.ok(await g.page.getByText('If something feels wrong, tap This is a scam.').isVisible());
+      await g.start();
+      assert.ok(await g.page.getByText('Something feels wrong?').isVisible());
+      assert.deepEqual(await g.page.locator('.verdict button').allTextContents(), ['This is a scam']);
+      await g.step('tick').click();
+      await g.step('images').click();
+      await g.page.getByText('Try again. All images with a').waitFor();
+      await g.done();
+    }
   });
+
+  for (const [name, viewport] of Object.entries({ phone: PHONE.viewport, 'short phone': { width: 360, height: 560 }, 'tall phone': { width: 412, height: 850 }, 'phone held sideways': { width: 740, height: 340 } })) {
+    test(`level 1, ${name}: the box is next to the words that ask for it, also with the timer and the crowd on`, async () => {
+      const g = await open({ viewport, isMobile: true, hasTouch: true });
+      await g.start();
+      await g.reachTrap();
+      const check = async () => {
+        await g.page.waitForTimeout(400);
+        const bad = await g.page.locator('main.trap :is(.check__intro, .permission__btn, .permission p, .trick, .verdict .btn)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
+          const box = el.getBoundingClientRect();
+          const at = (y) => el.contains(document.elementFromPoint(box.x + box.width / 2, y));
+          return !at(box.top + 3) || !at(box.bottom - 3) || box.right > innerWidth;
+        }).map((el) => el.textContent));
+        assert.deepEqual(bad, []);
+      };
+      assert.ok(await g.page.getByText('Images matched. Tap Allow to unlock your free year.').first().isVisible());
+      await check();
+      const gap = await g.page.evaluate(() => {
+        const [card, box] = ['.check', '.permission'].map((x) => document.querySelector(`main.trap ${x}`).getBoundingClientRect());
+        return Math.max(box.top - card.bottom, box.left - card.right);
+      });
+      assert.ok(gap >= 0 && gap < 30, `${gap}px apart`);
+      await g.page.getByText('people verified in the last hour').waitFor({ timeout: 13_000 });
+      await check();
+      await g.noOverflow();
+      await g.button('This is a scam').click();
+      await g.toResult('You got away.');
+      await g.done();
+    });
+  }
 
   test('keyboard only, with a real Ctrl+V: private clipboard text is never shown', async () => {
     const g = await open(LAPTOP, { permissions: ['clipboard-read', 'clipboard-write'] });
@@ -419,8 +447,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.step('copy').evaluate((el) => { for (let i = 0; i < 20; i += 1) el.click(); });
     await g.step('open_run').waitFor();
     await g.page.evaluate(() => {
-      const [scam, fine] = document.querySelectorAll('.verdict .btn');
-      for (let i = 0; i < 5; i += 1) { scam.click(); fine.click(); }
+      const scam = document.querySelector('.verdict .btn');
+      for (let i = 0; i < 5; i += 1) scam.click();
     });
     await g.toResult('You got away.');
     const lines = await notes(g.page);
@@ -450,7 +478,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.reachTrap();
       await g.step(width < 820 ? 'permission' : 'copy').waitFor();
       await g.noOverflow();
-      for (const el of [g.button('This is a scam'), g.button('Looks fine, continue'), g.page.getByText('Safe simulation', { exact: true })]) {
+      for (const el of [g.button('This is a scam'), g.page.getByText('Something feels wrong?'), g.page.getByText('Safe simulation', { exact: true })]) {
         const box = await el.boundingBox();
         assert.ok(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height);
       }
@@ -604,8 +632,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.button('Get code').click();
       assert.ok(await g.page.getByText('Enter your mobile number first.').isVisible(), 'an empty number is refused');
       const number = g.page.getByLabel('Mobile number', { exact: true });
-      await g.button('Looks fine, continue').click();
-      assert.ok(await number.isEditable(), 'also by the other button');
+      assert.ok(await number.isEditable());
       await g.page.getByLabel('Country').selectOption('Nepal +977');
       await number.fill('any-text-1');
       await number.press('Enter');
@@ -615,10 +642,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       assert.equal(await number.isEditable(), false);
       const message = g.page.getByRole('button', { name: /Link a new device\? Tap to enter the code\./ });
       assert.equal(await message.isVisible(), false, 'the message needs a moment');
-      await g.button('Looks fine, continue').click();
-      assert.ok(await g.page.getByText('Wait for the message from your chat app.').isVisible());
       await message.waitFor();
-      assert.equal(await g.page.getByText('Wait for the message from your chat app.').count(), 0);
       assert.equal(await g.page.evaluate(() => window.buzzes), 1);
       assert.equal(await g.page.title(), '(1) New message');
       await g.button('Change').click();
@@ -730,8 +754,6 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
         };
         const g = await open(size, { at: '?level=4', init });
         await g.start();
-        await g.button('Looks fine, continue').click();
-        assert.ok(await g.page.getByText('Choose Photo ID or Selfie only.').isVisible(), 'not without a photo');
         // One tap opens the real picker of the browser. Waiting in it is not a pause.
         const picker = g.page.waitForEvent('filechooser');
         await g.page.getByLabel(label).click();

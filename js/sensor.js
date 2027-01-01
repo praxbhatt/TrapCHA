@@ -1,7 +1,7 @@
 // Watches the player, only inside this page, and turns what it sees into signals.
 // It never reads what was typed, pasted or held on the clipboard.
 
-import { SIGNALS } from './config.js?v=962a46407f';
+import { SIGNALS } from './config.js?v=9410bfa09e';
 
 export function createSensor({ doc, timings, now, timers, onSignal }) {
   let idleId = null;

@@ -6,8 +6,8 @@
 // keeps or sends the photo. The page learns only whether a field is empty, and
 // empties it when the story goes on.
 
-import { h, icon } from '../dom.js?v=962a46407f';
-import { put, sitePage } from './site.js?v=962a46407f';
+import { h, icon } from '../dom.js?v=9410bfa09e';
+import { put, sitePage } from './site.js?v=9410bfa09e';
 
 export function provePart({ level, timings, control, tricks, onPick, live }) {
   const button = (step, choice, text) => control(step, h('button', { type: 'button', class: 'alert__btn' }, text), choice);
@@ -33,8 +33,7 @@ export function provePart({ level, timings, control, tricks, onPick, live }) {
   };
   const cardPhoto = way('sendId', 'Photo ID', 'Any card with your photo', 'card', null);
   const selfie = way('sendSelfie', 'Selfie only', 'No document needed', 'face', 'user');
-  const wayHint = hintLine();
-  const ways = h('div', { class: 'ways' }, cardPhoto.el, selfie.el, wayHint,
+  const ways = h('div', { class: 'ways' }, cardPhoto.el, selfie.el,
     control('prove', h('button', { type: 'button', class: 'phone__change' }, 'No photo? Type your ID number'), 'type'));
 
   // --- for those without a photo, and for browsers that open no picker ---
@@ -64,9 +63,9 @@ export function provePart({ level, timings, control, tricks, onPick, live }) {
     /** True when nothing was given yet. */
     refuses(step, choice) {
       const missing = (field) => !field.validity.valid;
-      if (step === 'prove' && choice === 'sendId' && missing(cardPhoto.field)) put(wayHint, 'Choose Photo ID or Selfie only.');
-      else if (step === 'typed' && choice === 'sendNumber' && missing(cardNumber)) put(numberHint, 'Type your ID number first.');
-      else return false;
+      // The two photo buttons are hidden: only a chosen photo presses them.
+      if (step !== 'typed' || choice !== 'sendNumber' || !missing(cardNumber)) return false;
+      put(numberHint, 'Type your ID number first.');
       return true;
     },
 
@@ -93,7 +92,7 @@ export function provePart({ level, timings, control, tricks, onPick, live }) {
       tricks.hidden = done;
       page.dataset.at = at;
       sayAbout(state.about);
-      if (moved) [wayHint, numberHint].forEach((el) => put(el, ''));
+      if (moved) put(numberHint, '');
       if (state.outcome === 'escaped') empty();
 
       return before && !state.outcome && moved ? (at === 'typed' ? cardNumber : title) : null;

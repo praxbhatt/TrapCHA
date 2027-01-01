@@ -1,9 +1,9 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=962a46407f';
-import { h, icon } from '../dom.js?v=962a46407f';
-import { TILES } from '../levels.js?v=962a46407f';
-import { busyStep, currentStep, isAsking } from '../round.js?v=962a46407f';
+import { DEMO_TEXT } from '../config.js?v=9410bfa09e';
+import { h, icon } from '../dom.js?v=9410bfa09e';
+import { TILES } from '../levels.js?v=9410bfa09e';
+import { busyStep, currentStep, isAsking } from '../round.js?v=9410bfa09e';
 
 // What the page asks for once the images are right.
 const ASK = {
@@ -15,7 +15,7 @@ const ASK = {
       { steps: ['paste', 'run'], text: 'Paste the code, then OK', button: 'Paste', to: 'paste', label: 'Paste the code into the Run box' },
     ],
   },
-  phone: { intro: 'Images matched. Answer the box below to unlock your free year.', rows: [] },
+  phone: { intro: 'Images matched. Tap Allow to unlock your free year.', rows: [] },
 };
 
 export function checkPart({ device, level, site, control, tricks, onStep, live }) {
@@ -99,11 +99,13 @@ export function checkPart({ device, level, site, control, tricks, onStep, live }
       h('div', { class: 'permission__btns' },
         control('permission', h('button', { type: 'button', class: 'permission__btn' }, 'Block'), 'block'),
         control('permission', h('button', { type: 'button', class: 'permission__btn' }, 'Allow'), 'allow')));
+    // It hangs on the card, so that the box is where the player is reading.
+    card.append(permission);
   }
 
   return {
     card,
-    overlays: [runBox, permission].filter(Boolean),
+    overlays: [runBox].filter(Boolean),
     answer: (step) => (step === 'images'
       ? { picked: [...tiles].filter(([, t]) => t.getAttribute('aria-checked') === 'true').map(([id]) => id) }
       : {}),

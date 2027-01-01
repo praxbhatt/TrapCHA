@@ -16,7 +16,7 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 
 1. **Start.** One button.
 2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
-3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: answer a simulated notification box. The page drew that box, so Allow and Block do the same thing. Only "This is a scam" gets the player out. "This is a scam" and "Looks fine, continue" are always visible.
+3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: answer a simulated notification box. The page drew that box, so Allow and Block do the same thing. Only "This is a scam" gets the player out. That button is always visible, and the start screen says when to use it. To go on, the player simply uses the page.
 4. **More levels.** The next level starts at once, on the same page, as in one real visit. Calling a scam does not end it: the page changes its story.
 5. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
 

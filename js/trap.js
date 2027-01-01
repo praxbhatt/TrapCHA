@@ -5,15 +5,15 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=962a46407f';
-import { endingOf } from './levels.js?v=962a46407f';
-import { activatePart } from './parts/activate.js?v=962a46407f';
-import { provePart } from './parts/prove.js?v=962a46407f';
-import { queuePart } from './parts/queue.js?v=962a46407f';
-import { aiPart } from './parts/ai.js?v=962a46407f';
-import { checkPart } from './parts/check.js?v=962a46407f';
-import { clock } from './replay.js?v=962a46407f';
-import { currentStep } from './round.js?v=962a46407f';
+import { h, icon } from './dom.js?v=9410bfa09e';
+import { endingOf } from './levels.js?v=9410bfa09e';
+import { activatePart } from './parts/activate.js?v=9410bfa09e';
+import { provePart } from './parts/prove.js?v=9410bfa09e';
+import { queuePart } from './parts/queue.js?v=9410bfa09e';
+import { aiPart } from './parts/ai.js?v=9410bfa09e';
+import { checkPart } from './parts/check.js?v=9410bfa09e';
+import { clock } from './replay.js?v=9410bfa09e';
+import { currentStep } from './round.js?v=9410bfa09e';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };

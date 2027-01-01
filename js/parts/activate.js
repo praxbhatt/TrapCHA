@@ -8,9 +8,9 @@
 // is the same field, locked. The browser says only "empty" or "does not match our
 // made-up code".
 
-import { buzz, unread } from '../alerts.js?v=962a46407f';
-import { h, icon } from '../dom.js?v=962a46407f';
-import { put, sitePage } from './site.js?v=962a46407f';
+import { buzz, unread } from '../alerts.js?v=9410bfa09e';
+import { h, icon } from '../dom.js?v=9410bfa09e';
+import { put, sitePage } from './site.js?v=9410bfa09e';
 
 const LINK_CODE = '48291375';
 const COUNTRIES = ['India +91', 'Nepal +977', 'Bangladesh +880', 'Sri Lanka +94', 'UAE +971', 'Singapore +65', 'United Kingdom +44', 'United States +1'];
@@ -77,10 +77,6 @@ export function activatePart({ level, timings, control, tricks, live }) {
 
     /** True when the page sends the player back to a field. */
     refuses(step, choice) {
-      if (step === 'open' && choice === 'open' && message.hidden) {
-        put(pageHint, 'Wait for the message from your chat app.');
-        return true;
-      }
       const need = step === 'number' ? [number, pageHint, 'Enter your mobile number first.']
         : step === 'link' && choice === 'send' ? [field, appHint, 'Wrong code. Check it on the other device.'] : null;
       if (!need || need[0].validity.valid) return false;
@@ -151,7 +147,6 @@ export function activatePart({ level, timings, control, tricks, live }) {
       if (!live || state.outcome || state.busy || at !== 'open') return;
       if (t - sentAt < timings.messageDelayMs || !message.hidden) return;
       arrive(true);
-      put(pageHint, '');
     },
   };
 }
