@@ -82,6 +82,10 @@
 .result__side .after { margin-bottom: 24px; padding: 16px; border: 1px solid var(--edge); border-radius: 14px; background: #0c0708; }
 .result__side .after li { padding: 0 0 0 20px; border: 0; }
 
+.gift { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 16px; align-items: center; margin: 0 0 24px; }
+.result__side .gift__picture { padding: 0; }
+.gift img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--edge); rotate: -2deg; }
+
 @media (min-width: 820px) {
   .room__floor .after { padding: 32px 48px; }
   .room__floor .after h2 { font-size: 26px; }

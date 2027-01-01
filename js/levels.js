@@ -2,6 +2,8 @@
 //   busyMs  how long the page pretends to work after the step
 //   trap    the step that asks for something unsafe. Tricks are used only here.
 
+import { GIFT_NAME } from './gift.js';
+
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
   return Object.freeze(o);
@@ -65,7 +67,7 @@ export const LEVELS = freeze([
         aftermath: [
           'OK pressed, my pasted text is running',
           'it fetches a file in the background',
-          { file: 'verify_update.demo' },
+          { file: GIFT_NAME },
           'file saved',
           'file started, the victim sees nothing',
         ],
@@ -79,12 +81,12 @@ export const LEVELS = freeze([
         // Only one unsafe step, so there is nothing to skip.
         tricks: ['timer', 'crowd', 'last'],
         giveaway: 'Choosing images is normal. A permission box is not part of any human check.',
-        trappedNote: 'In a real scam, that tap could start a download. The file does its harm once it is opened. Here, nothing was downloaded.',
+        trappedNote: 'In a real scam, that tap could start a download. The file does its harm once it is opened. Here, the file is only a funny picture.',
         blockedNote: 'You tapped Block, but the page itself drew that box, so both buttons did the same thing. The Block button of your own browser is safe. On a page like this, close the page.',
         aftermath: [
           'tap received: {button}',
           'I drew that box, both buttons are mine',
-          { file: 'verify_update.demo' },
+          { file: GIFT_NAME },
           'file saved in Downloads',
           'now I wait for them to open it',
         ],

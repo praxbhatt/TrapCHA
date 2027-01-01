@@ -2,7 +2,7 @@
 <html lang="en" data-side="player">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>TrapCHA: spot the fake CAPTCHA</title>
@@ -26,7 +26,7 @@
         <h1>TrapCHA</h1>
         <p class="start__line">Some CAPTCHAs are traps. Play one round, then see it from the scammer’s side.</p>
         <button id="start-button" class="btn btn--start" type="button" disabled>Start</button>
-        <p class="start__safe">This is a safe simulation. Nothing is installed and nothing you do leaves this page.</p>
+        <p class="start__safe">This is a safe simulation. Nothing is installed and nothing you do leaves this page. You may get one funny picture to keep.</p>
         <noscript><p class="start__safe">This game needs JavaScript. Please switch it on and reload.</p></noscript>
       </div>
     </main>

@@ -136,9 +136,9 @@ export function createTrapView({ device, timings, onStep = () => {}, live = true
     el = h('div', { class: 'scene scene--phone' }, h('div', { class: 'addr' }, SITE), portal, permission);
   }
 
-  // Only a drawing. Nothing is ever downloaded.
-  const download = h('div', { class: 'download', hidden: true }, icon('download', 20),
-    h('span', {}, 'Downloading file…', h('i', {})), h('span', { class: 'sim' }, 'simulated'));
+  // Only a drawing. The one real file is sent by js/gift.js.
+  const download = h('div', { class: 'download', hidden: true }, icon('arrow', 20),
+    h('span', {}, 'Downloading file…', h('i', {})));
   el.append(download);
 
   if (!live) {

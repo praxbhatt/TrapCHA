@@ -3,6 +3,7 @@
 import { RULES, SIGNALS, TIMINGS } from './config.js';
 import { copyDemoText } from './clipboard.js';
 import { h, icon, reducedMotion } from './dom.js';
+import { sendGift } from './gift.js';
 import { getLevel, shuffleTiles } from './levels.js';
 import { createRoom } from './room.js';
 import { createRound, currentStep, isAsking } from './round.js';
@@ -107,8 +108,10 @@ function playRound() {
     const size = { width: view.el.offsetWidth, height: view.el.offsetHeight };
     scam.setAttribute('aria-disabled', 'true');
     fine.setAttribute('aria-disabled', 'true');
-    const hold = round.state.outcome === 'trapped' ? TIMINGS.endHoldMs : 250;
-    const id = timers.set(() => openRoom({ device, level, events: round.events, size, from: screen }), hold);
+    const trapped = round.state.outcome === 'trapped';
+    const gift = trapped ? sendGift() : null;
+    const hold = trapped ? TIMINGS.endHoldMs : 250;
+    const id = timers.set(() => openRoom({ device, level, events: round.events, size, gift, from: screen }), hold);
     cleanup = () => timers.clear(id);
   }
 
@@ -120,8 +123,8 @@ function playRound() {
   view.el.querySelector('.check__box').focus({ preventScroll: true });
 }
 
-async function openRoom({ device, level, events, size, from }) {
-  const room = createRoom({ device, level, events, size, timings: TIMINGS, timers, onAgain: playRound });
+async function openRoom({ device, level, events, size, gift, from }) {
+  const room = createRoom({ device, level, events, size, gift, timings: TIMINGS, timers, onAgain: playRound });
   let gone = false;
   cleanup = () => {
     gone = true;

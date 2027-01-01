@@ -137,7 +137,6 @@ kbd { display: inline-block; min-width: 30px; padding: 2px 7px; border-radius: 6
 .download { position: absolute; inset: 8px 12px auto; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px #0f2b2760; animation: drop .3s ease-out; }
 .download > span:first-of-type { flex: 1; }
 .download i { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: #8fe0cf; transform-origin: 0 50%; animation: load 1.6s linear; }
-.download .sim { background: #fff; color: var(--ink); }
 .scene--laptop .download { inset: auto 24px 56px auto; width: 330px; }
 
 /* Nine images */

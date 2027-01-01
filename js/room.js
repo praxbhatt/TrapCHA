@@ -2,6 +2,7 @@
 
 import { h, icon } from './dom.js';
 import { LESSON, RULES } from './config.js';
+import { GIFT_NAME, GIFT_URL } from './gift.js';
 import { TILES } from './levels.js';
 import { EVENT } from './recorder.js';
 import { buildFacts, buildReplay, clock, createPlayer } from './replay.js';
@@ -26,7 +27,7 @@ const moodOf = (line, state) => {
   return MOOD[line.kind] ?? 'On my page';
 };
 
-export function createRoom({ device, level, events, size, timings, timers, onAgain }) {
+export function createRoom({ device, level, events, size, gift, timings, timers, onAgain }) {
   const version = level.versions[device];
   const lines = buildReplay(events, timings);
   const escaped = events.at(-1)?.type === EVENT.SCAM;
@@ -101,6 +102,10 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
       h('p', { class: 'result__lesson' }, LESSON),
       h('button', { type: 'button', class: 'btn btn--main', onclick: onAgain }, icon('again', 22), 'Play again')),
     h('div', { class: 'result__side' },
+      escaped ? null : h('figure', { class: 'gift' },
+        h('a', { href: GIFT_URL, download: GIFT_NAME, class: 'gift__picture' },
+          h('img', { src: GIFT_URL, width: 1080, height: 1777, alt: 'The surprise picture: a cat, a dog, a sheep and an owl. “Thanks for using our website. You got something to learn today.”' })),
+        h('figcaption', {}, 'The file from the scammer. No file on your device? Tap the picture to save it.')),
       h('h3', {}, 'In your round'),
       h('ul', {}, buildFacts(events).map((f) => h('li', {}, f)),
         escaped ? null : h('li', {}, version.giveaway),
@@ -117,7 +122,9 @@ export function createRoom({ device, level, events, size, timings, timers, onAga
   const steps = escaped ? [] : version.aftermath.map((item) => ({ el: lineFor(item), ms: typeof item === 'string' ? timings.aftermathGapMs : timings.aftermathLoadMs }));
   const after = escaped ? null : h('section', { class: 'after', hidden: true, 'aria-label': 'What happened behind the page (simulated)' },
     h('h2', {}, 'Behind the page'), h('ol', { role: 'log' }, steps.map((x) => x.el)),
-    h('p', {}, 'Simulation. No file was downloaded.'));
+    h('p', {}, gift === 'already'
+      ? 'Simulation. No new file this time.'
+      : 'Simulation, except for one thing: your browser was really sent this file. It is only a picture, and safe to open.'));
 
   const title = h('h1', { class: 'room__title', tabindex: '-1' }, 'The scammer’s side');
   const el = h('main', { class: `room room--${device}` },
