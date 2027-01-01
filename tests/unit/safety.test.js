@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { copyDemoText } from '../../js/clipboard.js';
-import { GIFT_URL } from '../../js/gift.js';
+import { GIFTS } from '../../js/gift.js';
 import { DEMO_TEXT, LESSON } from '../../js/config.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
-const site = ['index.html', ...['js', 'css'].flatMap((d) => readdirSync(new URL(d, root)).map((f) => `${d}/${f}`))];
+const site = ['index.html', ...['js', 'js/parts', 'css'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.includes('.')).map((f) => `${d}/${f}`))];
 
 test('the copied text is the harmless demo text', () => assert.equal(DEMO_TEXT, 'TRAPCHA-DEMO-TEXT'));
 
@@ -21,8 +21,9 @@ test('the site has no network calls, clipboard reads, storage, HTML injection or
 });
 
 test('no real company is named on the trap screens', () => {
-  for (const file of ['js/trap.js', 'js/levels.js', 'index.html']) {
-    assert.doesNotMatch(read(file), /google|cloudflare|microsoft|windows|recaptcha|turnstile|apple|android/i, file);
+  for (const file of ['js/trap.js', 'js/parts/check.js', 'js/parts/alert.js', 'js/levels.js', 'index.html']) {
+    // Links to the sources are only shown on the result screen.
+    assert.doesNotMatch(read(file).replace(/^\s*href: .*$/gm, ''), /google|cloudflare|microsoft|windows|recaptcha|turnstile|apple|android/i, file);
   }
 });
 
@@ -34,13 +35,16 @@ test('every file the site loads is its own, by relative path', () => {
   }
 });
 
-test('the only file ever sent is one plain JPEG picture', () => {
+test('the only files ever sent are plain JPEG pictures, and their names end that way', () => {
   for (const file of site.filter((f) => f.endsWith('.js') && !/gift|room/.test(f))) assert.doesNotMatch(read(file), /\.download\b|download:/, file);
-  assert.match(GIFT_URL, /^img\/[a-z-]+\.jpg$/);
-  const bytes = readFileSync(new URL(GIFT_URL, root));
-  assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], 'starts like a JPEG');
-  assert.deepEqual([...bytes.subarray(-2)], [0xff, 0xd9], 'and nothing is hidden after its end');
-  assert.ok(bytes.length < 500_000);
+  for (const gift of Object.values(GIFTS)) {
+    assert.match(gift.url, /^img\/[a-z-]+\.jpg$/);
+    assert.match(gift.name, /\.jpg$/);
+    const bytes = readFileSync(new URL(gift.url, root));
+    assert.deepEqual([...bytes.subarray(0, 3)], [0xff, 0xd8, 0xff], 'starts like a JPEG');
+    assert.deepEqual([...bytes.subarray(-2)], [0xff, 0xd9], 'and nothing is hidden after its end');
+    assert.ok(bytes.length < 500_000);
+  }
 });
 
 test('the security policy is strict', () => {

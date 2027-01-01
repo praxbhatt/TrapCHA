@@ -11,6 +11,7 @@ const PHONE = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch:
 const LAPTOP = { viewport: { width: 1366, height: 625 } };
 const OK_TEXT = 'TRAPCHA-DEMO-TEXT';
 const GIFT = 'surprise-from-the-scammer.jpg';
+const FILES = [GIFT, 'browser-update.apk.jpg', 'browser-update-setup.jpg'];
 
 let browser;
 let server;
@@ -23,7 +24,7 @@ after(async () => {
 });
 
 // Opens the site and watches for anything it should never do.
-async function open(options, { init, permissions } = {}) {
+async function open(options, { init, permissions, at = '' } = {}) {
   const context = await browser.newContext({ ...options, permissions });
   if (init) await context.addInitScript(init);
   const page = await context.newPage();
@@ -34,14 +35,14 @@ async function open(options, { init, permissions } = {}) {
   page.on('dialog', (d) => problems.push(`dialog: ${d.message()}`));
   page.on('download', (d) => {
     downloads.push(d);
-    if (d.suggestedFilename() !== GIFT || downloads.length > 1) problems.push(`download: ${d.suggestedFilename()}`);
+    if (!FILES.includes(d.suggestedFilename()) || new Set(downloads.map((x) => x.suggestedFilename())).size < downloads.length) problems.push(`download: ${d.suggestedFilename()}`);
   });
   page.on('popup', () => problems.push('popup'));
   context.on('request', (r) => {
     if (!r.url().startsWith(server.url)) problems.push(`outside request: ${r.url()}`);
     if (r.method() !== 'GET') problems.push(`sent data: ${r.method()} ${r.url()}`);
   });
-  await page.goto(server.url);
+  await page.goto(server.url + at);
   return {
     page,
     downloads,
@@ -410,6 +411,87 @@ describe('TrapCHA in a browser', { concurrency: 6 }, () => {
       await g.page.locator('main.room').waitFor();
       await g.page.waitForTimeout(1000);
       await g.noOverflow();
+      await g.done();
+    });
+  }
+
+  // ----- Level 2 -----
+
+  test('phone, the whole story: trapped in level 1, then in level 2 by the fake update', async () => {
+    const g = await open(PHONE);
+    await g.start();
+    await g.reachTrap();
+    await g.button('Allow').click();
+    await g.toResult('You got trapped.');
+    await g.button('Go to Level 2').click();
+    await g.button('Open my result').click();
+    await g.page.getByText('Malicious code detected').waitFor();
+    assert.ok(await g.page.getByText(`${GIFT} is running in the background`).isVisible(), 'it names the file from level 1');
+    await g.button('Update browser').click();
+    await g.page.getByText('Downloading browser-update.apk…').first().waitFor();
+    await g.toResult('You got trapped.');
+    assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'browser-update.apk.jpg']);
+    assert.deepEqual(await readFile(await g.downloads[1].path()), await readFile(new URL('../../img/update-complete.jpg', import.meta.url)));
+    assert.match(await g.page.locator('.result__lesson').textContent(), /A web page cannot scan your device/);
+    const lines = await notes(g.page);
+    assert.equal(lines[0], 'Victim is still on my page.');
+    assert.equal(lines.at(-1), 'Victim tapped Update browser. Done.');
+    assert.equal(await g.page.locator('.trust__bar .is-on').count(), 2);
+    await g.noOverflow();
+    await g.button('Start from Level 1').click();
+    await g.page.getByRole('checkbox', { name: 'I am not a robot' }).waitFor();
+    await g.done();
+  });
+
+  test('laptop: no to the update, round the circle, then the Shield; nothing is sent', async () => {
+    const g = await open(LAPTOP, { at: '#level-2' });
+    await g.start();
+    await g.button('Open my result').click();
+    await g.button('Not now').click();
+    await g.page.getByText('No update? No problem.').waitFor();
+    await g.button('Cancel').click();
+    await g.page.getByText('Malicious code detected').waitFor();
+    assert.ok(await g.page.getByText('An unsafe page was opened on this device').isVisible());
+    await g.button('Not now').click();
+    await g.button('Add Shield').click();
+    await g.toResult('You got trapped.');
+    assert.match(await g.page.locator('.result__time').textContent(), /Saying no to the update was right/);
+    assert.equal(g.downloads.length, 0);
+    assert.equal(await g.page.locator('.gift').count(), 0);
+    const lines = await notes(g.page);
+    for (const line of ['Victim said no to the update.', 'Victim cancelled the Shield.', 'Victim added my Shield. Done.']) assert.ok(lines.includes(line), line);
+    await g.done();
+  });
+
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP, 'short phone': { ...PHONE, viewport: { width: 360, height: 560 } } })) {
+    test(`level 2, ${name}: everything fits on both boxes with all tricks on, then the player escapes`, async () => {
+      const g = await open(size, { at: '#level-2' });
+      await g.start();
+      await g.button('Open my result').click();
+      await g.page.getByText('people updated in the last hour').waitFor({ timeout: 13_000 });
+      await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
+      const fits = async (title) => {
+        await g.page.getByText(title).waitFor();
+        await g.page.waitForTimeout(400);
+        const bad = await g.page.locator('.alert:visible').evaluate((box) => {
+          const out = [...box.querySelectorAll('h2, li, p, button, .trick, .sim')].filter((el) => {
+            const r = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            return r.height > 0 && (r.top < 0 || !box.contains(hit));
+          });
+          return out.map((el) => el.textContent);
+        });
+        assert.deepEqual(bad, [], title);
+        for (const el of await g.page.locator('.alert:visible button').all()) assert.ok((await el.boundingBox()).height >= 44);
+      };
+      await fits('Malicious code detected');
+      assert.ok(await g.page.getByText('Do not leave. The code is still running.').first().isVisible());
+      await g.button('Not now').click();
+      await fits('No update? No problem.');
+      await g.noOverflow();
+      await g.button('This is a scam').click();
+      await g.toResult('You got away.');
+      assert.ok((await notes(g.page)).includes('Victim was leaving, so I said “Do not leave”.'));
       await g.done();
     });
   }

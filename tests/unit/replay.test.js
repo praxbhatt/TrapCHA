@@ -4,6 +4,7 @@ import { TIMINGS } from '../../js/config.js';
 import { gradeImages, LEVELS, shuffleTiles, TILES } from '../../js/levels.js';
 import { buildFacts, buildReplay, clock, createPlayer } from '../../js/replay.js';
 import { initialState, reduce } from '../../js/round.js';
+import { STORY } from '../../js/story.js';
 import { fakeTime } from './helpers.js';
 
 const trick = (name, count, t) => [
@@ -34,14 +35,14 @@ test('clock text', () => {
 });
 
 test('a pause and its trick share one line, with the reason', () => {
-  const line = buildReplay(TRAPPED, TIMINGS)[4];
+  const line = buildReplay(TRAPPED, TIMINGS, LEVELS[0])[4];
   assert.equal(line.clock, '00:11');
   assert.equal(line.text, 'Victim paused, so I started the timer.');
   assert.match(line.why, /Because\./);
 });
 
 test('the lines carry every event exactly once, so the replay ends like the round', () => {
-  const lines = buildReplay(TRAPPED, TIMINGS);
+  const lines = buildReplay(TRAPPED, TIMINGS, LEVELS[0]);
   assert.deepEqual(lines.flatMap((l) => l.events), TRAPPED);
   const end = lines.flatMap((l) => l.events).reduce(reduce, initialState(LEVELS[0].versions.laptop));
   assert.equal(end.outcome, 'trapped');
@@ -51,24 +52,51 @@ test('each signal has its own words', () => {
   const texts = buildReplay([...TRAPPED.slice(0, -1),
     { type: 'signal', signal: 'leave', how: 'tab', t: 17_000 },
     { type: 'trick', trick: 'last', signal: 'leave', count: 1, reason: 'Because.', t: 17_000 },
-    { type: 'scam', t: 18_000 }], TIMINGS).map((l) => l.text);
+    { type: 'scam', t: 18_000 }], TIMINGS, LEVELS[0]).map((l) => l.text);
   assert.ok(texts.includes('Victim tapped in 0.4\u00a0s, so I jumped to the last step.'));
   assert.ok(texts.includes('Victim was leaving, so I said “Only one step left”.'));
 });
 
 test('wrong tries in a row become one line', () => {
-  const texts = buildReplay(TRAPPED, TIMINGS).map((l) => l.text);
+  const texts = buildReplay(TRAPPED, TIMINGS, LEVELS[0]).map((l) => l.text);
   assert.deepEqual(texts.slice(0, 4), ['Victim opened my page.', 'Victim ticked my box.', 'Victim got the images wrong 2 times.', 'Victim picked the right images.']);
-  const once = buildReplay([...TRAPPED.slice(0, 5), { type: 'scam', t: 9000 }], TIMINGS).map((l) => l.text);
+  const once = buildReplay([...TRAPPED.slice(0, 5), { type: 'scam', t: 9000 }], TIMINGS, LEVELS[0]).map((l) => l.text);
   assert.equal(once[2], 'Victim got the images wrong.');
 });
 
 test('Allow and Block have their own line', () => {
-  const end = (button) => buildReplay([{ type: 'start', t: 0 }, { type: 'step', step: 'permission', button, t: 9 }], TIMINGS).at(-1);
+  const end = (choice) => buildReplay([{ type: 'start', t: 0 }, { type: 'step', step: 'permission', choice, t: 9 }], TIMINGS, LEVELS[0]).at(-1);
   assert.equal(end('allow').text, 'Victim tapped Allow. Done.');
   assert.equal(end('block').text, 'Victim tapped Block. Done.');
   assert.match(end('block').why, /Block was my button too/);
-  assert.equal(end(undefined).text, 'Victim tapped Allow. Done.');
+});
+
+test('level 2: the story depends on how level 1 ended', () => {
+  const tell = (after) => buildReplay([
+    { type: 'start', tiles: [], after, t: 0 },
+    { type: 'step', step: 'open', t: 1000 },
+    { type: 'signal', signal: 'leave', how: 'tab', t: 1500 },
+    { type: 'ready', t: 2700 },
+    { type: 'step', step: 'alert', choice: 'later', t: 5000 },
+    { type: 'step', step: 'shield', choice: 'add', t: 7000 },
+  ], TIMINGS, LEVELS[1]);
+  const caught = tell('trapped');
+  assert.equal(caught[0].text, 'Victim is still on my page.');
+  const warning = caught.find((l) => l.text === 'I showed a virus warning.');
+  assert.match(warning.why, /the file that I sent them myself/);
+  assert.equal(caught.at(-1).text, 'Victim added my Shield. Done.');
+  assert.equal(tell('escaped')[0].text, 'Victim is back on my page.');
+  assert.equal(tell(null)[0].text, 'Victim is back on my page.');
+});
+
+test('every step and choice of every level has its own line', () => {
+  for (const level of LEVELS) {
+    for (const { steps } of Object.values(level.versions)) {
+      for (const s of steps) {
+        for (const key of s.choices ? Object.keys(s.choices).map((c) => `${s.id}:${c}`) : [s.id]) assert.ok(STORY[level.id].steps[key], key);
+      }
+    }
+  }
 });
 
 test('images: nine, three right, always shuffled completely, unknown picks ignored', () => {
@@ -79,7 +107,7 @@ test('images: nine, three right, always shuffled completely, unknown picks ignor
 });
 
 test('the crowd line admits that the number is made up', () => {
-  const lines = buildReplay([{ type: 'start', t: 0 }, ...trick('timer', 1, 4000), ...trick('crowd', 2, 8000), { type: 'scam', t: 9000 }], TIMINGS);
+  const lines = buildReplay([{ type: 'start', t: 0 }, ...trick('timer', 1, 4000), ...trick('crowd', 2, 8000), { type: 'scam', t: 9000 }], TIMINGS, LEVELS[0]);
   assert.equal(lines[2].text, 'Victim paused again, so I showed a crowd.');
   assert.match(lines[2].why, /made the number up/);
 });
@@ -87,23 +115,23 @@ test('the crowd line admits that the number is made up', () => {
 test('a very long round still gives a short replay', () => {
   const events = [{ type: 'start', t: 0 }];
   for (let i = 1; i <= 30; i += 1) events.push({ type: 'signal', signal: 'leave', how: 'tab', t: i * 600_000 });
-  const lines = buildReplay(events, TIMINGS);
+  const lines = buildReplay(events, TIMINGS, LEVELS[0]);
   const total = lines.reduce((sum, l) => sum + l.gap, 0);
   assert.ok(total <= Math.max(TIMINGS.replayMaxTotalMs + 500, 30 * TIMINGS.replayFloorGapMs), String(total));
 });
 
 test('facts say what happened, not what the player is like', () => {
-  assert.deepEqual(buildFacts(TRAPPED), [
+  assert.deepEqual(buildFacts(TRAPPED, LEVELS[0]), [
     'The page sent you back to the images 2 times. A strict check can still be a fake one.',
     'You moved ahead 5 seconds after the timer appeared.',
     'You tapped quickly, and the page did the steps in between for you.',
   ]);
   assert.deepEqual(
-    buildFacts([{ type: 'start', t: 0 }, ...trick('timer', 1, 4000), { type: 'scam', t: 5000 }]),
+    buildFacts([{ type: 'start', t: 0 }, ...trick('timer', 1, 4000), { type: 'scam', t: 5000 }], LEVELS[0]),
     ['You called it a scam 1 second after the timer appeared.'],
   );
-  assert.match(buildFacts([{ type: 'start', t: 0 }, { type: 'scam', t: 900 }])[0], /No extra trick/);
-  for (const fact of buildFacts(TRAPPED)) assert.doesNotMatch(fact, /weak|careless|easy target/i);
+  assert.match(buildFacts([{ type: 'start', t: 0 }, { type: 'scam', t: 900 }], LEVELS[0])[0], /No extra trick/);
+  for (const fact of buildFacts(TRAPPED, LEVELS[0])) assert.doesNotMatch(fact, /weak|careless|easy target/i);
 });
 
 test('player: plays in order, speeds up, and finishes once', () => {
