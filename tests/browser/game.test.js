@@ -123,6 +123,12 @@ async function open(options, { init, permissions, at = '' } = {}) {
     async givePhoto(way, picture) {
       await page.getByLabel(way).setInputFiles(typeof picture === 'string' ? await photo(picture) : picture);
     },
+    // Messages, cards and words come in with a movement. Wait until all of it is over.
+    async arrived() {
+      await page.waitForTimeout(100);
+      await page.evaluate(() => Promise.all(document.querySelector('main.trap').getAnimations({ subtree: true })
+        .filter((x) => x.effect.getComputedTiming().iterations !== Infinity).map((x) => x.finished.catch(() => {}))));
+    },
     async noOverflow() {
       const [wide, view] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       assert.ok(wide <= view, `page is ${wide}px wide on a ${view}px screen`);
@@ -516,6 +522,36 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await calm.done();
   });
 
+  test('the woven sides stay beside the page, catch no clicks and stand still with reduced motion', async () => {
+    const g = await open({ viewport: { width: 1630, height: 944 } }, { at: '?level=3' });
+    await g.start();
+    await g.button('Get code').waitFor();
+    const [left, right, from, to] = await g.page.evaluate(() => {
+      const box = (x) => document.querySelector(`main.trap ${x}`).getBoundingClientRect();
+      return [box('.rail--left').right, box('.rail--right').left, box('.act__cards').left, box('.act__cards').right];
+    });
+    assert.ok(left > 100 && left <= from && right >= to, `${left} ${from} ${to} ${right}`);
+    assert.equal(await g.page.locator('main.trap .rails').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+    await g.noOverflow();
+    await g.done();
+    const calm = await open({ viewport: { width: 1630, height: 944 }, reducedMotion: 'reduce' });
+    await calm.start();
+    assert.equal(await calm.page.locator('main.trap .rails').evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+    await calm.done();
+  });
+
+  test('every button that goes on can be read: dark on gold', async () => {
+    for (const level of [2, 3, 4]) {
+      const g = await open(PHONE, { at: `?level=${level}` });
+      await g.start();
+      if (level === 2) await g.step('open').click();
+      const button = { 2: g.button('Get it right now'), 3: g.button('Get code'), 4: g.page.locator('main.trap .way').first() }[level];
+      await button.waitFor();
+      assert.deepEqual(await button.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundImage.startsWith('linear-gradient')]), ['rgb(31, 23, 8)', true], `level ${level}`);
+      await g.done();
+    }
+  });
+
   test('the timer runs out and the player can still choose', async () => {
     const g = await open(PHONE);
     await g.start();
@@ -562,10 +598,10 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       };
       await check('.check__intro, .post__share, .post__paste');
       await g.page.getByText('people verified in the last hour').waitFor({ timeout: 13_000 });
-      await g.page.waitForTimeout(400);
+      await g.arrived();
       await check('.check__intro, .post__share, .post__paste, .trick');
       await g.step('share').click();
-      await g.page.waitForTimeout(400); // the menu slides in
+      await g.arrived(); // the menu slides in
       await check('.sheet button, .sheet__link');
       await g.noOverflow();
       await g.button('Close this page').click();
@@ -814,7 +850,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { clientY: -2 })));
       const fits = async (title, selector) => {
         await g.page.getByText(title).waitFor({ timeout: 8000 });
-        await g.page.waitForTimeout(400);
+        await g.arrived();
         const bad = await g.page.locator(selector).evaluate((box) => {
           const out = [...box.querySelectorAll('h2, p, dd, button, .trick, .sim')].filter((el) => {
             const r = el.getBoundingClientRect();
@@ -1082,7 +1118,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       const message = g.button(/^CHATAPP/);
       await message.waitFor();
       const allSeen = async () => {
-        await g.page.waitForTimeout(450);
+        await g.arrived();
         const bad = await g.page.locator('main.trap :is(.notice, .code, .to-app, .otp__cells, .linker .alert__btn, .phone__row input, .trap__close)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
           const r = el.getBoundingClientRect();
           const at = (y) => el.contains(document.elementFromPoint(r.x + r.width / 2, y));
@@ -1115,7 +1151,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.page.getByLabel('Email address').fill('someone@mail.example');
       await g.button('Send code').click();
       await g.codeFrom('new PHOTOAPP password');
-      await g.page.waitForTimeout(450);
+      await g.arrived();
       const bad = await g.page.locator('main.trap :is(.notice, .otp__cells, .otp > .alert__btn, .phone__row input, .trap__close)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
         const r = el.getBoundingClientRect();
         const at = (y) => el.contains(document.elementFromPoint(r.x + r.width / 2, y));
@@ -1226,7 +1262,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       assert.equal(await g.page.locator('main.trap .trick--timer').isVisible(), false, 'the timer belongs to levels 1 and 2');
       for (const typed of [false, true]) {
         if (typed) await g.button('No photo? Type your ID number').click();
-        await g.page.waitForTimeout(300);
+        await g.arrived();
         const bad = await g.page.locator('main.trap :is(.way, .phone__change, .prove .alert__btn, .prove .site__field, .trick--crowd, .trap__close)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
           const box = el.getBoundingClientRect();
           const at = (y) => el.contains(document.elementFromPoint(box.x + box.width / 2, y));
@@ -1282,8 +1318,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       const g = await open({ viewport, ...(viewport.width < 800 ? { isMobile: true, hasTouch: true } : {}) }, { at: '?level=5' });
       await g.start();
       // Everything comes in one after the other. Measure once it has all arrived.
-      await g.page.evaluate(() => Promise.all(document.querySelector('main.trap').getAnimations({ subtree: true })
-        .filter((x) => x.effect.getComputedTiming().iterations !== Infinity).map((x) => x.finished)));
+      await g.arrived();
       const hidden = await g.page.locator('main.trap :is(.ai__idea, .ai__send, .ai__field, .say, .trap__close)').evaluateAll((all) => all.filter((el) => {
         const box = el.getBoundingClientRect();
         return box.height < 40 || !el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));

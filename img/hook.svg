@@ -5,7 +5,7 @@
   <rect x="84" y="318" width="224" height="224" rx="30" fill="#eef5f2" stroke="#0f2b27" stroke-width="14"/>
   <path d="M340 356h52M340 398h36" stroke="#b9cfc8" stroke-width="16" stroke-linecap="round"/>
   <!-- line and hook: the tick is the bait -->
-  <path d="M352 -900v1106" stroke="#0f2b27" stroke-width="4"/>
+  <path d="M352 -900v1106" stroke="#e3bc7a" stroke-width="4"/>
   <circle cx="352" cy="222" r="15" stroke="#ff5436" stroke-width="13"/>
   <path d="M352 238v128c0 74-44 118-104 118-56 0-92-38-92-92" stroke="#ff5436" stroke-width="30" stroke-linecap="round"/>
   <path d="M141 400l15-52 46 74-31-4Z" fill="#ff5436" stroke="#ff5436" stroke-width="8" stroke-linejoin="round"/>

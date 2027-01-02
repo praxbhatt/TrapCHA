@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=e21781532e';
-import { copyDemoText } from './clipboard.js?v=e21781532e';
-import { h, icon, reducedMotion } from './dom.js?v=e21781532e';
-import { sendGift } from './gift.js?v=e21781532e';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=e21781532e';
-import { createRoom } from './room.js?v=e21781532e';
-import { createRound, currentStep, isAsking } from './round.js?v=e21781532e';
-import { createSensor } from './sensor.js?v=e21781532e';
-import { createTrapView } from './trap.js?v=e21781532e';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=face2b09ea';
+import { copyDemoText } from './clipboard.js?v=face2b09ea';
+import { h, icon, reducedMotion } from './dom.js?v=face2b09ea';
+import { sendGift } from './gift.js?v=face2b09ea';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=face2b09ea';
+import { createRoom } from './room.js?v=face2b09ea';
+import { createRound, currentStep, isAsking } from './round.js?v=face2b09ea';
+import { createSensor } from './sensor.js?v=face2b09ea';
+import { createTrapView } from './trap.js?v=face2b09ea';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -79,7 +79,7 @@ function playRound(level, after, played, road = null) {
   // The way out is the one that every page has: close it.
   const close = h('button', { type: 'button', class: 'trap__close', 'aria-label': 'Close this page', onclick: () => view.closeInfo() || round.callScam() }, icon('close', 24));
   const said = h('p', { class: 'sr-only', role: 'status' });
-  const screen = h('main', { class: `trap trap--${device}` },
+  const screen = h('main', { class: `trap trap--${device}`, 'data-look': level.look },
     h('h1', { class: 'sr-only' }, `Level ${level.number}: ${level.name}. Is this page real?`),
     view.el, close, said);
 

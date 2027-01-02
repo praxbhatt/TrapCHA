@@ -1,8 +1,8 @@
 // Level 5, for the eye only: snow, and the chosen AI as a small figure that hops along.
 // The figure is ours: the sign of the AI, with legs, a woolly hat and a scarf.
 
-import { h, s } from '../dom.js?v=e21781532e';
-import { signOf } from './ais.js?v=e21781532e';
+import { h, s } from '../dom.js?v=face2b09ea';
+import { signOf } from './ais.js?v=face2b09ea';
 
 const FLAKES = 34;
 

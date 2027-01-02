@@ -116,6 +116,8 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/parts/scenes.js` | the small moving scenes of the six AIs |
 | `js/parts/info.js` | the sheets behind the links in the header and the footer |
 | `js/parts/winter.js` | the snow and the hopping figure in level 5 |
+| `js/parts/rails.js` | the woven gold lines in the sides of the page |
+| `css/theme.css` | the colours of the player's side: one deep colour for each level |
 | `js/parts/site.js` | what levels 3 and 4 share: the page around the card |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.

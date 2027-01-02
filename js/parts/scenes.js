@@ -2,7 +2,7 @@
 // All movement is in css/alive.css. Without it (reduced motion, the replay) the scenes
 // are still pictures.
 
-import { s } from '../dom.js?v=e21781532e';
+import { s } from '../dom.js?v=face2b09ea';
 
 const g = (cls, ...children) => s('g', { class: cls }, ...children);
 const box = (x, y, width, height, rx, attrs) => s('rect', { x, y, width, height, rx, ...attrs });

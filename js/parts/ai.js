@@ -4,12 +4,12 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=e21781532e';
-import { h, icon, reducedMotion } from '../dom.js?v=e21781532e';
-import { answerLines, QUESTIONS } from '../levels.js?v=e21781532e';
-import { AIS, signOf } from './ais.js?v=e21781532e';
-import { createPal, snowfall } from './winter.js?v=e21781532e';
-import { put } from './site.js?v=e21781532e';
+import { buzz } from '../alerts.js?v=face2b09ea';
+import { h, icon, reducedMotion } from '../dom.js?v=face2b09ea';
+import { answerLines, QUESTIONS } from '../levels.js?v=face2b09ea';
+import { AIS, signOf } from './ais.js?v=face2b09ea';
+import { createPal, snowfall } from './winter.js?v=face2b09ea';
+import { put } from './site.js?v=face2b09ea';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
@@ -49,7 +49,7 @@ export function aiPart({ device, level, timings, control, tricks, loot, live }) 
 
   const page = h('div', { class: 'ai' },
     device === 'laptop' ? h('div', { class: 'ai__side', 'aria-hidden': 'true' },
-      h('b', {}, 'New chat'), h('p', {}, 'No chats yet'), h('p', { class: 'ai__plan' }, h('b', {}, 'Premium'), `Free until ${valid}`)) : null,
+      h('b', {}, 'New chat'), h('p', {}, 'No chats yet'), h('div', { class: 'pass' }, h('i', { class: 'pass__chip' }), h('p', {}, h('b', {}, 'AI Student Pass'), h('span', {}, `Free until ${valid}`)))) : null,
     h('div', { class: 'ai__main' },
       moves ? snowfall() : null,
       h('p', { class: 'ai__bar' }, icon('tick', 18), h('b', {}, 'Your AI is open'), h('span', {}, device === 'phone' ? `Free until ${valid}` : 'Premium')),

@@ -5,17 +5,18 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=e21781532e';
-import { endingOf } from './levels.js?v=e21781532e';
-import { activatePart } from './parts/activate.js?v=e21781532e';
-import { provePart } from './parts/prove.js?v=e21781532e';
-import { queuePart } from './parts/queue.js?v=e21781532e';
-import { aiPart } from './parts/ai.js?v=e21781532e';
-import { createInfo, LINKS } from './parts/info.js?v=e21781532e';
-import { aiCards, signRow } from './parts/ais.js?v=e21781532e';
-import { checkPart } from './parts/check.js?v=e21781532e';
-import { clock } from './replay.js?v=e21781532e';
-import { currentStep } from './round.js?v=e21781532e';
+import { h, icon } from './dom.js?v=face2b09ea';
+import { endingOf } from './levels.js?v=face2b09ea';
+import { activatePart } from './parts/activate.js?v=face2b09ea';
+import { rails } from './parts/rails.js?v=face2b09ea';
+import { provePart } from './parts/prove.js?v=face2b09ea';
+import { queuePart } from './parts/queue.js?v=face2b09ea';
+import { aiPart } from './parts/ai.js?v=face2b09ea';
+import { createInfo, LINKS } from './parts/info.js?v=face2b09ea';
+import { aiCards, signRow } from './parts/ais.js?v=face2b09ea';
+import { checkPart } from './parts/check.js?v=face2b09ea';
+import { clock } from './replay.js?v=face2b09ea';
+import { currentStep } from './round.js?v=face2b09ea';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };
@@ -48,7 +49,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
   const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, onInfo: info.open, loot, live });
 
   // --- the made-up page: a free AI offer for students. It fills the screen, as any website does. ---
-  const portal = h('div', { class: 'portal' },
+  const portal = h('div', { class: 'portal' }, rails(),
     h('div', { class: 'portal__head' }, h('strong', {}, h('button', { type: 'button', class: 'portal__home', onclick: () => info.open('home') }, h('img', { class: 'portal__logo', src: 'img/mark.svg', alt: '', width: 26, height: 26 }), 'AI Student Pass')),
       device === 'laptop' ? h('span', { class: 'portal__nav' }, LINKS.map(([id, name]) => link(id, name, 'portal__link')))
         : h('button', { type: 'button', class: 'portal__menu', 'aria-label': 'Menu', onclick: () => info.open('menu') }, icon('menu', 24)),
@@ -60,7 +61,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
       h('p', { class: 'offer__price' }, h('s', {}, '₹1,999 a month'), ' ', h('b', {}, '₹0')),
       h('ul', {}, ['Unlimited answers, in Hindi and English', 'Notes and quizzes from any PDF', 'Images and video from a few words', 'Help with code and projects'].map((x) => h('li', {}, icon('tick', 18), x)))),
     part.card, aiCards('offer__cards', () => 'Free for 12 months').el]);
-  const el = h('div', { class: `scene scene--${device}` }, portal, part.overlays, info.el);
+  const el = h('div', { class: `scene scene--${device}`, 'data-look': level.look }, portal, part.overlays, info.el);
 
   // Only a drawing. The one real file is sent by js/gift.js.
   const downloadText = h('span', {}, '');
