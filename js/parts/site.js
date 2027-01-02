@@ -1,7 +1,7 @@
 // What levels 3 and 4 share: the page of the offer, as a real site has it.
 
-import { h, icon, reducedMotion } from '../dom.js?v=face2b09ea';
-import { AIS, aiCards, paneOf, signOf } from './ais.js?v=face2b09ea';
+import { h, icon, reducedMotion } from '../dom.js?v=d071feaf85';
+import { AIS, aiCards, paneOf, signOf } from './ais.js?v=d071feaf85';
 
 export const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
@@ -27,18 +27,20 @@ export function sitePage(now, card, { live, onInfo = () => {} }) {
   const signs = AIS.map((ai, i) => h('li', {}, h('button', { type: 'button', class: 'stage__sign', 'aria-label': ai.name, onclick: () => tap(i) }, signOf(ai, 40))));
   const panes = AIS.map((ai) => paneOf(ai, true));
   const asks = h('span', {}, AIS[0].ask);
+  const title = h('p', { class: 'bar' });
   const sparks = h('div', { class: 'sparks', 'aria-hidden': 'true' }, Array.from({ length: SPARKS }, () => h('i', {})));
   const lockText = h('b', {}, '');
   const lock = h('p', { class: 'act__lock' }, icon('lock', 20), icon('tick', 20), lockText);
   const ai = h('div', { class: 'act__ai', role: 'group', 'aria-label': 'Your six AIs' },
     h('ul', { class: 'signs' }, signs),
-    h('div', { class: 'peek', 'aria-hidden': 'true' }, h('p', { class: 'peek__ask' }, asks), h('div', { class: 'stage' }, panes, sparks)), lock);
+    h('div', { class: 'app peek', 'aria-hidden': 'true' }, title, h('p', { class: 'peek__ask' }, asks), h('div', { class: 'stage' }, panes, sparks)), lock);
   // Screens with room to spare show all six scenes at once.
   const { el: cardRow, cards, states } = aiCards('act__cards', () => '', 0);
   cardRow.setAttribute('aria-hidden', 'true');
   cards.forEach((el, i) => el.addEventListener('click', () => tap(i)));
   const rows = [signs, panes, cards];
 
+  let shown = -1;
   const say = (text) => { said = { text, until: clock + STAGE.sayMs }; };
   function tap(i) {
     chosen = { i, from: clock };
@@ -58,6 +60,8 @@ export function sitePage(now, card, { live, onInfo = () => {} }) {
     const isFresh = fresh !== null && clock < fresh.until;
     const i = isFresh ? fresh.i : chosen?.i ?? (still ? 0 : turn);
     const ms = chosen && !isFresh ? clock - chosen.from : clock % STAGE.turnMs;
+    if (shown !== i) title.replaceChildren(signOf(AIS[i], 26), AIS[i].name);
+    shown = i;
     put(asks, still || isFresh ? AIS[i].ask : AIS[i].ask.slice(0, Math.floor(ms / STAGE.letterMs)));
     for (const row of rows) row.forEach((el, n) => el.classList.toggle('is-active', n === i));
     ai.classList.toggle('is-fresh', isFresh);

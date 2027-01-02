@@ -6,27 +6,28 @@
   font-stretch: 62% 125%;
   font-display: swap;
 }
+@font-face { font-family: Geist; src: url(../fonts/geist.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url(../fonts/geist-mono.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 :root {
-  /* Ivory paper on deep colours, and gold for the one thing to press. */
-  --ink: #1a1610;
-  --ink-soft: #625a4d;
-  --paper: #fdf9f1;
-  --tint: #f2ebdd;
-  --line: #e6dccb;
-  --gold: #e3bc7a;
-  --gold-fill: linear-gradient(175deg, #f5dcab, #dcae63);
-  --gold-ink: #85601f; /* gold as text on paper */
-  --on-gold: #1f1708;
-  --ivory: #f8efdf; /* text on a deep ground */
-  --ivory-soft: #cfc3ae;
+  /* White paper on ink, one strong colour for each level (see theme.css), ink for the one thing to press. */
+  --ink: #141416;
+  --ink-soft: #5b5b63;
+  --paper: #fff;
+  --tint: #f2f2f4;
+  --line: #e3e3e6;
+  --go: #141416;
+  --on-go: #fff;
+  --snow: #fff; /* text on ink */
+  --snow-soft: #a9a9b3;
+  --edge-soft: #ffffff1f; /* lines on ink */
+  --field: #ff6a3d;
+  --deep: #b93510; /* the colour of the level as text on paper */
+  --ground: #0f0f11;
   --hook: #ff5436;
-  /* The ground. Every level has its own, see theme.css. */
-  --deep: #10352c;
-  --ground: #0b211c;
-  --glow: #1d5a4a;
-  --trust: #10392f; /* a green tick, the same on every level */
-  --hot: var(--gold);
+  --trust: #141416;
+  --hot: var(--field);
   --mist: var(--ground);
+  --ease: cubic-bezier(.2, .8, .2, 1);
   color-scheme: light;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -111,7 +112,7 @@ h1:focus, h2:focus { outline: none; }
 .start__version { margin-top: 8px; font-size: 14px; color: var(--ink-soft); }
 
 @media (hover: hover) {
-  .btn:hover:not([aria-disabled='true']):not(:disabled) { box-shadow: 0 0 0 4px #e3bc7a44; }
+  .btn:hover:not([aria-disabled='true']):not(:disabled) { box-shadow: 0 0 0 4px #ffffff2e; }
 }
 @media (min-width: 820px) {
   .start { grid-template: 1fr / minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; }

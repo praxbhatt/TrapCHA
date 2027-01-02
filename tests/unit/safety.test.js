@@ -21,7 +21,7 @@ test('the site has no network calls, clipboard reads, storage, HTML injection or
 });
 
 test('no real company is named on the trap screens', () => {
-  for (const file of ['js/trap.js', 'js/parts/check.js', 'js/parts/post.js', 'js/parts/queue.js', 'js/parts/activate.js', 'js/parts/prove.js', 'js/parts/site.js', 'js/parts/ai.js', 'js/parts/ais.js', 'js/levels.js', 'index.html']) {
+  for (const file of ['js/trap.js', 'js/parts/check.js', 'js/parts/post.js', 'js/parts/queue.js', 'js/parts/activate.js', 'js/parts/prove.js', 'js/parts/site.js', 'js/parts/ai.js', 'js/parts/ais.js', 'js/parts/landing.js', 'js/parts/info.js', 'js/levels.js', 'index.html']) {
     // Links to the sources are only shown on the result screen.
     assert.doesNotMatch(read(file).replace(/^\s*href: .*$/gm, ''), /google|cloudflare|microsoft|windows|recaptcha|turnstile|apple|android|whatsapp|telegram|facebook|openai|chatgpt|codex|claude|anthropic|gemini|grok|deepseek|mistral|copilot|perplexity/i, file);
   }

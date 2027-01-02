@@ -127,7 +127,8 @@ async function open(options, { init, permissions, at = '' } = {}) {
     async arrived() {
       await page.waitForTimeout(100);
       await page.evaluate(() => Promise.all(document.querySelector('main.trap').getAnimations({ subtree: true })
-        .filter((x) => x.effect.getComputedTiming().iterations !== Infinity).map((x) => x.finished.catch(() => {}))));
+        // What moves with the scroll is over only when somebody scrolls.
+        .filter((x) => x.timeline === document.timeline && x.effect.getComputedTiming().iterations !== Infinity).map((x) => x.finished.catch(() => {}))));
     },
     async noOverflow() {
       const [wide, view] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
@@ -320,6 +321,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
         return image.naturalWidth;
       });
       assert.ok(loaded > 600);
+      await g.arrived();
       const boxes = await g.page.locator('main.trap .tile, main.trap .images__btn').evaluateAll((all) => all.map((el) => {
         const r = el.getBoundingClientRect();
         return [r.width, r.height, r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))];
@@ -374,14 +376,14 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     const signs = (g, where) => g.page.locator(`main.trap ${where} .sign`).evaluateAll((all) => all.map((x) => (x.complete && x.naturalWidth > 0 ? x.getAttribute('src') : 'missing')));
     const g = await open(PHONE);
     await g.start();
-    const six = await signs(g, '.offer');
+    const six = await signs(g, '.pitch');
     assert.equal(new Set(six).size, 6);
     assert.ok(!six.includes('missing'));
     await g.button('Close this page').click();
     await g.button('Get your API key').waitFor();
     await g.button('Close this page').click();
     await g.button('Get code').waitFor();
-    assert.deepEqual(await signs(g, '.act__ai'), six);
+    assert.deepEqual(await signs(g, '.act__ai .signs'), six);
     // Level 3 and 4 are alive: a question types itself, and every step lights up one more AI.
     const lit = (n) => g.page.waitForFunction((want) => document.querySelectorAll('main.trap .act__ai .signs .is-lit').length === want, n);
     const asked = () => g.page.locator('main.trap .peek__ask').textContent();
@@ -419,7 +421,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     const states = (g) => g.page.locator('main.trap .act__cards li > span').allTextContents();
     const g = await open(size);
     await g.start();
-    assert.ok(await bottomOf(g, '.offer__cards') > 900);
+    assert.ok(await bottomOf(g, '.field') > 930);
     await g.done();
     for (const [level, ready] of [[3, 3], [4, 5]]) {
       const h = await open(size, { at: `?level=${level}` });
@@ -522,32 +524,62 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await calm.done();
   });
 
-  test('the woven sides stay beside the page, catch no clicks and stand still with reduced motion', async () => {
-    const g = await open({ viewport: { width: 1630, height: 944 } }, { at: '?level=3' });
-    await g.start();
-    await g.button('Get code').waitFor();
-    const [left, right, from, to] = await g.page.evaluate(() => {
-      const box = (x) => document.querySelector(`main.trap ${x}`).getBoundingClientRect();
-      return [box('.rail--left').right, box('.rail--right').left, box('.act__cards').left, box('.act__cards').right];
-    });
-    assert.ok(left > 100 && left <= from && right >= to, `${left} ${from} ${to} ${right}`);
-    assert.equal(await g.page.locator('main.trap .rails').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
-    await g.noOverflow();
-    await g.done();
-    const calm = await open({ viewport: { width: 1630, height: 944 }, reducedMotion: 'reduce' });
-    await calm.start();
-    assert.equal(await calm.page.locator('main.trap .rails').evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
-    await calm.done();
-  });
-
-  test('every button that goes on can be read: dark on gold', async () => {
-    for (const level of [2, 3, 4]) {
-      const g = await open(PHONE, { at: `?level=${level}` });
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`${name}: the long page below the check works, and is no part of the game`, async () => {
+      const g = await open(size);
+      const at = () => g.page.locator('main.trap .portal').evaluate((el) => el.scrollTop);
+      const sees = (text) => g.page.locator('main.trap').getByText(text, { exact: true }).first();
       await g.start();
-      if (level === 2) await g.step('open').click();
-      const button = { 2: g.button('Get it right now'), 3: g.button('Get code'), 4: g.page.locator('main.trap .way').first() }[level];
-      await button.waitFor();
-      assert.deepEqual(await button.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundImage.startsWith('linear-gradient')]), ['rgb(31, 23, 8)', true], `level ${level}`);
+      if (name === 'laptop') {
+        // The links of the header lead to their place on this page.
+        for (const [link, title] of [['What you get', 'Pick the pack that fits your week'], ['Help', 'Questions'], ['Student offer', 'What the six cost alone']]) {
+          await g.page.locator('main.trap .portal__head').getByRole('button', { name: link, exact: true }).click();
+          await g.page.waitForFunction((t) => {
+            const el = [...document.querySelectorAll('main.trap section h2')].find((x) => x.textContent === t);
+            const y = el.getBoundingClientRect().top;
+            return y > 40 && y < innerHeight - 60;
+          }, title);
+        }
+      }
+      // Each demo answers a tap.
+      await g.button('Fix it').click();
+      await sees('0    Fixed: an empty list has no average.').waitFor();
+      await g.button('Registers').click();
+      await g.button('Memory').click();
+      assert.equal(await g.page.locator('main.trap .quiz__btn.is-right').textContent(), 'Memory');
+      assert.equal(await g.page.locator('main.trap .quiz__btn.is-wrong').count(), 0);
+      await g.button('Yellow bus under a big sky').click();
+      await sees('Yellow bus under a big sky').waitFor();
+      // The prices of a year, and then nothing.
+      await g.button('12 months').click();
+      assert.equal(await g.page.locator('main.trap .bill__price').first().textContent(), '₹3,600');
+      await g.page.waitForFunction(() => document.querySelector('main.trap .cost__sum b').textContent === '₹0');
+      assert.ok(await at() > 800);
+      await g.noOverflow();
+      const small = await g.page.locator('main.trap .portal button:visible').evaluateAll((all) => all.filter((b) => b.getBoundingClientRect().height < 43.9).map((b) => b.textContent));
+      assert.deepEqual(small, []);
+      // Every "get it" leads back to the check.
+      await g.button('Claim my pass').click();
+      await g.page.waitForFunction(() => document.querySelector('main.trap .portal').scrollTop < 5);
+      await g.step('tick').click();
+      await g.step('images').waitFor();
+      await g.button('Close this page').click();
+      await g.toResult('You got away.');
+      assert.equal((await notes(g.page)).length, 3, 'opened, tick, closed: the scammer heard of nothing else');
+      await g.done();
+    });
+  }
+
+  test('level 2: the queue lies over the page, also when the player had scrolled down', async () => {
+    for (const size of [PHONE, LAPTOP]) {
+      const g = await open(size, { at: '?level=2' });
+      await g.start();
+      await g.button('Get the Code pack').click();
+      await g.step('open').click();
+      const now = g.button('Get it right now');
+      await now.waitFor();
+      await g.arrived();
+      assert.ok(await now.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + 9, r.y + 9)) && el.contains(document.elementFromPoint(r.right - 9, r.bottom - 9)); }), 'nothing covers it');
       await g.done();
     }
   });
@@ -589,6 +621,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.start();
       await g.reachTrap();
       const check = async (which) => {
+        await g.arrived();
         const bad = await g.page.locator(`main.trap :is(${which}, .trap__close)`).evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
           const box = el.getBoundingClientRect();
           const at = (y) => el.contains(document.elementFromPoint(box.x + box.width / 2, y));

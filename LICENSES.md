@@ -27,3 +27,9 @@ That module is a rewrite of a part of ccv by Liu Liu, as its own header says.
 > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 > THE SOFTWARE.
+
+## Typefaces (`fonts/`)
+
+- Archivo, SIL Open Font License 1.1, see `fonts/OFL.txt`.
+- Geist and Geist Mono, copyright 2023 Vercel, in collaboration with basement.studio, SIL Open Font License 1.1,
+  from the npm package [geist](https://www.npmjs.com/package/geist) 1.10.0, see `fonts/geist-OFL.txt`.

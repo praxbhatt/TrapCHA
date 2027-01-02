@@ -15,10 +15,11 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 ## How it works
 
 1. **Start.** One button.
-2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
-3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. With the paste, a file is downloaded in the background: the funny picture. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. An open sheet, such as "Help", is closed first. To go on, the player simply uses the page.
-4. **More levels.** The next level starts at once, on the same page, as in one real visit. Closing the page does not end it: it opens again with another story.
-5. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
+2. **The page.** A long product page that can be tried out: a chat, a code fix, a quiz, video clips, and prices that fall to zero. The demos are written in advance and are no part of the game. The check stands on top of it, and every "Get it" leads back to it.
+3. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
+4. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. With the paste, a file is downloaded in the background: the funny picture. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. An open sheet, such as "Help", is closed first. To go on, the player simply uses the page.
+5. **More levels.** The next level starts at once, on the same page, as in one real visit. Closing the page does not end it: it opens again with another story.
+6. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
 
 ### The levels are one story
 
@@ -116,8 +117,8 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/parts/scenes.js` | the small moving scenes of the six AIs |
 | `js/parts/info.js` | the sheets behind the links in the header and the footer |
 | `js/parts/winter.js` | the snow and the hopping figure in level 5 |
-| `js/parts/rails.js` | the woven gold lines in the sides of the page |
-| `css/theme.css` | the colours of the player's side: one deep colour for each level |
+| `js/parts/landing.js` | the long page of levels 1 and 2, with its small demos |
+| `css/theme.css` | the colours of the player's side: ink, paper, and one strong colour for each level |
 | `js/parts/site.js` | what levels 3 and 4 share: the page around the card |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.

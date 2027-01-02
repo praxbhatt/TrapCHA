@@ -1,120 +1,97 @@
-/* The look of the player's side: a deep colour for every level, ivory paper, gold lines.
-   The colours themselves are tokens in base.css. Loaded after trap.css and alive.css. */
+/* The look of the player's side: ink, white paper, and one strong colour for each level.
+   The shared colours are tokens in base.css. Loaded after the other files of this side. */
 
-/* --- one ground for each level: emerald, cognac, plum, bordeaux, winter night --- */
-[data-look='check'] { --deep: #10392f; --ground: #081d18; --glow: #1b5b4a; }
-[data-look='queue'] { --deep: #4a2913; --ground: #1c0f07; --glow: #6b3d1c; }
-[data-look='activate'] { --deep: #3c1a47; --ground: #190b20; --glow: #5c2a6d; }
-[data-look='prove'] { --deep: #551a29; --ground: #210a10; --glow: #7c2639; }
-[data-look='ai'] { --deep: #16305c; --ground: #081226; --glow: #1f4580; }
+[data-look='check'] { --field: #ff5f30; --deep: #b93510; }
+[data-look='queue'] { --field: #3f4cff; --deep: #2a34c9; }
+[data-look='activate'] { --field: #7b3ff2; --deep: #5b25c4; }
+[data-look='prove'] { --field: #0c8f74; --deep: #08664f; }
+[data-look='ai'] { --field: #4a6bff; --deep: #2a34c9; }
 
-.trap, .scene { background: var(--ground); }
-.portal, .ai { background: radial-gradient(120% 90% at 78% -12%, var(--glow), transparent 62%), radial-gradient(90% 70% at 6% 112%, var(--deep), transparent 66%), var(--ground); color: var(--ivory); }
-.portal { isolation: isolate; }
-.portal > :not(.rails) { z-index: 1; }
+.trap, .scene { background: var(--ground); font-family: Geist, system-ui, sans-serif; }
+.trap :is(input, select, textarea) { font-family: inherit; }
+.portal { isolation: isolate; background: var(--ground); color: var(--snow); container-type: size; }
 
-/* --- header --- */
-.portal__head { position: relative; background: none; color: var(--ivory); border-bottom: 1px solid #e3bc7a3d; }
+/* --- header: it stays. Its height never changes, so that nothing jumps while the page scrolls --- */
+.portal__head { position: sticky; top: 0; z-index: 4; min-height: 73px; background: var(--ground); color: var(--snow); transition: box-shadow .35s; }
+.portal__head.is-over { box-shadow: 0 1px 0 var(--edge-soft); }
+.portal__head strong { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+.scene--laptop .portal__head { padding: 8px 78px 8px max(28px, calc((100cqw - 1320px) / 2)); }
+.scene--phone .portal__head { min-height: 57px; padding-block: 6px; }
 .portal__head :is(.portal__home, .portal__link, .portal__menu) { color: inherit; }
-.portal__head .portal__tag { border-color: transparent; background: var(--gold-fill) padding-box; color: var(--on-gold); }
-.trap__close { background: #fdf9f11f; color: var(--ivory); box-shadow: inset 0 0 0 1px #e3bc7a66; }
-.trap:has(.info:not([hidden])) .trap__close { background: var(--paper); color: var(--ink); }
-@media (hover: hover) { .trap__close:hover { background: var(--gold); color: var(--on-gold); } }
+.scene--laptop .portal__nav { margin: 0 6px 0 auto; }
+.portal__link { background-image: linear-gradient(currentColor, currentColor); }
+.portal__head .portal__tag { min-height: 46px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px; background: #fff; color: #141416; font-size: 16px; font-weight: 600; }
+.trap__close { background: #ffffff1f; color: #fff; }
+.trap--laptop .trap__close { top: 14px; }
+.trap:has(.info:not([hidden])) .trap__close { background: #fff; color: #141416; }
+@media (hover: hover) { .trap__close:hover { background: #fff; color: #141416; } }
 
-/* --- on the ground, text is ivory --- */
-:is(.offer, .act__plan) { color: var(--ivory); }
-:is(.offer, .act__plan) h2 { background: linear-gradient(100deg, #fffaf0 20%, #f0d6a4 60%, #fffaf0 95%) 0 0 / 220% 100%; background-clip: text; -webkit-text-fill-color: transparent; }
-.trap :is(.offer, .act__plan) h2 { animation: sheen 5s .6s ease-in-out both; }
-@keyframes sheen { to { background-position: 100% 0; } }
-.offer__price s { color: var(--ivory-soft); }
-.offer__price b, .offer .icon { color: var(--gold); }
-:is(.act__about, .act__foot) { color: var(--ivory-soft); }
-.act__foot button:hover { color: var(--ivory); }
-.act__steps { color: var(--ivory); }
-.act__steps i, .act__steps li:not(.is-done, .is-now) i { background: #fdf9f126; color: var(--ivory); }
-.act__steps .is-now i { background: var(--gold-fill); color: var(--on-gold); }
-.act__steps .is-done i { background: #e3bc7a40; color: #f6e0b5; }
-.act__steps li { opacity: .8; }
-.act__steps::before { background: #fdf9f124; }
-.act__steps::after { background: linear-gradient(90deg, #b98a42, #f5dcab); }
+/* --- paper on the field --- */
+.check { border: 0; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 30px 70px -14px #00000094; }
+.check:not(.is-choosing) { padding: 20px; }
+:is(.check, .site__card, .alert, .info) h2 { font-weight: 600; letter-spacing: -.035em; }
+.check h2 { font-size: 24px; }
+.site__card, .info__sheet { color: var(--ink); }
+.alert--line .alert__head { background: var(--field); }
+.way { background: var(--go); color: var(--on-go); }
+.way + .way { background: var(--tint); color: var(--ink); }
+.typed__hint:not(:empty) { color: #a62a12; }
 
-/* --- paper on the ground --- */
-.check, .alert, .info__sheet { color: var(--ink); }
-.check { border: 1px solid #fff; box-shadow: 0 26px 60px #0007, 0 0 0 5px #e3bc7a1f; }
-.alert--line .alert__head { background: var(--deep); }
-.alert .alert__head { color: var(--ivory); }
-.check__square { background: #fff; }
-.site__field { background: #fff; }
-.way { background: var(--gold-fill); color: var(--on-gold); }
-.way + .way { background: var(--tint); color: var(--deep); }
-
-/* --- glass on the ground: the stage and the cards --- */
-.act__ai { background: #fdf9f10f; box-shadow: inset 0 0 0 1px #e3bc7a40; color: var(--ivory); }
-.act__ai.is-open { background: #9fe0b82b; }
-.act__lock { background: #0009; color: var(--ivory); box-shadow: inset 0 0 0 1px #e3bc7a66; }
-.is-fresh .act__lock, .is-open .act__lock { background: var(--gold-fill); color: var(--on-gold); }
-.cards:not(.info__cards) li { border-color: #e3bc7a38; background: #fdf9f10f; color: var(--ivory); }
-.cards:not(.info__cards) p { color: var(--ivory-soft); }
-.cards:not(.info__cards) li > span { color: var(--ivory-soft); }
-.cards:not(.info__cards) :is(.is-lit, .offer__cards li) > span, .offer__cards li > span { color: #f0cf95; }
-.cards .is-active { border-color: var(--gold); box-shadow: 0 14px 30px #0006, 0 0 0 1px #e3bc7a; }
-.act__ai .sign { opacity: .42; }
-
-/* --- the sides: woven gold --- */
-.rails { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.portal:has(> .rails) { position: relative; }
-.rail { position: absolute; top: 0; bottom: 0; width: 220px; overflow: hidden; }
-.rail--left { left: 0; }
-.rail--right { right: 0; scale: -1 1; }
-.weave { position: absolute; top: 0; left: var(--shift, 0px); fill: none; stroke: var(--gold); stroke-width: .7; }
-.weave--up { opacity: .62; }
-.weave--down { opacity: .4; }
-/* Only whole drawings are moved, never redrawn, so this costs next to nothing. */
-.trap .weave { will-change: transform; animation: weave 38s linear infinite; }
-.trap .weave--down { animation: weave 53s linear infinite reverse; }
-@keyframes weave { to { transform: translateY(-480px); } }
-.rail__light { display: none; position: absolute; inset: 0 0 auto; height: 420px; overflow: hidden; mask: linear-gradient(transparent, #000 50%, transparent); }
-.rail__light .weave { opacity: 1; stroke: #fff1cf; stroke-width: 1.1; }
-.trap .scene--laptop .rail__light { display: block; animation: light-down 8s ease-in-out infinite both; }
-.trap .scene--laptop .rail__light > div { animation: light-up 8s ease-in-out infinite both; }
-.trap .scene--laptop .rail--right :is(.rail__light, .rail__light > div) { animation-delay: 2.4s; }
-@keyframes light-down { from { transform: translateY(-420px); } 75%, to { transform: translateY(1400px); } }
-@keyframes light-up { from { transform: translateY(420px); } 75%, to { transform: translateY(-1400px); } }
-/* wide pages: the pattern fills exactly the empty side, and fades before the content */
-@media (min-width: 1300px) {
-  .scene--laptop .rail { --side: calc((100cqw - 1180px) / 2); width: clamp(0px, var(--side) - 22px, 220px); }
-  .scene--laptop .rail { --shift: calc((clamp(0px, var(--side) - 22px, 220px) - 220px) / 2); }
-}
-.scene--laptop .portal { container-type: size; }
-/* no empty side: one quiet band behind the page */
-.scene--phone .rail--left { display: none; }
-.scene--phone .rail { right: -70px; opacity: .3; }
-@media (max-width: 1299px) { .scene--laptop .rail--left { display: none; } .scene--laptop .rail { right: -110px; opacity: .3; } }
+/* --- levels 3 and 4: the running AI on its field --- */
+:is(.act__about, .act__foot) { color: var(--snow-soft); }
+.act__foot button:hover { color: #fff; }
+.act__plan { color: var(--snow); }
+.act__plan h2 { font-weight: 600; letter-spacing: -.05em; }
+.act__plan p { color: var(--snow-soft); }
+.scene--laptop .act__plan h2 { font-size: 46px; }
+.offer__price s { color: var(--snow-soft); }
+.offer__price b { color: #fff; }
+.scene--laptop .act { padding-inline: max(28px, calc((100cqw - 1320px) / 2)); }
+.act__steps { color: #fff; }
+.act__steps i, .act__steps li:not(.is-done, .is-now) i { background: #ffffff24; color: #fff; }
+.act__steps .is-now i { background: #fff; color: #141416; }
+.act__steps .is-done i { background: var(--field); color: #fff; }
+.act__steps li { opacity: .78; }
+.act__steps::before { background: #ffffff24; }
+.act__steps::after { background: var(--field); }
+.act__ai { border-radius: 22px; background: var(--field); color: #fff; }
+.act__ai.is-open { background: #12875a; }
+.act__ai .sign { opacity: .5; }
+.peek { position: relative; animation: none !important; padding-bottom: 12px; gap: 9px; overflow: hidden; }
+.peek .bar { padding-block: 9px 0; }
+.peek .bar .sign { opacity: 1; filter: none; }
+.peek .peek__ask { margin: 0 12px; background: #f0f0f2; color: #141416; }
+.peek .stage { margin: 0 12px; }
+.act__lock { background: #141416; }
+.is-fresh .act__lock, .is-open .act__lock { background: #fff; color: #141416; }
+.cards:not(.info__cards) li { border-color: var(--edge-soft); background: #1a1a1e; color: #fff; }
+.cards:not(.info__cards) :is(p, li > span) { color: var(--snow-soft); }
+.cards:not(.info__cards) .is-lit > span { color: #7fe0ad; }
+.cards .is-active { border-color: #ffffff8c; }
 
 /* --- level 5: a winter night --- */
-.ai, .ai__main { background: none; color: var(--ivory); }
+.ai, .ai__main { background: none; color: var(--snow); }
+.ai { background: radial-gradient(90cqw 70cqh at 70% 0%, #1c2c6e, transparent 70%); }
 .snow i { background: #fff; box-shadow: 0 0 6px #bcd6ff80; }
-:is(.ai__picks, .ai__bar) { background: #fdf9f10d; border-color: #e3bc7a33; }
+:is(.ai__picks, .ai__bar) { background: #ffffff0a; border-color: var(--edge-soft); }
 .ai__bar .icon { color: #8fe0b0; }
-:is(.ai__bar span, .ai__who span) { color: var(--ivory-soft); }
-.ai__pick { border-color: #e3bc7a40; background: #fdf9f112; color: var(--ivory); }
-.ai__pick[aria-pressed='true'] { border-color: var(--gold); background: #e3bc7a33; }
-.ai .say:not(.say--me) { background: #1c335c; color: var(--ivory); box-shadow: inset 0 0 0 1px #fdf9f11f; }
-[data-look='ai'] .rail { opacity: .45; }
-.say--me { background: var(--gold-fill); color: var(--on-gold); }
-.ai__idea { border-color: #e3bc7a73; background: #0a162ccc; color: #f6e0b5; }
-.ai__idea.was-tapped { background: #2a2a20; }
-.ai__ask { border-color: var(--gold); color: var(--ink); }
-.ai__side { position: relative; isolation: isolate; overflow: hidden; background: #0000002e; border-color: #e3bc7a33; }
-.ai__side > b { background: var(--gold-fill); color: var(--on-gold); }
-.ai__side p { color: var(--ivory-soft); }
-.ai__ask :is(input, textarea)::placeholder { color: var(--ink-soft); }
+:is(.ai__bar span, .ai__who span) { color: var(--snow-soft); }
+.ai__pick { border-color: #ffffff2e; background: #ffffff12; color: #fff; }
+.ai__pick[aria-pressed='true'] { border-color: #fff; background: #ffffff2b; }
+.ai .say:not(.say--me) { background: #1e2748; color: #fff; box-shadow: none; }
+.say--me { background: var(--field); color: #fff; }
+.ai__idea { border-color: #ffffff3d; background: #141c38; color: #fff; }
+.ai__ask { border-color: #fff; color: var(--ink); }
+.ai__side { background: #00000040; border-color: var(--edge-soft); }
+.ai__side > b { background: #fff; color: #141416; }
+.ai__side p { color: var(--snow-soft); }
+.ai__ask textarea::placeholder { color: var(--ink-soft); }
 
 /* the pass itself, in the side bar: it tilts slowly, and light runs over it */
-.pass { position: relative; display: grid; gap: 2px; margin-top: auto; padding: 14px; aspect-ratio: 1.58; align-content: space-between; border-radius: 13px; overflow: hidden; background: linear-gradient(135deg, #23457f, #0b1730 70%); box-shadow: inset 0 0 0 1px #e3bc7a80, 0 14px 30px #0008; color: var(--ivory); font-size: 14px; }
+.pass { position: relative; display: grid; gap: 2px; margin-top: auto; padding: 14px; aspect-ratio: 1.58; align-content: space-between; border-radius: 13px; overflow: hidden; background: linear-gradient(135deg, #e0481b, #b52f08 70%); box-shadow: 0 14px 30px #0008; color: #fff; font-size: 14px; }
+.ai__side .pass p { padding: 0; color: #fff; }
 .pass b { display: block; font-size: 16px; }
-.pass span { color: #f0cf95; }
-.pass__chip { width: 34px; height: 25px; border-radius: 6px; background: repeating-linear-gradient(90deg, #0003 0 1px, transparent 1px 9px), var(--gold-fill); }
+.pass__chip { width: 34px; height: 25px; border-radius: 6px; background: repeating-linear-gradient(90deg, #0003 0 1px, transparent 1px 9px), #ffe1b8; }
 .pass::after { content: ''; position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 43%, #fff6 50%, transparent 57%); translate: -70% 0; }
 .trap .pass { animation: tilt 7s ease-in-out infinite alternate; }
 .trap .pass::after { animation: shine 5.5s 1s ease-in-out infinite; }
@@ -123,19 +100,20 @@
 
 /* --- the AI stops being an AI: no colour but red is left --- */
 .portal:has(.is-dark), .ai.is-dark { background: #120607; }
-.portal:has(.is-dark) .rails { filter: hue-rotate(-38deg) saturate(3.5) brightness(.75); }
-.portal:has(.is-dark) .portal__head { background: none; border-color: #ff543655; }
+.portal:has(.is-dark) .portal__head { background: none; }
 .ai.is-dark .ai__side { background: none; border-color: transparent; }
-.ai.is-dark .say--me { background: #4a3a3d; color: #ffe9e4; }
-.ai.is-dark .say:not(.say--me) { background: #2c1a1d; color: #ffe9e4; box-shadow: none; }
+.ai.is-dark .say:not(.say--me) { background: #2c1a1d; color: #ffe9e4; }
 .ai.is-dark .say--item:not(.say--me) { background: #ff5436; color: #1b0a06; }
+.ai.is-dark .say--me { background: #4a3a3d; color: #ffe9e4; }
 .is-dark .snow i { background: #ff5436; box-shadow: 0 0 9px 1px #ff543699; }
 
 /* --- the start page: the same house --- */
-.start { background: radial-gradient(110% 90% at 82% 8%, var(--glow), transparent 60%), var(--ground); color: var(--ivory); }
-.start h1 { color: #fffaf0; }
-.start__safe, .start__version { color: var(--ivory-soft); }
-.start .btn--start { border-color: transparent; background: var(--gold-fill); color: var(--on-gold); }
-.problem { color: var(--ivory); }
-.problem__code { color: var(--ivory-soft); }
-.problem .btn { border-color: transparent; background: var(--gold-fill); color: var(--on-gold); }
+.start { background: var(--ground); color: #fff; }
+.start h1 { color: #fff; }
+.start__safe, .start__version { color: var(--snow-soft); }
+.start .btn--start { border-color: transparent; background: #ff5f30; color: #1d0800; }
+.problem { color: #fff; }
+.problem__code { color: var(--snow-soft); }
+.problem .btn { border-color: transparent; background: #fff; color: #141416; }
+.problem, .start { font-family: Geist, system-ui, sans-serif; }
+.start h1 { font-family: Archivo, sans-serif; }
