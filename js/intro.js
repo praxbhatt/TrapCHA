@@ -1,24 +1,42 @@
-// The start page shows what the whole game is about: one page, seen from two sides. The line
-// between them swings by itself, and the player can pull it. Only a picture: no step, no data.
+// The start page is one screen, seen from two sides: the offer, and what it is. A line runs
+// over the whole page. It swings by itself, and the player can pull it. Only a picture: no
+// step, no data.
 
-import { h, icon, reducedMotion } from './dom.js?v=aba73112f0';
+import { h, icon, reducedMotion } from './dom.js?v=abc4dc5fb8';
+import { AIS, signOf } from './parts/ais.js?v=abc4dc5fb8';
 
-const SWING = { from: 24, to: 80, everyMs: 7600, restMs: 1400 }; // per cent of the width
+const SWING = { from: 20, to: 86, everyMs: 8200, restMs: 1400 }; // from and to: per cent of the width
 const LOG = [['00:03', 'They ticked my box.'], ['00:19', 'They did what I asked.'], ['00:47', 'They waited in my queue.'], ['01:12', 'They gave me their number.'], ['01:13', 'They have not noticed.']];
 
+const sign = (id) => signOf(AIS.find((ai) => ai.id === id), 26);
+// Both sides are built alike, so that every thing has its other face in the same place.
+const side = (look, { brand, word, line, first, second, label }) => h('div', { class: `side side--${look}` },
+  h('p', { class: 'side__brand' }, brand),
+  h('p', { class: 'side__word' }, word),
+  h('p', { class: 'side__line' }, line),
+  h('div', { class: 'side__panel side__panel--back' }, first),
+  h('div', { class: 'side__panel side__panel--front' }, second),
+  h('span', { class: 'side__label' }, label));
+
 export function createIntro() {
-  const seen = h('div', { class: 'split__page' },
-    h('p', { class: 'split__brand' }, h('img', { src: 'img/mark.svg', alt: '', width: 30, height: 30 }), 'AI Student Pass'),
-    h('p', { class: 'split__title' }, 'Premium AI, free for 12 months'),
-    h('p', { class: 'split__price' }, h('s', {}, '₹1,999 a month'), h('b', {}, '₹0')),
-    h('p', { class: 'split__check' }, h('i', {}, icon('tick', 22)), 'I am not a robot'),
-    h('span', { class: 'split__label split__label--you' }, 'What you see'));
-  const behind = h('div', { class: 'split__room' },
-    h('p', { class: 'split__brand' }, h('i', { class: 'split__live' }), 'Victim: you'),
-    h('ul', { class: 'split__log' }, LOG.map(([time, text]) => h('li', {}, h('span', {}, time), text))),
-    h('span', { class: 'split__label split__label--them' }, 'What they see'));
-  const el = h('div', { class: 'split' }, seen, behind,
-    h('div', { class: 'split__line' }, h('i', {}, icon('pull', 22))));
+  const offer = side('offer', {
+    brand: [h('img', { src: 'img/mark.svg', alt: '', width: 30, height: 30 }), 'AI Student Pass'],
+    word: 'It’s free.',
+    line: 'Six premium AIs. 12 months. ₹0.',
+    first: [h('div', { class: 'shot' }, h('span', { class: 'ph tile--8' })), h('p', { class: 'bar' }, sign('twinlight'), 'Twinlight')],
+    second: [h('p', { class: 'bar' }, sign('askwell'), 'Askwell'), h('p', { class: 'app__me' }, 'Is it really free?'), h('p', { class: 'side__answer' }, 'Yes, for every student. Just one quick check, and your year starts today.'),
+      h('p', { class: 'side__check' }, h('i', {}, icon('tick', 20)), 'I am not a robot')],
+    label: 'What you see',
+  });
+  const trap = side('trap', {
+    brand: [h('i', { class: 'side__live' }), 'Victim: you'],
+    word: 'It’s a trap.',
+    line: 'Five steps. How far will you go?',
+    first: [h('p', { class: 'bar' }, 'Trust I have built'), h('div', { class: 'side__trust' }, Array.from({ length: 5 }, () => h('i', {})))],
+    second: [h('p', { class: 'bar' }, 'My notes'), h('ul', { class: 'side__log' }, LOG.map(([time, text]) => h('li', {}, h('span', {}, time), text)))],
+    label: 'What they see',
+  });
+  const el = h('div', { class: 'split' }, offer, trap, h('div', { class: 'split__line' }, h('i', {}, icon('pull', 22))));
 
   let at = SWING.to; // where the line stands now
   let down = false; // a finger or a mouse button holds it
@@ -31,7 +49,7 @@ export function createIntro() {
   };
   const pull = (e) => {
     const box = el.getBoundingClientRect();
-    cut(Math.min(96, Math.max(4, ((e.clientX - box.left) / box.width) * 100)));
+    cut(Math.min(98, Math.max(2, ((e.clientX - box.left) / box.width) * 100)));
     restsUntil = performance.now() + SWING.restMs;
   };
   el.addEventListener('pointerdown', (e) => {

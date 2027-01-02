@@ -2,8 +2,8 @@
 // site does it. The texts are what such sites really say: friendly, and never an answer.
 // ✕ closes the sheet first, and only then the page.
 
-import { h, icon } from '../dom.js?v=aba73112f0';
-import { aiCards, signRow } from './ais.js?v=aba73112f0';
+import { h, icon } from '../dom.js?v=abc4dc5fb8';
+import { aiCards, signRow } from './ais.js?v=abc4dc5fb8';
 
 const STEPS = [
   ['tick', 'Show that you are human', 'A tick and nine photos.'],

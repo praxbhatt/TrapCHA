@@ -108,12 +108,10 @@
 .is-dark .snow i { background: #ff5436; box-shadow: 0 0 9px 1px #ff543699; }
 
 /* --- the start page: the same house --- */
-.start { background: var(--ground); color: #fff; }
-.start h1 { color: #fff; }
 .start__safe, .start__version { color: var(--snow-soft); }
-.start .btn--start { border-color: transparent; background: #ff5f30; color: #1d0800; }
 .problem { color: #fff; }
 .problem__code { color: var(--snow-soft); }
 .problem .btn { border-color: transparent; background: #fff; color: #141416; }
 .problem, .start { font-family: Geist, system-ui, sans-serif; }
-.start h1 { font-family: Archivo, sans-serif; }
+.start h1 { font: 850 48px/1 Archivo, sans-serif; font-stretch: 112%; letter-spacing: -.04em; }
+.btn--start { border-color: transparent; }

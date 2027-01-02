@@ -14,7 +14,7 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 
 ## How it works
 
-1. **Start.** One button.
+1. **Start.** The whole screen has two sides, "It’s free." and "It’s a trap." A line swings between them, and the player can pull it. One button.
 2. **The page.** A long product page that can be tried out: a chat, a code fix, a quiz, video clips, and prices that fall to zero. The demos are written in advance and are no part of the game. The check stands on top of it, and every "Get it" leads back to it.
 3. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
 4. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. With the paste, a file is downloaded in the background: the funny picture. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. An open sheet, such as "Help", is closed first. To go on, the player simply uses the page.
