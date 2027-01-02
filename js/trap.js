@@ -6,17 +6,17 @@
 // asks for is in js/parts/. When a file is sent (js/gift.js), the page says nothing about it:
 // the player finds out from the browser, as with a real scam.
 
-import { h, icon } from './dom.js?v=4d48f1a562';
-import { endingOf } from './levels.js?v=4d48f1a562';
-import { activatePart } from './parts/activate.js?v=4d48f1a562';
-import { landing } from './parts/landing.js?v=4d48f1a562';
-import { provePart } from './parts/prove.js?v=4d48f1a562';
-import { queuePart } from './parts/queue.js?v=4d48f1a562';
-import { aiPart } from './parts/ai.js?v=4d48f1a562';
-import { createInfo, LINKS } from './parts/info.js?v=4d48f1a562';
-import { checkPart } from './parts/check.js?v=4d48f1a562';
-import { clock } from './replay.js?v=4d48f1a562';
-import { currentStep } from './round.js?v=4d48f1a562';
+import { h, icon } from './dom.js?v=06fa1a9dd1';
+import { endingOf } from './levels.js?v=06fa1a9dd1';
+import { activatePart } from './parts/activate.js?v=06fa1a9dd1';
+import { landing } from './parts/landing.js?v=06fa1a9dd1';
+import { provePart } from './parts/prove.js?v=06fa1a9dd1';
+import { queuePart } from './parts/queue.js?v=06fa1a9dd1';
+import { aiPart } from './parts/ai.js?v=06fa1a9dd1';
+import { createInfo, LINKS } from './parts/info.js?v=06fa1a9dd1';
+import { checkPart } from './parts/check.js?v=06fa1a9dd1';
+import { clock } from './replay.js?v=06fa1a9dd1';
+import { currentStep } from './round.js?v=06fa1a9dd1';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };

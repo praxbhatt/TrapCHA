@@ -18,7 +18,7 @@ Trappola trains people. It does **not** detect or block scam websites.
 
 ## How it works
 
-1. **Start.** The whole screen has two sides, "It’s free." and "It’s a trap." A line swings between them, and the player can pull it. One button.
+1. **Start.** The whole screen has two sides, "It’s free." and "It’s a trap." A line swings between them, and the player can pull it. One button. On phones it asks "How do you want to open it?" first. "Desktop site" draws the laptop version, small enough to fit the screen. "Phone site" has bigger text.
 2. **The page.** A long product page that can be tried out: a chat, a code fix, a quiz, video clips, and prices that fall to zero. The demos are written in advance and are no part of the game. The check stands on top of it, and every "Get it" leads back to it.
 3. **The check.** A small figure looks after the mouse, leaps onto the tick box and presses it, and below it stands the way: "Step 1 of 5", with the AI behind a lock at the end. Who scrolls away sees "Step 1 is still open". The figure only shows, it never ticks. Then come nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check. With the right photos, the tap on "Verify" also sends a file: the funny picture. The page does not mention it. Only the browser shows it.
 4. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. An open sheet, such as "Help", is closed first. To go on, the player simply uses the page.
@@ -118,6 +118,7 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/vision/` | looks at a photo: is there a face, is there print? |
 | `js/alerts.js` | the buzz, the sounds and the name of the tab |
 | `js/intro.js` | the start page: one page, seen from two sides |
+| `js/view.js` | the question on phones: desktop site or phone site |
 | `js/parts/guide.js` | the small figure at the tick box, and the way to the AI |
 | `js/parts/ais.js` | the six made-up AIs and their signs |
 | `js/parts/scenes.js` | the small moving scenes of the six AIs |

@@ -76,6 +76,8 @@ async function open(options, { init, permissions, at = '' } = {}) {
     },
     async start() {
       await page.getByRole('button', { name: /^Start( at level \d)?$/ }).click();
+      // Phones are asked first. Most tests take the phone site.
+      if (await page.locator('.views').isVisible()) await page.getByRole('button', { name: /^Phone site/ }).click();
       await page.locator('main.trap').waitFor();
     },
     // Say no to every level that is left, up to the scammer's side.
@@ -1268,6 +1270,53 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
       assert.ok(peak > 0.12 && peak <= 0.6, `${kind}: ${peak}`);
       assert.ok(seconds < 1.5, `${kind} ends after ${seconds} s`);
     }
+    await g.done();
+  });
+
+  for (const [name, size] of Object.entries({ upright: PHONE, sideways: { viewport: { width: 740, height: 340 }, isMobile: true, hasTouch: true } })) {
+    test(`a phone held ${name} can open the desktop site, and the game works there`, async () => {
+      const g = await open(size);
+      const sheet = g.page.getByRole('dialog', { name: 'How do you want to open it?' });
+      const desktop = sheet.getByRole('button', { name: /^Desktop site/ });
+      await g.button('Start').click();
+      await sheet.waitFor();
+      await sheet.locator('.views__sheet').evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished))); // it slides in
+      await g.noOverflow();
+      for (const el of [desktop, sheet.getByRole('button', { name: /^Phone site/ }), sheet.getByRole('button', { name: 'Back' })]) {
+        const box = await el.boundingBox();
+        assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= size.viewport.height, JSON.stringify(box));
+      }
+      await sheet.getByRole('button', { name: 'Back' }).click();
+      assert.equal(await sheet.isVisible(), false);
+      await g.button('Start').click();
+      await desktop.click();
+      await g.page.locator('main.trap .scene--laptop').waitFor();
+      const [wide, high] = await g.page.evaluate(() => [innerWidth, innerHeight]);
+      assert.ok(wide >= 840 && high >= 600, `${wide}x${high}`);
+      await g.noOverflow();
+      await g.reachTrap();
+      await g.follow('copy', 'open_run', 'paste', 'run');
+      await g.button('Get your API key').waitFor();
+      assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT]);
+      // Level 2 and 3 are drawn for a laptop too, and say the truth about the device.
+      for (let level = 2; level <= 3; level += 1) {
+        await g.button('Close this page').click();
+        await g.page.getByRole('heading', { level: 1, name: new RegExp(`^Level ${level}:`) }).waitFor({ state: 'attached' });
+        assert.equal(await g.page.locator('main.trap .scene--laptop').count(), 1);
+        await g.noOverflow();
+      }
+      await g.toResult(`Trapped 1 out of ${levelsFrom(1)}.`);
+      await g.button('Play again').click();
+      assert.equal(await sheet.isVisible(), false, 'asked only once');
+      await g.page.locator('main.trap .scene--laptop').waitFor();
+      await g.done();
+    });
+  }
+
+  test('a laptop is never asked for a desktop site', async () => {
+    const g = await open(LAPTOP);
+    await g.button('Start').click();
+    await g.page.locator('main.trap .scene--laptop').waitFor();
     await g.done();
   });
 

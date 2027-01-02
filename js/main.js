@@ -1,16 +1,17 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { wakeSound } from './alerts.js?v=4d48f1a562';
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=4d48f1a562';
-import { copyDemoText } from './clipboard.js?v=4d48f1a562';
-import { h, icon, reducedMotion } from './dom.js?v=4d48f1a562';
-import { sendGift } from './gift.js?v=4d48f1a562';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=4d48f1a562';
-import { createIntro } from './intro.js?v=4d48f1a562';
-import { createRoom } from './room.js?v=4d48f1a562';
-import { createRound, currentStep, isAsking } from './round.js?v=4d48f1a562';
-import { createSensor } from './sensor.js?v=4d48f1a562';
-import { createTrapView } from './trap.js?v=4d48f1a562';
+import { wakeSound } from './alerts.js?v=06fa1a9dd1';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=06fa1a9dd1';
+import { copyDemoText } from './clipboard.js?v=06fa1a9dd1';
+import { h, icon, reducedMotion } from './dom.js?v=06fa1a9dd1';
+import { sendGift } from './gift.js?v=06fa1a9dd1';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=06fa1a9dd1';
+import { createIntro } from './intro.js?v=06fa1a9dd1';
+import { canChoose, createViewChoice, isDesktopView, openAsDesktop } from './view.js?v=06fa1a9dd1';
+import { createRoom } from './room.js?v=06fa1a9dd1';
+import { createRound, currentStep, isAsking } from './round.js?v=06fa1a9dd1';
+import { createSensor } from './sensor.js?v=06fa1a9dd1';
+import { createTrapView } from './trap.js?v=06fa1a9dd1';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -30,7 +31,7 @@ addEventListener('pagehide', letGo);
 
 // A small screen, or a phone held sideways, gets the phone version.
 const pickDevice = () =>
-  matchMedia('(max-width: 819px), (pointer: coarse) and (max-height: 500px)').matches ? 'phone' : 'laptop';
+  !isDesktopView() && matchMedia('(max-width: 819px), (pointer: coarse) and (max-height: 500px)').matches ? 'phone' : 'laptop';
 
 function show(el, side) {
   app.replaceChildren(el);
@@ -47,7 +48,7 @@ function aboutDevice(device) {
     // An old browser or an odd language tag: leave it out.
   }
   const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  return [device === 'phone' ? 'Your phone' : 'Your computer', language, time].filter(Boolean).join(' · ');
+  return [device === 'phone' || isDesktopView() ? 'Your phone' : 'Your computer', language, time].filter(Boolean).join(' · ');
 }
 
 // Eight digits, new every time. The mail in level 3 uses the first six.
@@ -259,7 +260,15 @@ const showFirstLevel = () => {
 };
 addEventListener('hashchange', showFirstLevel);
 showFirstLevel();
-startButton.addEventListener('click', () => playStory(firstLevel()));
+const choice = createViewChoice({
+  onPick: async (kind) => {
+    wakeSound(); // needs the tap itself, and the page may take a moment to be drawn anew
+    if (kind === 'desktop') await openAsDesktop();
+    playStory(firstLevel());
+  },
+});
+startScreen.append(choice.el);
+startButton.addEventListener('click', () => (canChoose() ? choice.open() : playStory(firstLevel())));
 // Shows which version is open, so that an old copy from the cache is easy to spot.
 document.getElementById('version').textContent = `Version ${new URL(import.meta.url).searchParams.get('v') ?? 'preview'}`;
 startButton.disabled = false;

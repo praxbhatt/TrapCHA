@@ -129,3 +129,34 @@
   .side--trap .side__label { right: 50%; }
   .split__line i { top: 66%; }
 }
+
+/* --- phones are asked: desktop site or phone site (js/view.js) --- */
+.views { position: fixed; inset: 0; z-index: 5; display: grid; align-items: end; background: #0009; }
+.views[hidden] { display: none; }
+.views__sheet { position: relative; max-height: 100svh; overflow: hidden auto; padding: 22px 18px max(18px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: #fff; color: #141416; animation: views .5s var(--ease); }
+@keyframes views { from { transform: translateY(100%); } }
+.views h2 { max-width: 9em; margin: 0; font-size: 30px; line-height: 1.02; font-weight: 650; letter-spacing: -.05em; }
+.views__close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #f0f0f2; color: #141416; }
+.views__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.views__btn { position: relative; display: grid; align-content: start; gap: 3px; padding: 12px 12px 15px; border: 0; border-radius: 20px; background: #f0f0f2; color: #141416; text-align: left; font-size: 14.5px; line-height: 1.35; }
+.views__btn b { margin-top: 10px; font-size: 19px; font-weight: 650; letter-spacing: -.03em; }
+.views__btn--desktop { background: #ff5f30; color: #1d0800; }
+.views__btn em { position: absolute; top: -11px; left: 12px; padding: 3px 11px; border-radius: 20px; background: #141416; color: #fff; font-size: 13px; font-style: normal; font-weight: 600; }
+.views p { margin: 14px 2px 0; font-size: 14.5px; line-height: 1.4; color: #5c5c66; }
+/* the small pictures: the same page, all of it, and the top of it */
+.mini { position: relative; display: block; overflow: hidden; height: 148px; margin: 0 auto; width: 84px; border: 4px solid #141416; border-radius: 15px; background: #0f0f11; }
+.mini i { position: absolute; border-radius: 3px; background: #ffffff38; animation: mini .5s var(--ease) backwards; }
+@keyframes mini { from { opacity: 0; transform: translateY(9px); } }
+.mini i:nth-child(1) { left: 7%; top: 9%; width: 32%; height: 17%; background: #fff; }
+.mini i:nth-child(2) { left: 47%; top: 4%; right: 0; height: 38%; border-radius: 6px 0 0 6px; background: #ff5f30; }
+.mini i:nth-child(3) { left: 56%; top: 15%; width: 36%; height: 15%; background: #fff; animation-delay: .1s; }
+.mini i:nth-child(4) { left: 7%; right: 7%; top: 47%; height: 7%; animation-delay: .16s; }
+.mini i:nth-child(5) { left: 7%; right: 7%; top: 58%; height: 15%; background: #2b27d9; animation-delay: .22s; }
+.mini i:nth-child(6) { left: 7%; right: 7%; top: 76%; height: 15%; background: #ffc9b3; animation-delay: .28s; }
+.mini i:nth-child(7) { left: 7%; right: 7%; top: 94%; height: 15%; background: #0c8f74; animation-delay: .34s; }
+.mini--phone i:nth-child(1) { left: 9%; top: 7%; width: 74%; height: 24%; }
+.mini--phone i:nth-child(2) { left: 0; top: 42%; height: 60%; border-radius: 0; }
+.mini--phone i:nth-child(3) { left: 9%; top: 51%; width: 82%; height: 34%; }
+.mini--phone i:nth-child(n + 4) { display: none; }
+@media (max-height: 500px) { .views__sheet { padding-top: 16px; } .mini { display: none; } .views h2 { max-width: none; font-size: 24px; } .views__btn b { margin-top: 4px; } .views__btn { padding-top: 15px; } }
+@media (max-height: 620px) and (min-height: 501px) { .mini { height: 112px; width: 64px; } }

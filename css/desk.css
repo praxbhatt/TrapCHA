@@ -1,0 +1,18 @@
+/* The desktop site on a phone that is held upright (js/view.js): a very high page. The top of
+   the offer takes less than the screen, so that the rest of the page is in sight below it. */
+@media (orientation: portrait) {
+  .is-desk .scene--laptop .hero { min-height: 890px; }
+  .is-desk .scene--laptop .pitch .signs { margin-top: 30px; }
+  .is-desk .scene--laptop .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .is-desk .scene--laptop .packs { padding-top: 70px; }
+  /* levels 3 and 4: no gap in the middle, and room for what each AI does */
+  .is-desk .scene--laptop .act { grid-template-rows: auto auto auto auto 1fr; align-content: start; padding-top: 40px; }
+  .is-desk .scene--laptop .act .check { font-size: 18px; }
+  .is-desk .scene--laptop .act__ai { height: 360px; }
+  .is-desk .scene--laptop .act__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 34px; }
+  .is-desk .scene--laptop .act__cards li { padding: 12px 12px 18px; font-size: 18px; }
+  .is-desk .scene--laptop .act__cards .pane { height: 168px; }
+  .is-desk .scene--laptop .act__cards b { font-size: 21px; }
+  .is-desk .scene--laptop .act__cards li > span { font-size: 17px; }
+  .is-desk .scene--laptop :is(.act__about, .act__foot) { align-self: end; }
+}

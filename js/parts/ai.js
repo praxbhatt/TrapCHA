@@ -4,12 +4,12 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { feel } from '../alerts.js?v=4d48f1a562';
-import { h, icon, reducedMotion } from '../dom.js?v=4d48f1a562';
-import { answerLines, QUESTIONS } from '../levels.js?v=4d48f1a562';
-import { AIS, signOf } from './ais.js?v=4d48f1a562';
-import { createPal, snowfall } from './winter.js?v=4d48f1a562';
-import { put } from './site.js?v=4d48f1a562';
+import { feel } from '../alerts.js?v=06fa1a9dd1';
+import { h, icon, reducedMotion } from '../dom.js?v=06fa1a9dd1';
+import { answerLines, QUESTIONS } from '../levels.js?v=06fa1a9dd1';
+import { AIS, signOf } from './ais.js?v=06fa1a9dd1';
+import { createPal, snowfall } from './winter.js?v=06fa1a9dd1';
+import { put } from './site.js?v=06fa1a9dd1';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
