@@ -9,10 +9,10 @@
 // address, and only the code of this round is right. The browser itself checks the fields
 // against these patterns, so no code of ours reads what was typed.
 
-import { buzz, unread } from '../alerts.js?v=d071feaf85';
-import { h, icon } from '../dom.js?v=d071feaf85';
-import { EMAIL } from './queue.js?v=d071feaf85';
-import { put, sitePage } from './site.js?v=d071feaf85';
+import { feel, unread } from '../alerts.js?v=aba73112f0';
+import { h, icon } from '../dom.js?v=aba73112f0';
+import { EMAIL } from './queue.js?v=aba73112f0';
+import { put, sitePage } from './site.js?v=aba73112f0';
 
 // Mobile numbers: what they look like without spaces, and how to ask for one.
 const COUNTRIES = [
@@ -131,7 +131,7 @@ export function activatePart({ device, level, timings, control, tricks, onInfo, 
     if (!messages[at].hidden) return;
     messages[at].hidden = false;
     if (!live) return;
-    if (isNews) buzz();
+    if (isNews) feel('message');
     unread(1);
   };
   resend.addEventListener('click', () => {

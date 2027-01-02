@@ -3,8 +3,8 @@
 // Nothing here opens another website. The login can be typed, but never leaves the
 // two fields: no code reads them, and they are emptied as soon as the round ends.
 
-import { h, icon } from '../dom.js?v=d071feaf85';
-import { busyStep, currentStep } from '../round.js?v=d071feaf85';
+import { h, icon } from '../dom.js?v=aba73112f0';
+import { busyStep, currentStep } from '../round.js?v=aba73112f0';
 
 const PLACE = 1482;
 const WAIT_S = 300;
@@ -105,7 +105,7 @@ export function queuePart({ level, control, tricks, live }) {
         if (el.textContent !== shownText) el.textContent = shownText;
         el.classList.toggle('is-trick', hurry);
       };
-      say(lineText, moving ? 'Good news. The line is moving fast. Stay on this page.' : 'Many students want a key at the moment.');
+      say(lineText, state.outcome === 'trapped' ? 'One moment. Your link is opening…' : moving ? 'Good news. The line is moving fast. Stay on this page.' : 'Many students want a key at the moment.');
       say(siteText, 'Sign in once to collect it. Your place in the queue is over.');
 
       // A login that was given stays in its fields, for the scammer's answer in level 5.

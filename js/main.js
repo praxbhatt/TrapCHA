@@ -1,14 +1,16 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=d071feaf85';
-import { copyDemoText } from './clipboard.js?v=d071feaf85';
-import { h, icon, reducedMotion } from './dom.js?v=d071feaf85';
-import { sendGift } from './gift.js?v=d071feaf85';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=d071feaf85';
-import { createRoom } from './room.js?v=d071feaf85';
-import { createRound, currentStep, isAsking } from './round.js?v=d071feaf85';
-import { createSensor } from './sensor.js?v=d071feaf85';
-import { createTrapView } from './trap.js?v=d071feaf85';
+import { wakeSound } from './alerts.js?v=aba73112f0';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=aba73112f0';
+import { copyDemoText } from './clipboard.js?v=aba73112f0';
+import { h, icon, reducedMotion } from './dom.js?v=aba73112f0';
+import { sendGift } from './gift.js?v=aba73112f0';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=aba73112f0';
+import { createIntro } from './intro.js?v=aba73112f0';
+import { createRoom } from './room.js?v=aba73112f0';
+import { createRound, currentStep, isAsking } from './round.js?v=aba73112f0';
+import { createSensor } from './sensor.js?v=aba73112f0';
+import { createTrapView } from './trap.js?v=aba73112f0';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -54,6 +56,7 @@ const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 900
 // The levels follow each other without a break, as one visit to one page.
 // The scammer's side opens once, after the last level.
 function playStory(level) {
+  wakeSound();
   letGo();
   playRound(level, null, []);
 }
@@ -235,6 +238,7 @@ addEventListener('error', (e) => showProblem(e.error ?? e.message, `${e.filename
 addEventListener('unhandledrejection', (e) => showProblem(e.reason, e.reason?.stack));
 
 const startButton = document.getElementById('start-button');
+startScreen.querySelector('.start__art').append(createIntro());
 
 // Fetch the nine photos while the player reads the start screen.
 new Image().src = 'img/tiles.jpg';

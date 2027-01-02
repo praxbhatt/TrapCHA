@@ -137,12 +137,6 @@
 .sheet .sheet__close { min-height: 46px; margin-top: 6px; background: none; color: var(--ink-soft); font-size: 16px; }
 .scene--phone .check.is-long .check__lead { display: none; }
 
-/* The fake download the player sees for a moment */
-.download { position: absolute; inset: 8px 60px auto 12px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px #0f2b2760; animation: drop .3s ease-out; }
-.download__text { flex: 1; overflow-wrap: anywhere; }
-.download i { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: #ff8f6c; transform-origin: 0 50%; animation: load 1.6s linear; }
-.scene--laptop .download { inset: auto 24px 24px auto; width: 330px; }
-
 /* Level 2: offer page, waiting line, second site */
 .ready { text-align: center; padding: 26px 20px 22px; }
 .ready__tick { display: inline-grid; place-items: center; width: 58px; height: 58px; margin-bottom: 10px; border-radius: 50%; background: var(--trust); color: #fff; }

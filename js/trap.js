@@ -2,20 +2,21 @@
 // live (interactive) and, much smaller, inside the scammer's monitor.
 // It holds no game rules. It only shows the state and reports taps.
 //
-// This file draws what all levels share: the made-up page, the tricks and the
-// download. What the page asks for is in js/parts/.
+// This file draws what all levels share: the made-up page and the tricks. What the page
+// asks for is in js/parts/. When a file is sent (js/gift.js), the page says nothing about it:
+// the player finds out from the browser, as with a real scam.
 
-import { h, icon } from './dom.js?v=d071feaf85';
-import { endingOf } from './levels.js?v=d071feaf85';
-import { activatePart } from './parts/activate.js?v=d071feaf85';
-import { landing } from './parts/landing.js?v=d071feaf85';
-import { provePart } from './parts/prove.js?v=d071feaf85';
-import { queuePart } from './parts/queue.js?v=d071feaf85';
-import { aiPart } from './parts/ai.js?v=d071feaf85';
-import { createInfo, LINKS } from './parts/info.js?v=d071feaf85';
-import { checkPart } from './parts/check.js?v=d071feaf85';
-import { clock } from './replay.js?v=d071feaf85';
-import { currentStep } from './round.js?v=d071feaf85';
+import { h, icon } from './dom.js?v=aba73112f0';
+import { endingOf } from './levels.js?v=aba73112f0';
+import { activatePart } from './parts/activate.js?v=aba73112f0';
+import { landing } from './parts/landing.js?v=aba73112f0';
+import { provePart } from './parts/prove.js?v=aba73112f0';
+import { queuePart } from './parts/queue.js?v=aba73112f0';
+import { aiPart } from './parts/ai.js?v=aba73112f0';
+import { createInfo, LINKS } from './parts/info.js?v=aba73112f0';
+import { checkPart } from './parts/check.js?v=aba73112f0';
+import { clock } from './replay.js?v=aba73112f0';
+import { currentStep } from './round.js?v=aba73112f0';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };
@@ -62,11 +63,6 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
   }, { passive: true });
   const el = h('div', { class: `scene scene--${device}`, 'data-look': level.look }, portal, part.overlays, info.el);
 
-  // Only a drawing. The one real file is sent by js/gift.js.
-  const downloadText = h('span', {}, '');
-  const download = h('div', { class: 'download', hidden: true }, icon('arrow', 20), h('span', { class: 'download__text' }, downloadText, h('i', {})));
-  el.append(download);
-
   if (!live) {
     el.inert = true;
     el.setAttribute('aria-hidden', 'true');
@@ -102,9 +98,12 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
       shown = state;
       const target = part.update(state, before);
 
-      const chip = state.outcome === 'trapped' ? endingOf(version, state.choice).chip : null;
-      download.hidden = !chip;
-      if (chip) downloadText.textContent = chip;
+      // The card may get shorter with a step. If its top has slipped under the header, it comes back.
+      if (live && site && before && (before.index !== state.index || before.busy !== state.busy)) {
+        const edge = head.getBoundingClientRect().bottom + 8;
+        const box = part.card.getBoundingClientRect();
+        if (box.top < edge && box.bottom > edge) portal.scrollTop -= edge - box.top;
+      }
 
       // Move the keyboard to the new thing when one opens.
       if (live && before && target) target.focus({ preventScroll: true });

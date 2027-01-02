@@ -207,7 +207,7 @@ test('level 3: two roads, a code on each, and the trap has closed; there is a wa
 test('levels 3 and 4 never tell the player what was taken', () => {
   // The player would run away. It is said once, at the very end.
   for (const level of [LEVELS[2], LEVELS[3]]) {
-    for (const ending of Object.values(level.versions.phone.endings)) assert.equal(ending.chip ?? ending.gift ?? ending.scene, undefined);
+    for (const ending of Object.values(level.versions.phone.endings)) assert.equal(ending.gift ?? ending.scene, undefined);
   }
 });
 

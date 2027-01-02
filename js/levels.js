@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=d071feaf85';
-import { GIFTS } from './gift.js?v=d071feaf85';
+import { LESSON } from './config.js?v=aba73112f0';
+import { GIFTS } from './gift.js?v=aba73112f0';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -90,7 +90,6 @@ const LEVEL_1 = {
         default: {
           note: 'In a real attack, the pasted text is a command, and pressing OK starts it. Here, nothing ran.',
           gave: 'You ran my text on your computer.',
-          chip: 'Downloading file…',
           gift: GIFTS.surprise,
           console: [
             'OK pressed, my pasted text is running',
@@ -123,7 +122,6 @@ const LEVEL_1 = {
         default: {
           note: 'What happened: nobody needed that link. In some apps, a copied link is a strong sign that a post is popular, and the app then shows it to more people. So every copy brings the fake offer to more students. And while you were busy with the link, the page sent a file to your phone. In a real scam, it does its harm once you open it. Here, the post and its numbers were only drawn on this page, and the file is only a funny picture.',
           gave: 'You copied the link of my post. Now more students see it.',
-          chip: 'Downloading file…',
           gift: GIFTS.surprise,
           console: [
             'link received, thrown away',
@@ -151,17 +149,15 @@ const keySteps = [
   { id: 'queue', busyMs: 5000, busyText: 'The line is moving…', trap: true, choices: { now: 'end', wait: 'login' } },
   { id: 'login', busyMs: 0, trap: true, choices: { signin: 'end', back: 'queue' } },
 ];
-const appEnding = (gift, shownName, note) => ({
+const appEnding = (gift, note) => ({
   note,
   gave: 'You took my fake app.',
-  chip: `Downloading ${shownName}…`,
   gift,
   console: ['there was no line, they were the only one', 'they wanted to skip it anyway', { load: gift.name }, 'file saved in Downloads', 'now I wait for them to open it'],
 });
 const loginEnding = {
   note: 'Waiting felt safe. But the page moved you to another address and asked you to sign in, and you did. In a real scam, whatever you typed there would be stolen now. This page never read or sent it, and it is gone now.',
   gave: 'You gave me your login.',
-  chip: 'Downloading your-api-key.txt…',
   gift: GIFTS.waited,
   console: ['they waited, so I moved them to my second site', 'the address changed, they stayed', 'login received', { load: GIFTS.waited.name }, 'the key is fake, a real login would not be'],
 };
@@ -192,7 +188,7 @@ const LEVEL_2 = {
       tricks: ['timer', 'crowd', 'last'],
       giveaway: KEY_GIVEAWAY,
       endings: {
-        now: appEnding(GIFTS.appLaptop, 'api-key-generator-setup',
+        now: appEnding(GIFTS.appLaptop,
           'In a real scam, this file would be a program that takes over once you open it. An API key is a line of text. It never needs a program. Here, the file is only a funny picture.'),
         signin: loginEnding,
       },
@@ -203,7 +199,7 @@ const LEVEL_2 = {
       tricks: ['timer', 'crowd', 'last'],
       giveaway: KEY_GIVEAWAY,
       endings: {
-        now: appEnding(GIFTS.appPhone, 'api-key-generator.apk',
+        now: appEnding(GIFTS.appPhone,
           'In a real scam, this would be an app that can take over the phone once installed. An API key is a line of text. It never needs an app. Here, it is only a funny picture. Read its name to the end: api-key-generator.apk.jpg.'),
         signin: loginEnding,
       },

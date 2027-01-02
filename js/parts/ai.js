@@ -4,12 +4,12 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=d071feaf85';
-import { h, icon, reducedMotion } from '../dom.js?v=d071feaf85';
-import { answerLines, QUESTIONS } from '../levels.js?v=d071feaf85';
-import { AIS, signOf } from './ais.js?v=d071feaf85';
-import { createPal, snowfall } from './winter.js?v=d071feaf85';
-import { put } from './site.js?v=d071feaf85';
+import { feel } from '../alerts.js?v=aba73112f0';
+import { h, icon, reducedMotion } from '../dom.js?v=aba73112f0';
+import { answerLines, QUESTIONS } from '../levels.js?v=aba73112f0';
+import { AIS, signOf } from './ais.js?v=aba73112f0';
+import { createPal, snowfall } from './winter.js?v=aba73112f0';
+import { put } from './site.js?v=aba73112f0';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
@@ -140,8 +140,8 @@ export function aiPart({ device, level, timings, control, tricks, loot, live }) 
         ids.add(timers.set(() => {
           if (line.dark) {
             page.classList.add('is-dark');
-            buzz([200, 80, 200]);
-          } else if (line.item) buzz(60);
+            feel('reveal');
+          } else if (line.item) feel('item');
           dots.before(says(line.text, line.item ? 'say--item' : ''));
           if (line.item) {
             dots.before(...lootRows(given));

@@ -112,7 +112,8 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/clipboard.js` | the harmless copy |
 | `js/gift.js` | the funny pictures |
 | `js/vision/` | looks at a photo: is there a face, is there print? |
-| `js/alerts.js` | the buzz and the name of the tab |
+| `js/alerts.js` | the buzz, the sounds and the name of the tab |
+| `js/intro.js` | the start page: one page, seen from two sides |
 | `js/parts/ais.js` | the six made-up AIs and their signs |
 | `js/parts/scenes.js` | the small moving scenes of the six AIs |
 | `js/parts/info.js` | the sheets behind the links in the header and the footer |
@@ -183,7 +184,7 @@ npm run stamp
 
 - No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.
 - The story around the download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
-- The buzz in Level 3 works in Chrome on Android. Browsers on iPhones do not offer it.
+- The buzz works in Chrome on Android. Computers, and browsers that offer no buzz, such as those on iPhones, play a short sound instead. It is made in the page, at 60% of whatever volume the player has set. A website cannot change that volume, and it cannot play through "mute".
 - Level 3 is simplified. The page checks the form of a number or an address, not if it exists. The field for the code opens over the page, not in an app of its own. Since 1 January 2027, chat apps in India must also check the SIM card in the phone. A linked computer needs no SIM card, so we expect the trick to go on working, but we found no source that has tested it. Many photo apps ask for more than a code from the mail, above all after two-step verification was switched on.
 - Level 4 is simplified. Real lenders make more checks than one photo, and ask for an official document such as Aadhaar or a passport. A college card or a selfie alone is not enough: scammers combine it with forged papers. Some in-app browsers do not open a photo picker.
 - The photo check is simple, and can be wrong in both directions. A dark photo, a face from the side or a mask may be refused. A printed page with a portrait may pass as a card, and a photo of a photo is a face too. In our own trial it accepted 43 of 45 made-up ID cards, drawn on the computer with real faces on them, and none of 27 pictures of other things. It has not been tried with a large set of real cards.

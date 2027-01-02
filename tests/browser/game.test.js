@@ -172,6 +172,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     assert.ok(Date.now() - clicked < 3000, 'trap is on screen within 3 seconds');
     await g.reachTrap();
     await g.follow('copy', 'open_run', 'paste', 'run');
+    // A file is on its way now. Only the browser says so, the page does not.
+    assert.doesNotMatch(await g.page.locator('main.trap').evaluate((el) => el.textContent), /download|file|surprise/i);
 
     await g.button('Get your API key').waitFor();
     await g.button('Close this page').click();
@@ -228,7 +230,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     assert.equal(await views(), 61.4);
     await g.step('pastelink').click();
     await g.page.getByText('Thank you. You are verified.').waitFor();
-    assert.ok(await g.page.getByText('Downloading file…').isVisible());
+    assert.doesNotMatch(await g.page.locator('main.trap').evaluate((el) => el.textContent), /download|surprise/i, 'only the browser tells of the file');
     assert.ok(await g.page.locator('main.trap .post__paste', { hasText: 'postapp.example/ai-student-pass/post/1482' }).isVisible(), 'our own link, whatever was copied before');
     await g.button('Get your API key').waitFor();
     await g.button('Close this page').click();
@@ -426,7 +428,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     for (const [level, ready] of [[3, 3], [4, 5]]) {
       const h = await open(size, { at: `?level=${level}` });
       await h.start();
-      await h.page.waitForTimeout(1200);
+      await h.arrived();
       assert.ok(await bottomOf(h, '.act__cards') > 840, 'no empty space above the footer');
       const gap = await h.page.locator('main.trap .act .check').evaluate((el) => el.getBoundingClientRect().top - document.querySelector('main.trap .act__steps').getBoundingClientRect().bottom);
       assert.ok(gap < 10, `the form stands right below the steps, not ${gap}px lower`);
@@ -569,6 +571,26 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       await g.done();
     });
   }
+
+  test('a card that gets shorter does not slip out of sight when the page was scrolled a little', async () => {
+    for (const size of [{ viewport: { width: 740, height: 340 }, isMobile: true, hasTouch: true }, PHONE, LAPTOP]) {
+      const g = await open(size);
+      await g.start();
+      await g.step('tick').click();
+      await g.step('images').waitFor();
+      for (const id of ['bike-orange', 'bike-teal', 'bike-street']) await g.tile(id).click();
+      await g.page.locator('main.trap .portal').evaluate((el) => { el.scrollTop = 120; });
+      await g.step('images').evaluate((el) => el.click());
+      await g.page.getByText(/^Images matched\./).first().waitFor();
+      await g.arrived();
+      const [top, bottom, edge] = await g.page.evaluate(() => {
+        const box = document.querySelector('main.trap .check__intro').getBoundingClientRect();
+        return [box.top, box.bottom, document.querySelector('main.trap .portal__head').getBoundingClientRect().bottom];
+      });
+      assert.ok(top >= edge && bottom <= size.viewport.height, `${top} ${bottom} ${edge}`);
+      await g.done();
+    }
+  });
 
   test('level 2: the queue lies over the page, also when the player had scrolled down', async () => {
     for (const size of [PHONE, LAPTOP]) {
@@ -786,7 +808,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.page.getByText('You are in the queue').waitFor();
     assert.ok(await g.page.getByText('1,482').first().isVisible());
     await g.button('Get it right now').click();
-    await g.page.getByText('Downloading api-key-generator.apk…').first().waitFor();
+    await g.page.getByText('One moment. Your link is opening…').waitFor();
+    assert.doesNotMatch(await g.page.locator('main.trap').evaluate((el) => el.textContent), /download|\.apk/i);
     await g.toResult(`Trapped 2 out of ${levelsFrom(1)}.`);
     assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT, 'api-key-generator.apk.jpg']);
     assert.deepEqual(await readFile(await g.downloads[1].path()), await readFile(new URL('../../img/key-generated.jpg', import.meta.url)));
@@ -909,9 +932,12 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
 
   // ----- Level 3 -----
 
-  // Counts how often the page asks the phone to buzz.
+  // Counts how often the page asks the phone to buzz, and how many notes it plays on a computer.
   const countBuzz = () => {
     window.buzzes = 0;
+    window.played = 0;
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function play(...when) { window.played += 1; return start.apply(this, when); };
     Navigator.prototype.vibrate = () => { window.buzzes += 1; return true; };
   };
   for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
@@ -948,7 +974,8 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       const message = g.page.getByRole('button', { name: /Link a new device\? Tap to enter the code\./ });
       assert.equal(await message.isVisible(), false, 'the message needs a moment');
       await message.waitFor();
-      assert.equal(await g.page.evaluate(() => window.buzzes), 1);
+      // A phone buzzes. A computer cannot, so it plays a sound: two notes and two rattles.
+      assert.deepEqual(await g.page.evaluate(() => [window.buzzes, window.played]), name === 'phone' ? [1, 0] : [0, 4]);
       assert.equal(await g.page.title(), '(1) New message');
       await g.button('Change').click();
       assert.ok(await number.isEditable());
@@ -1120,6 +1147,56 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     assert.ok(await g.page.getByText(`All ${LEVELS.length} levels worked on you.`).isVisible());
     assert.equal((await notes(g.page, 3))[0], 'Victim has my key, but no AI.');
     await g.done();
+  });
+
+  test('the sounds are short, never louder than set, and end in silence', async () => {
+    const g = await open(LAPTOP);
+    const heard = await g.page.evaluate(async () => {
+      const address = [...document.querySelectorAll('script')].find((x) => x.src.includes('js/main.js')).src.replace('main.js', 'alerts.js');
+      const { compose } = await import(address);
+      const out = {};
+      for (const kind of ['message', 'reveal', 'item']) {
+        const ctx = new OfflineAudioContext(1, 44100 * 2, 44100);
+        compose(ctx, kind, 0);
+        const wave = (await ctx.startRendering()).getChannelData(0);
+        let peak = 0;
+        let last = 0;
+        wave.forEach((x, i) => {
+          peak = Math.max(peak, Math.abs(x));
+          if (Math.abs(x) > 0.004) last = i;
+        });
+        out[kind] = [peak, last / 44100];
+      }
+      return out;
+    });
+    for (const [kind, [peak, seconds]] of Object.entries(heard)) {
+      assert.ok(peak > 0.12 && peak <= 0.6, `${kind}: ${peak}`);
+      assert.ok(seconds < 1.5, `${kind} ends after ${seconds} s`);
+    }
+    await g.done();
+  });
+
+  test('the start page: the line between the two sides swings, follows the mouse, and rests with reduced motion', async () => {
+    const cut = (g) => g.page.locator('.split').evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--cut')));
+    const g = await open(LAPTOP);
+    const first = await cut(g);
+    await g.page.waitForFunction((was) => Math.abs(parseFloat(document.querySelector('.split').style.getPropertyValue('--cut')) - was) > 5, first);
+    const box = await g.page.locator('.split').boundingBox();
+    await g.page.mouse.move(box.x + box.width * 0.3, box.y + 90);
+    await g.page.mouse.move(box.x + box.width * 0.25, box.y + 100);
+    assert.ok(Math.abs(await cut(g) - 25) < 1.5, String(await cut(g)));
+    await g.noOverflow();
+    await g.done();
+    // On a phone there is no mouse to hold it: the line swings, and a finger can pull it.
+    const phone = await open(PHONE);
+    const was = await cut(phone);
+    await phone.page.waitForFunction((x) => Math.abs(parseFloat(document.querySelector('.split').style.getPropertyValue('--cut')) - x) > 5, was);
+    await phone.done();
+    const calm = await open({ ...LAPTOP, reducedMotion: 'reduce' });
+    assert.equal(await cut(calm), 56);
+    await calm.page.waitForTimeout(500);
+    assert.equal(await cut(calm), 56);
+    await calm.done();
   });
 
   test('"Resend code" brings the message again', async () => {
