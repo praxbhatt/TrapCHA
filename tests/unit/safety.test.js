@@ -10,7 +10,7 @@ const root = new URL('../../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const site = ['index.html', ...['js', 'js/parts', 'js/vision', 'css'].flatMap((d) => readdirSync(new URL(d, root)).filter((f) => f.includes('.')).map((f) => `${d}/${f}`))];
 
-test('the copied text is the harmless demo text', () => assert.equal(DEMO_TEXT, 'TRAPCHA-DEMO-TEXT'));
+test('the copied text is the harmless demo text', () => assert.equal(DEMO_TEXT, 'TRAPPOLA-DEMO-TEXT'));
 
 test('the lesson is word for word', () =>
   assert.equal(LESSON, 'A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.'));

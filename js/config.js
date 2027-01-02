@@ -100,7 +100,7 @@ export const RULES = Object.freeze([
 ]);
 
 // The only text this project ever copies. It does nothing anywhere.
-export const DEMO_TEXT = 'TRAPCHA-DEMO-TEXT';
+export const DEMO_TEXT = 'TRAPPOLA-DEMO-TEXT';
 
 export const LESSON =
   'A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.';

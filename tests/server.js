@@ -1,4 +1,4 @@
-// Tiny static server. Serves the site under /trapcha/, like GitHub Pages does.
+// Tiny static server. Serves the site under /trapcha/, like GitHub Pages does: the repository keeps its first name.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize, sep } from 'node:path';
@@ -34,5 +34,5 @@ export function startServer(port = 0) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await startServer(Number(process.argv[2]) || 8080);
-  console.log(`TrapCHA is running at ${url}`);
+  console.log(`Trappola is running at ${url}`);
 }

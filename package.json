@@ -1,8 +1,8 @@
 {
-  "name": "trapcha",
+  "name": "trappola",
   "version": "0.1.0",
   "private": true,
-  "description": "An adaptive simulator for fake CAPTCHA scams. Trains people, runs entirely in the page.",
+  "description": "A training game about a free offer that is a scam, in five steps. Trains people, runs entirely in the page.",
   "type": "module",
   "license": "MIT",
   "scripts": {

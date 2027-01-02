@@ -3,7 +3,7 @@
 The nine photos in `tiles.jpg` are real photographs, shared on Flickr under
 [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) and listed in Google's Open Images dataset.
 They were cropped to squares, made smaller and joined into one file. The photographers
-have nothing to do with TrapCHA and do not endorse it.
+have nothing to do with Trappola and do not endorse it.
 
 Order: left to right, top to bottom.
 

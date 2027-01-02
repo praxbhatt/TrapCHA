@@ -12,7 +12,7 @@ const PHONE = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch:
 const LAPTOP = { viewport: { width: 1366, height: 625 } };
 // Levels that are played when the story starts at this one.
 const levelsFrom = (level) => LEVELS.length - level + 1;
-const OK_TEXT = 'TRAPCHA-DEMO-TEXT';
+const OK_TEXT = 'TRAPPOLA-DEMO-TEXT';
 // Drawn pictures, see tests/pictures/make.mjs. They get a name that must not turn up anywhere.
 const photo = async (name) => ({ name: 'my-own-photo.jpg', mimeType: 'image/jpeg', buffer: await readFile(new URL(`../pictures/${name}.jpg`, import.meta.url)) });
 const GIFT = 'surprise-from-the-scammer.jpg';
@@ -157,7 +157,7 @@ const notes = (page, level = 1) => page.locator('.notes__log > li').evaluateAll(
   return all.slice(from + 1, to).map((li) => li.querySelector('strong').textContent);
 }, level);
 
-describe('TrapCHA in a browser', { concurrency: 9 }, () => {
+describe('Trappola in a browser', { concurrency: 9 }, () => {
   test('laptop: trapped with the on-screen buttons, full replay, play again', async () => {
     // Tests run side by side and share one system clipboard, so note what this page writes.
     const init = () => {
@@ -1174,6 +1174,21 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       assert.ok(seconds < 1.5, `${kind} ends after ${seconds} s`);
     }
     await g.done();
+  });
+
+  test('the name stands on the start page and in the tab, in one line and inside its box', async () => {
+    for (const size of [PHONE, LAPTOP, { viewport: { width: 360, height: 560 }, isMobile: true, hasTouch: true }]) {
+      const g = await open(size);
+      await g.page.getByRole('heading', { level: 1, name: 'Trappola', exact: true }).waitFor();
+      assert.match(await g.page.title(), /^Trappola:/);
+      assert.doesNotMatch(await g.page.content(), /trapcha/i);
+      await g.page.waitForFunction(() => document.querySelector('.start__text').getAnimations({ subtree: true }).every((a) => a.playState === 'finished'));
+      const [trap, pola, box] = await g.page.evaluate(() => ['.start__trap', '.start__pola', '.start__text'].map((q) => document.querySelector(q).getBoundingClientRect().toJSON()));
+      assert.equal(trap.top, pola.top);
+      assert.ok(Math.abs(trap.right - pola.left) < 1.5, `${trap.right} ${pola.left}`);
+      assert.ok(pola.right < box.right, `${pola.right} ${box.right}`);
+      await g.done();
+    }
   });
 
   test('the start page: the line between the two sides swings, follows the mouse, and rests with reduced motion', async () => {

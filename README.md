@@ -1,14 +1,16 @@
-# TrapCHA
+# Trappola
 
-An adaptive simulator for fake CAPTCHA scams.
+*Trappola* (TRAP-po-la) is Italian for "trap". The repository and the link still carry the first name of the project, TrapCHA.
 
-Scammers show fake CAPTCHAs that make people paste and run a command, or install an app. The attack is called ClickFix. TrapCHA shows a harmless one, changes its tricks based on how you react, then flips the screen and replays your round from the scammer's side.
+A training game about a free offer that is not free, in five steps.
+
+It starts with a fake CAPTCHA. Scammers use them to make people paste and run a command, or install an app. The attack is called ClickFix. Trappola shows a harmless one, changes its tricks based on how you react, then flips the screen and replays your round from the scammer's side.
 
 > A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.
 
 The bait is a made-up offer, "AI Student Pass: Premium AI, free for 12 months". It was chosen because real scams use it: in November 2026, Island counted 186 lookalike sites of 27 AI brands, and some of them led to fake human checks.
 
-TrapCHA trains people. It does **not** detect or block scam websites.
+Trappola trains people. It does **not** detect or block scam websites.
 
 **Status:** All five levels are built, each in a phone and a laptop version.
 
@@ -144,7 +146,7 @@ Plain rules, not AI. The engine reads them from top to bottom.
 
 ## Safety
 
-- The only text ever copied is `TRAPCHA-DEMO-TEXT`, and only after a tap.
+- The only text ever copied is `TRAPPOLA-DEMO-TEXT`, and only after a tap.
 - The clipboard is never read. A paste is noticed only in the simulated Run box, and its content is ignored.
 - The only files ever sent are three plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
 - Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.

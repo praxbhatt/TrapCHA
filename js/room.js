@@ -4,13 +4,13 @@
 // rounds: [{ device, level, events, offset, size, gift }], in the order played.
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=abc4dc5fb8';
-import { h, icon } from './dom.js?v=abc4dc5fb8';
-import { endingOf, HOOK } from './levels.js?v=abc4dc5fb8';
-import { EVENT } from './recorder.js?v=abc4dc5fb8';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=abc4dc5fb8';
-import { initialState, isAsking, reduce } from './round.js?v=abc4dc5fb8';
-import { createTrapView } from './trap.js?v=abc4dc5fb8';
+import { LESSON, RULES } from './config.js?v=83f042f373';
+import { h, icon } from './dom.js?v=83f042f373';
+import { endingOf, HOOK } from './levels.js?v=83f042f373';
+import { EVENT } from './recorder.js?v=83f042f373';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=83f042f373';
+import { initialState, isAsking, reduce } from './round.js?v=83f042f373';
+import { createTrapView } from './trap.js?v=83f042f373';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 
@@ -44,7 +44,7 @@ function readRound({ device, level, events, offset, gift }, isLast) {
     facts: [
       ...buildFacts(events, level),
       ...(escaped ? [] : [version.giveaway]),
-      ...(events.some((e) => e.type === EVENT.STEP && e.clipboard === 'written') ? ['Your clipboard now holds the harmless text TRAPCHA-DEMO-TEXT.'] : []),
+      ...(events.some((e) => e.type === EVENT.STEP && e.clipboard === 'written') ? ['Your clipboard now holds the harmless text TRAPPOLA-DEMO-TEXT.'] : []),
     ],
     isLast,
   };
