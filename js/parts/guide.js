@@ -3,8 +3,8 @@
 // down. When the player has scrolled away, it calls from the lower edge of the screen.
 // It never ticks anything itself, and no step or trick depends on it.
 
-import { h, icon, reducedMotion, s } from '../dom.js?v=06fa1a9dd1';
-import { AIS, signOf } from './ais.js?v=06fa1a9dd1';
+import { h, icon, reducedMotion, s } from '../dom.js?v=cb47570e71';
+import { AIS, signOf } from './ais.js?v=cb47570e71';
 
 // The same order as the levels. The last stop is what the player came for.
 const WAY = [['face', 'Human'], ['key', 'Key'], ['chat', 'Confirm'], ['card', 'Student']];

@@ -3,7 +3,7 @@
 @media (orientation: portrait) {
   .is-desk .scene--laptop .hero { min-height: 890px; }
   .is-desk .scene--laptop .pitch .signs { margin-top: 30px; }
-  .is-desk .scene--laptop .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .is-desk .scene--laptop .tool { padding: 14px 14px 22px; }
   .is-desk .scene--laptop .packs { padding-top: 70px; }
   /* levels 3 and 4: no gap in the middle, and room for what each AI does */
   .is-desk .scene--laptop .act { grid-template-rows: auto auto auto auto 1fr; align-content: start; padding-top: 40px; }

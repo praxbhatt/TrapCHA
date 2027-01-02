@@ -1313,6 +1313,29 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     });
   }
 
+  test('each AI shows in a film what its box says, and the films rest when nobody sees them', async () => {
+    const g = await open(LAPTOP);
+    await g.start();
+    const films = () => g.page.evaluate(() => [...document.querySelectorAll('main.trap .tool')].map((tool) => {
+      const moves = tool.querySelector('.clip').getAnimations({ subtree: true });
+      return [tool.querySelector('b').textContent, moves.length > 0, moves.some((a) => a.playState === 'running')];
+    }));
+    await g.button('Close this page').waitFor();
+    assert.deepEqual((await films()).map(([name, moves, runs]) => `${name} ${moves} ${runs}`), ['Askwell', 'Nightpatch', 'Farside', 'Baleen', 'Twinlight', 'Galewise'].map((name) => `${name} true false`));
+    await g.page.locator('main.trap .tool--nightpatch').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await g.page.waitForFunction(() => document.querySelector('main.trap .tool--nightpatch').classList.contains('is-seen'));
+    assert.equal((await films())[1][2], true);
+    await g.noOverflow();
+    await g.done();
+    // Without movement, every film is a picture that makes sense: the answer, the repaired code, the whole week.
+    const calm = await open({ ...PHONE, reducedMotion: 'reduce' });
+    await calm.start();
+    const look = (q) => calm.page.locator(`main.trap ${q}`).first().evaluate((el) => getComputedStyle(el).opacity);
+    for (const q of ['.cl-answer', '.cl-fixed', '.cl-good', '.cl-say', '.cl-short', '.cl-cat', '.cl-task--5']) assert.equal(await look(q), '1', q);
+    for (const q of ['.cl-error', '.cl-hard', '.cl-play', '.cl-turn--1']) assert.equal(await look(q), '0', q);
+    await calm.done();
+  });
+
   test('a laptop is never asked for a desktop site', async () => {
     const g = await open(LAPTOP);
     await g.button('Start').click();

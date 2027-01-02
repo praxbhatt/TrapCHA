@@ -1,0 +1,108 @@
+/* The six boxes below the offer, and their short films (js/parts/clips.js). One loop: 9 s.
+   The rules without movement draw the still picture. A film runs only while it is in sight. */
+.tool { padding: 12px 12px 20px; }
+.clip { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 16px; transition: transform .6s var(--ease); }
+.clip text { font-family: Geist, sans-serif; letter-spacing: -.01em; }
+.clip--nightpatch text { font-family: 'Geist Mono', Menlo, monospace; letter-spacing: 0; }
+.clip * { transform-box: fill-box; transform-origin: center; }
+.clip g[transform] { transform-box: view-box; transform-origin: 0 0; } /* moved by the drawing itself */
+.tool__name { display: flex; align-items: center; gap: 11px; margin: 14px 4px 0; }
+.tool b { margin: 0; }
+.tool > span { margin: 5px 4px 0; }
+.scene--laptop .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.scene--laptop .tool { padding: 20px 20px 28px; }
+.scene--laptop .tool b { font-size: 27px; }
+.scene--laptop .tool > span { font-size: 18px; }
+@media (hover: hover) { .tool:hover .clip { transform: scale(1.02); } }
+
+/* stills */
+.cl-turn:not(.cl-turn--0), .cl-dots, .cl-wrong, .cl-error, .cl-hard, .cl-page, .cl-stack, .cl-play { opacity: 0; }
+.cl-light { transform: translate(66px, 34px); }
+
+/* films */
+.trap .tool:not(.is-seen) .clip * { animation-play-state: paused; }
+@keyframes cl-pop { from { opacity: 0; transform: scale(.6); } }
+
+/* Askwell: a question, a thought, an answer. Three times. */
+.trap .cl-turn { animation: cl-turn 9s infinite backwards; }
+.trap .cl-turn--1, .trap .cl-turn--1 * { animation-delay: 3s; } .trap .cl-turn--2, .trap .cl-turn--2 * { animation-delay: 6s; }
+@keyframes cl-turn { 0% { opacity: 0; } 1%, 32.5% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
+.trap .cl-ask { transform-origin: 100% 100%; animation: cl-ask 9s infinite backwards; }
+@keyframes cl-ask { 0% { transform: translateY(16px) scale(.6); } 3.5%, 100% { transform: none; } }
+.trap .cl-dots { animation: cl-dots 9s infinite backwards; }
+@keyframes cl-dots { 0%, 5% { opacity: 0; } 6%, 12% { opacity: 1; } 13%, 100% { opacity: 0; } }
+.trap .cl-dots circle { animation: cl-dot .5s infinite alternate; }
+.trap .cl-dots circle:nth-of-type(2) { animation-delay: .15s; } .trap .cl-dots circle:nth-of-type(3) { animation-delay: .3s; }
+@keyframes cl-dot { to { transform: translateY(-5px); } }
+.trap .cl-answer { transform-origin: 0 0; animation: cl-answer 9s infinite backwards; }
+@keyframes cl-answer { 0%, 13% { opacity: 0; transform: scale(.5); } 16%, 100% { opacity: 1; transform: none; } }
+
+/* Nightpatch: types, fails, repairs, runs */
+.trap .cl-type { animation: cl-type 9s infinite backwards; }
+.trap .cl-type--0 { --n: 17; animation-name: cl-type0; } .trap .cl-type--1 { animation-name: cl-type1; } .trap .cl-type--2 { animation-name: cl-type2; }
+@keyframes cl-type0 { 0% { clip-path: inset(-9px 100% -9px 0); animation-timing-function: steps(17); } 10%, 100% { clip-path: inset(-9px -9px -9px 0); } }
+@keyframes cl-type1 { 0%, 11% { clip-path: inset(-9px 100% -9px 0); animation-timing-function: steps(16); } 22%, 100% { clip-path: inset(-9px -9px -9px 0); } }
+@keyframes cl-type2 { 0%, 23% { clip-path: inset(-9px 100% -9px 0); animation-timing-function: steps(13); } 32%, 100% { clip-path: inset(-9px -9px -9px 0); } }
+.trap :is(.cl-error, .cl-wrong) { animation: cl-error 9s infinite backwards; }
+@keyframes cl-error { 0%, 36% { opacity: 0; transform: none; } 37% { opacity: 1; transform: translateX(-6px); } 38.5% { transform: translateX(6px); } 40%, 54% { opacity: 1; transform: none; } 56%, 100% { opacity: 0; } }
+.trap .cl-fixed { transform-origin: 0 50%; animation: cl-fixed 9s infinite backwards; }
+@keyframes cl-fixed { 0%, 54% { opacity: 0; clip-path: inset(0 100% 0 0); } 55% { opacity: 1; } 63%, 100% { opacity: 1; clip-path: inset(0); } }
+.trap .cl-good { transform-origin: 0 100%; animation: cl-good 9s infinite backwards; }
+@keyframes cl-good { 0%, 67% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.12); } 73%, 100% { opacity: 1; transform: none; } }
+
+/* Farside: the formula falls into the hole, and a picture takes its place */
+.trap .cl-hard { animation: cl-hard 9s infinite backwards; }
+@keyframes cl-hard { 0% { opacity: 0; transform: translateY(14px); } 5%, 26% { opacity: 1; transform: none; } 38% { opacity: 1; transform: scale(.05) rotate(300deg); } 39%, 100% { opacity: 0; transform: scale(.05) rotate(300deg); } }
+.trap .cl-easy { animation: cl-easy 9s infinite backwards; }
+@keyframes cl-easy { 0%, 34% { opacity: 0; } 40%, 97% { opacity: 1; } 100% { opacity: 0; } }
+.trap .cl-sheet { transform-origin: 50% 0; animation: cl-sheet 9s infinite backwards; }
+@keyframes cl-sheet { 0%, 42% { transform: scaleY(.42); } 50% { transform: scaleY(1.1); } 55%, 100% { transform: none; } }
+.trap .cl-heavy { animation: cl-heavy 9s infinite backwards; }
+@keyframes cl-heavy { 0%, 36% { transform: translateY(-110px); animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 46% { transform: translateY(5px); } 51%, 100% { transform: none; } }
+.trap .cl-light { animation: cl-light 9s infinite backwards; }
+@keyframes cl-light { 0%, 55% { transform: translate(-46px, 0); } 65% { transform: translate(34px, 0); animation-timing-function: cubic-bezier(.5, 0, 1, .7); } 72% { transform: translate(72px, 32px); } 76%, 100% { transform: translate(90px, 45px) scale(0); } }
+.trap .cl-say { animation: cl-say 9s infinite backwards; }
+@keyframes cl-say { 0%, 72% { opacity: 0; transform: translateY(12px); } 77%, 100% { opacity: 1; transform: none; } }
+
+/* Baleen: swallows the pages and hands over a card */
+.trap .cl-wave { animation: cl-wave 2.4s linear infinite; }
+@keyframes cl-wave { to { transform: translateX(48px); } }
+.trap .cl-stack { animation: cl-stack 9s infinite backwards; }
+@keyframes cl-stack { 0% { opacity: 0; transform: translateX(-70px); } 5%, 40% { opacity: 1; transform: none; } 44%, 100% { opacity: 0; transform: scale(.7); } }
+.trap .cl-page { animation: cl-page 9s infinite backwards; }
+.trap .cl-page--1 { animation-delay: .8s; } .trap .cl-page--2 { animation-delay: 1.6s; } .trap .cl-page--3 { animation-delay: 2.4s; }
+@keyframes cl-page { 0%, 9% { opacity: 0; transform: none; } 10% { opacity: 1; transform: none; } 15% { opacity: 1; transform: translate(50px, -34px) rotate(16deg); } 20% { opacity: 1; transform: translate(98px, 12px) rotate(40deg) scale(.5); } 21%, 100% { opacity: 0; transform: translate(112px, 14px) scale(.2); } }
+.trap .cl-whale { animation: cl-whale 9s infinite; }
+@keyframes cl-whale { 0%, 17%, 24%, 33%, 42%, 51% { transform: none; } 20%, 29%, 38%, 47% { transform: translateX(-9px) scale(1.07, .95); } 56% { transform: scale(1.12, .9); } 60% { transform: translateY(-9px) scale(.95, 1.07); } 66%, 100% { transform: none; } }
+.trap .clip .sc-spout { transform-origin: 50% 100%; animation: sc-spout 1.3s ease-in-out infinite alternate; }
+.trap .cl-short { transform-origin: 100% 50%; animation: cl-short 9s infinite backwards; }
+@keyframes cl-short { 0%, 58% { opacity: 0; transform: translateX(70px) scale(.2); } 64% { opacity: 1; transform: scale(1.06); } 67%, 97% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.trap .cl-point { transform-origin: 0 50%; animation: cl-point 9s infinite backwards; }
+.trap .cl-point--1 { animation-delay: .35s; } .trap .cl-point--2 { animation-delay: .7s; }
+@keyframes cl-point { 0%, 66% { opacity: 0; transform: translateX(-12px); } 70%, 92% { opacity: 1; transform: none; } 100% { opacity: 1; } }
+
+/* Twinlight: words, a picture, and then it moves */
+.trap .cl-prompt { animation: cl-prompt 9s infinite backwards; }
+@keyframes cl-prompt { 0%, 2% { clip-path: inset(-9px 100% -9px 0); animation-timing-function: steps(17); } 17%, 100% { clip-path: inset(-9px -9px -9px 0); } }
+.trap .cl-night { animation: cl-night 9s infinite backwards; }
+@keyframes cl-night { 0%, 19% { opacity: 0; } 27%, 98% { opacity: 1; } 100% { opacity: 0; } }
+.trap .cl-moon { animation: cl-moon 9s infinite backwards; }
+@keyframes cl-moon { 0%, 25% { transform: translateY(60px); } 34% { transform: translateY(-4px); } 37%, 98% { transform: none; } 100% { transform: translateY(60px); } }
+.trap .cl-cat { transform-origin: 50% 100%; animation: cl-cat 9s infinite backwards; }
+@keyframes cl-cat {
+  0%, 36% { transform: scale(0); } 40% { transform: scale(1.2); } 43%, 61% { transform: none; }
+  63% { transform: scale(1.1, .85); } 68% { transform: translate(14px, -30px) rotate(10deg); } 73% { transform: translate(28px, 3px) scale(1.1, .88); } 78% { transform: translate(8px, -32px) rotate(-12deg); } 83% { transform: translate(-22px, 2px) scale(1.1, .88); } 88% { transform: translate(-10px, -26px) rotate(8deg); } 93%, 98% { transform: none; } 100% { transform: scale(0); }
+}
+.trap .cl-sky { animation: cl-sky 9s linear infinite; }
+@keyframes cl-sky { 0%, 61% { transform: none; } 94%, 100% { transform: translateX(-70px); } }
+.trap .cl-play { animation: cl-play 9s infinite backwards; }
+@keyframes cl-play { 0%, 47% { opacity: 0; transform: scale(.4); } 51%, 57% { opacity: 1; transform: none; } 59% { opacity: 1; transform: scale(.8); } 62%, 100% { opacity: 0; transform: scale(1.7); } }
+.trap .cl-bar { transform-origin: 0 50%; animation: cl-bar 9s linear infinite; }
+@keyframes cl-bar { 0%, 61% { transform: scaleX(0); } 94%, 100% { transform: none; } }
+
+/* Galewise: the wind blows the tasks into place */
+.trap .cl-wind { stroke-dasharray: 90 260; animation: cl-wind 2.2s linear infinite; }
+@keyframes cl-wind { from { stroke-dashoffset: 90; } to { stroke-dashoffset: -260; } }
+.trap .cl-task { animation: cl-task 9s infinite backwards; }
+.trap .cl-task--1 { animation-delay: .35s; } .trap .cl-task--2 { animation-delay: .7s; } .trap .cl-task--3 { animation-delay: 1.05s; } .trap .cl-task--4 { animation-delay: 1.4s; } .trap .cl-task--5 { animation-delay: 1.9s; }
+@keyframes cl-task { 0% { opacity: 1; transform: translate(-210px, 34px) rotate(-70deg); } 6% { transform: translate(-60px, -26px) rotate(24deg); } 10% { transform: scale(1.14); } 12%, 74% { opacity: 1; transform: none; } 78%, 100% { opacity: 0; transform: translateX(150px) rotate(20deg); } }

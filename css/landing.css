@@ -173,8 +173,7 @@ mark { color: inherit; background: linear-gradient(#ffb899, #ffb899) 0 0 / 0% 10
 .scene--laptop .app--code pre { font-size: 14px; }
 .scene--laptop .app--film { right: 4%; top: 5%; bottom: auto; width: min(270px, 34%); }
 .scene--laptop .app--chat { left: 4%; right: auto; bottom: 5%; width: min(430px, 56%); }
-.scene--laptop .tools { margin-top: 22px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.scene--laptop .tool { padding: 24px; }
+.scene--laptop .tools { margin-top: 22px; }
 .scene--laptop .packs { padding: 110px 24px 60px; }
 .scene--laptop .packs > .lead { padding: 0 calc(var(--pad) - 24px) 34px; }
 .scene--laptop .pack { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; min-height: 520px; padding: 44px; border-radius: 34px; }
@@ -187,7 +186,6 @@ mark { color: inherit; background: linear-gradient(#ffb899, #ffb899) 0 0 / 0% 10
 .scene--laptop :is(.cost, .questions) { padding-block: 90px; }
 .scene--laptop .bill li { padding: 14px 0; font-size: 26px; }
 .scene--laptop .questions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
-@media (max-width: 1120px) { .scene--laptop .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* --- phones held sideways, and short ones --- */
 @media (max-height: 500px) and (orientation: landscape) {

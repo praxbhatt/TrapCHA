@@ -4,9 +4,10 @@
 // Every demo is written in advance. There is no AI, and nothing here is part of the game:
 // no step, no trick, no field. The replay shows only the top of the page.
 
-import { h, icon, reducedMotion } from '../dom.js?v=06fa1a9dd1';
-import { AIS, signOf, signRow } from './ais.js?v=06fa1a9dd1';
-import { HELP } from './info.js?v=06fa1a9dd1';
+import { h, icon, reducedMotion } from '../dom.js?v=cb47570e71';
+import { clipOf } from './clips.js?v=cb47570e71';
+import { AIS, signOf, signRow } from './ais.js?v=cb47570e71';
+import { HELP } from './info.js?v=cb47570e71';
 
 const BY_ID = Object.fromEntries(AIS.map((ai) => [ai.id, ai]));
 const PRICE = { nightpatch: 450, farside: 350, askwell: 300, baleen: 249, twinlight: 400, galewise: 250 }; // a month
@@ -187,7 +188,7 @@ export function landing({ card, live, onInfo }) {
     void card.offsetWidth;
     card.classList.add('is-called');
   };
-  const tools = h('ul', { class: 'tools', 'aria-label': 'The six AIs' }, AIS.map((ai) => h('li', { class: `tool tool--${ai.id}` }, signOf(ai, 56), h('b', {}, ai.name), h('span', {}, ai.does))));
+  const tools = h('ul', { class: 'tools', 'aria-label': 'The six AIs' }, AIS.map((ai) => h('li', { class: `tool tool--${ai.id}` }, clipOf(ai.id), h('div', { class: 'tool__name' }, signOf(ai, 34), h('b', {}, ai.name)), h('span', {}, ai.does))));
   const pack = (look, name, text, ids, demo) => h('article', { class: `pack pack--${look}` },
     h('div', { class: 'pack__text' }, h('h3', {}, name), h('p', {}, text),
       h('ul', {}, ids.map((id) => h('li', {}, signOf(BY_ID[id], 44), h('span', {}, h('b', {}, BY_ID[id].name), BY_ID[id].does)))),
