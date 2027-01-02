@@ -1,4 +1,4 @@
-// Tiny static server. Serves the site under /trapcha/, like GitHub Pages does: the repository keeps its first name.
+// Tiny static server. Serves the site under /trappola/, like GitHub Pages does.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize, sep } from 'node:path';
@@ -10,11 +10,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 export function startServer(port = 0) {
   const server = createServer(async (req, res) => {
     const path = new URL(req.url, 'http://localhost').pathname;
-    if (!path.startsWith('/trapcha/')) {
-      res.writeHead(path === '/' || path === '/trapcha' ? 302 : 404, path === '/' || path === '/trapcha' ? { location: '/trapcha/' } : {}).end();
+    if (!path.startsWith('/trappola/')) {
+      res.writeHead(path === '/' || path === '/trappola' ? 302 : 404, path === '/' || path === '/trappola' ? { location: '/trappola/' } : {}).end();
       return;
     }
-    const wanted = normalize(join(ROOT, decodeURIComponent(path.slice('/trapcha/'.length)) || 'index.html'));
+    const wanted = normalize(join(ROOT, decodeURIComponent(path.slice('/trappola/'.length)) || 'index.html'));
     const type = TYPES[extname(wanted)];
     if (!wanted.startsWith(ROOT + sep) || !type) {
       res.writeHead(404).end();
@@ -28,7 +28,7 @@ export function startServer(port = 0) {
     }
   });
   return new Promise((resolve) => {
-    server.listen(port, () => resolve({ url: `http://localhost:${server.address().port}/trapcha/`, close: () => server.close() }));
+    server.listen(port, () => resolve({ url: `http://localhost:${server.address().port}/trappola/`, close: () => server.close() }));
   });
 }
 

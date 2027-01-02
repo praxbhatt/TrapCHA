@@ -242,7 +242,7 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     assert.equal((await notes(g.page)).at(-1), 'Victim pasted the link. Done.');
     assert.equal(g.downloads.length, 1, 'it came by itself');
     assert.deepEqual(await readFile(await g.downloads[0].path()), await readFile(new URL(`../../img/${GIFT}`, import.meta.url)));
-    assert.ok(g.page.url().endsWith('/trapcha/'), 'the game was not replaced');
+    assert.ok(g.page.url().endsWith('/trappola/'), 'the game was not replaced');
     await g.noOverflow();
     await g.done();
   });
@@ -888,7 +888,7 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
       assert.ok(place > 1 && place < 1000, `the line moves: ${place}`);
       await g.page.getByText('Your API key is ready').waitFor({ timeout: 5000 });
       assert.ok(await g.page.getByText('free-ai-keys.example').first().isVisible(), 'the new address can be seen');
-      assert.ok(g.page.url().endsWith('/trapcha/#level-2'), 'the real address never changes');
+      assert.ok(g.page.url().endsWith('/trappola/#level-2'), 'the real address never changes');
       const typed = ['someone@mail.example', 'wrong-on-purpose'];
       const fields = [g.page.getByLabel('Email'), g.page.getByLabel('Password')];
       for (const [i, field] of fields.entries()) {

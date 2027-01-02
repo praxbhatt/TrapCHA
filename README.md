@@ -1,6 +1,8 @@
 # Trappola
 
-*Trappola* (TRAP-po-la) is Italian for "trap". The repository and the link still carry the first name of the project, TrapCHA.
+*Trappola* (TRAP-po-la) is Italian for "trap".
+
+Play it: https://praxbhatt.github.io/Trappola/
 
 A training game about a free offer that is not free, in five steps.
 
@@ -169,7 +171,7 @@ You need [Node.js](https://nodejs.org) 22 or newer. The site itself has no build
 npm start
 ```
 
-Then open `http://localhost:8080/trapcha/`.
+Then open `http://localhost:8080/trappola/`.
 
 ```bash
 npm install
