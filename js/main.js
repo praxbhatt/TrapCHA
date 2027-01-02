@@ -1,19 +1,18 @@
 // Joins the screens: start -> trap -> flip -> film -> control room.
 
-import { wakeSound } from './alerts.js?v=4f5816a65a';
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=4f5816a65a';
-import { copyDemoText } from './clipboard.js?v=4f5816a65a';
-import { h, icon, reducedMotion } from './dom.js?v=4f5816a65a';
-import { sendGift } from './gift.js?v=4f5816a65a';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=4f5816a65a';
-import { aftermath, doorTo } from './aftermath.js?v=4f5816a65a';
-import { createFilm } from './film.js?v=4f5816a65a';
-import { createIntro } from './intro.js?v=4f5816a65a';
-import { canChoose, createViewChoice, isDesktopView, openAsDesktop } from './view.js?v=4f5816a65a';
-import { createRoom } from './room.js?v=4f5816a65a';
-import { createRound, currentStep, isAsking } from './round.js?v=4f5816a65a';
-import { createSensor } from './sensor.js?v=4f5816a65a';
-import { createTrapView } from './trap.js?v=4f5816a65a';
+import { wakeSound } from './alerts.js?v=18ffa5afac';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=18ffa5afac';
+import { copyDemoText } from './clipboard.js?v=18ffa5afac';
+import { h, icon, reducedMotion } from './dom.js?v=18ffa5afac';
+import { sendGift } from './gift.js?v=18ffa5afac';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=18ffa5afac';
+import { createFilm } from './film.js?v=18ffa5afac';
+import { createIntro } from './intro.js?v=18ffa5afac';
+import { canChoose, createViewChoice, isDesktopView, openAsDesktop } from './view.js?v=18ffa5afac';
+import { createRoom } from './room.js?v=18ffa5afac';
+import { createRound, currentStep, isAsking } from './round.js?v=18ffa5afac';
+import { createSensor } from './sensor.js?v=18ffa5afac';
+import { createTrapView } from './trap.js?v=18ffa5afac';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -81,7 +80,7 @@ function playRound(level, after, played, road = null) {
   const startedAt = now();
 
   const view = createTrapView({
-    device, level, door: doorTo(aftermath(played)), loot: played.filter((p) => p.gave).map((p) => p.loot), timings: TIMINGS, onStep: takeStep, onPick: (open) => sensor.setPicking(open),
+    device, level, loot: played.filter((p) => p.gave).map((p) => p.loot), timings: TIMINGS, onStep: takeStep, onPick: (open) => sensor.setPicking(open),
   });
   // The way out is the one that every page has: close it.
   const close = h('button', { type: 'button', class: 'trap__close', 'aria-label': 'Close this page', onclick: () => view.closeInfo() || round.callScam() }, icon('close', 24));
@@ -186,37 +185,32 @@ function playRound(level, after, played, road = null) {
   view.el.querySelector('.is-next').focus({ preventScroll: true });
 }
 
-// The other side of the page: first the film about what the player gave away, then the
-// control room. Who gave nothing sees no film.
+// The other side of the page. Who gave something away sees the film first: it cuts in without
+// a warning, and leads to the result. Who gave nothing sees the scammer's notes on how they got away.
 async function openOtherSide(rounds, from) {
   letGo();
-  const scenes = aftermath(rounds);
-  if (scenes.length === 0) {
-    await turnTo(createTheRoom(rounds), from);
-    return;
-  }
-  await turnTo(createFilm({
-    scenes, timers, now, sceneMs: TIMINGS.filmSceneMs,
+  const room = createRoom({ rounds, timings: TIMINGS, timers, onAgain: () => playStory(LEVELS[0]) });
+  const film = createFilm({
+    rounds, timings: TIMINGS, timers, now,
     onDone() {
-      cleanup();
-      const room = createTheRoom(rounds);
       cleanup = room.dispose;
       show(room.el, 'scammer');
-      room.play();
+      room.skip();
     },
-  }), from);
-}
-
-const createTheRoom = (rounds) => createRoom({ rounds, timings: TIMINGS, timers, onAgain: () => playStory(LEVELS[0]) });
-
-async function turnTo(side, from) {
+  });
+  if (film) {
+    cleanup = film.dispose;
+    show(film.el, 'scammer');
+    film.play();
+    return;
+  }
   let gone = false;
   cleanup = () => {
     gone = true;
-    side.dispose();
+    room.dispose();
   };
-  await flip(from, () => show(side.el, 'scammer'), side.el);
-  if (!gone) side.play();
+  await flip(from, () => show(room.el, 'scammer'), room.el);
+  if (!gone) room.play();
 }
 
 // The flip: the page turns edge-on, the other side takes its place, and it turns open.

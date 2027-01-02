@@ -3,8 +3,8 @@
 // shown and not sent: the security policy of the page allows no connection at all.
 // A face is found, never recognised.
 
-import { findFaces, isSure, resize } from './faces.js?v=4f5816a65a';
-import { findPrint } from './print.js?v=4f5816a65a';
+import { findFaces, isSure, resize } from './faces.js?v=18ffa5afac';
+import { findPrint } from './print.js?v=18ffa5afac';
 
 const SIDE = 640; // points. Enough to see the face on a card.
 const rest = () => new Promise((done) => { setTimeout(done, 0); });

@@ -80,21 +80,16 @@ async function open(options, { init, permissions, at = '' } = {}) {
       if (await page.locator('.views').isVisible()) await page.getByRole('button', { name: /^Phone site/ }).click();
       await page.locator('main.trap').waitFor();
     },
-    // Say no to every level that is left, up to the control room. The film is skipped:
-    // it has tests of its own.
+    // Say no to every level that is left, up to the scammer's side. Who gave something away
+    // sees the film. It is skipped here: it has tests of its own.
     async refuseRest({ film = false } = {}) {
-      const room = page.locator('main.room:not(.film)');
-      const door = page.locator('main.trap .ai__door:enabled');
+      const room = page.locator('main.room');
       const skip = page.locator('main.film .film__skip');
       const call = page.locator('main.trap .trap__close:not([aria-disabled])');
       for (;;) {
-        await call.or(room).or(door).or(skip).first().waitFor({ timeout: 25_000 });
-        if (await room.count()) break;
-        if (await skip.count()) {
-          if (film) break;
-          await skip.click();
-        } else if (await door.count()) await door.click();
-        else await call.click();
+        await call.or(room).or(skip).first().waitFor({ timeout: 25_000 });
+        if (await room.count() || (film && await skip.count())) break;
+        await (await skip.count() ? skip : call).click();
       }
     },
     // Reads the made-up code from the message, as the player does.
@@ -146,7 +141,8 @@ async function open(options, { init, permissions, at = '' } = {}) {
     // Goes on to the result. Levels that start on the way are closed at once.
     async toResult(title) {
       await this.refuseRest();
-      await page.getByRole('button', { name: 'Skip to result' }).click();
+      const more = page.getByRole('button', { name: 'Skip to result' });
+      if (await more.isVisible()) await more.click();
       const heading = page.locator('.result__title');
       await heading.waitFor({ timeout: 5000 });
       assert.equal(await heading.textContent(), title);
@@ -167,7 +163,7 @@ const notes = (page, level = 1) => page.locator('.notes__log > li').evaluateAll(
 }, level);
 
 describe('Trappola in a browser', { concurrency: 9 }, () => {
-  test('laptop: trapped with the on-screen buttons, full replay, play again', async () => {
+  test('laptop: trapped with the on-screen buttons, the result, play again', async () => {
     // Tests run side by side and share one system clipboard, so note what this page writes.
     const init = () => {
       const write = navigator.clipboard.writeText.bind(navigator.clipboard);
@@ -188,10 +184,7 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     await g.button('Close this page').click();
     await g.refuseRest();
 
-    // Let the replay run by itself, without skipping.
-    await g.button('Speed up').click();
     await g.noOverflow();
-    await g.page.locator('.result__title').waitFor({ timeout: 25_000 });
     assert.equal(await g.page.locator('.result__title').textContent(), `Trapped 1 out of ${levelsFrom(1)}.`);
     assert.ok(await g.page.getByText('A real CAPTCHA finishes inside the page. If it asks you to paste, run, install or allow something, it is a scam.').isVisible());
     const lines = await notes(g.page);
@@ -244,8 +237,6 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     await g.button('Get your API key').waitFor();
     await g.button('Close this page').click();
     await g.refuseRest();
-    await g.page.getByText('I never needed the link, I needed the copy').waitFor({ timeout: 25_000 });
-    await g.button('Skip to result').click();
     assert.equal(await g.page.locator('.result__title').textContent(), `Trapped 1 out of ${levelsFrom(1)}.`);
     assert.match(await g.page.locator('.report__note >> nth=0').textContent(), /nobody needed that link/);
     assert.equal((await notes(g.page)).at(-1), 'Victim pasted the link. Done.');
@@ -1639,84 +1630,117 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     });
   }
 
-  for (const [name, size] of Object.entries({ phone: PHONE, 'short phone': { ...PHONE, viewport: { width: 360, height: 560 } }, 'phone held sideways': { ...PHONE, viewport: { width: 740, height: 340 } }, laptop: LAPTOP, 'small laptop': { viewport: { width: 820, height: 620 } } })) {
-    test(`the film, ${name}: the AI waits at a button, then every scene fits, up to what to do`, async () => {
-      const g = await open({ ...size, reducedMotion: 'reduce' }, { at: '?level=2' });
-      await g.start();
-      await g.button('Get your API key').click();
-      await g.button('Get it right now').click();
-      await g.giveNumber('98765 43210');
-      await g.givePhoto(/^Photo ID/, 'card');
-      await g.button('Make my resume').click({ timeout: 20_000 });
-      const door = g.button('See what happened with your information, and what you downloaded');
-      await door.waitFor({ timeout: 25_000 });
-      await g.page.waitForTimeout(1500);
-      assert.equal(await g.page.locator('main.film').count(), 0, 'nothing moves on before the player does');
-      assert.ok(await g.page.getByLabel('Mobile number').isVisible(), 'what was given can still be read');
-      await g.noOverflow();
-      await door.evaluate((el) => { el.click(); el.click(); }); // two quick taps are one
-      const lead = g.page.locator('.film__lead');
-      const laptop = name.includes('laptop');
-      const leads = [
-        'This file came to your', 'You open it.', laptop ? 'It does not ask you for anything.' : 'Now it taps Allow by itself.', laptop ? 'This is your computer, on my screen.' : 'This is your phone, on my screen.',
-        'You linked my computer. Now I write as you.', 'You showed me your ID. I make a second one.', 'In a real scam, I would have all this now.',
-      ];
-      for (const [i, text] of leads.entries()) {
-        await lead.filter({ hasText: text }).waitFor({ timeout: 5000 });
-        assert.ok(await g.page.getByText('Simulation. All names and numbers are made up.').isVisible());
-        // Nothing is cut off inside the device, and the buttons are always in sight.
-        const bad = await g.page.locator('main.film :is(.dev, .dev *, .film__text)').evaluateAll((all) => all.filter((el) => !el.closest('svg') && el.clientHeight > 0 && !el.matches('.fsheet__btn')
-          && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 3)).map((el) => `${el.className || el.tagName} ${el.scrollWidth}/${el.clientWidth} ${el.scrollHeight}/${el.clientHeight}`));
-        assert.deepEqual(bad, [], text);
-        const next = await g.page.locator('.film__controls .btn--main').boundingBox();
-        assert.ok(next.height >= 44 && next.y + next.height <= size.viewport.height, text);
+  const FILM_SIZES = { phone: PHONE, 'short phone': { ...PHONE, viewport: { width: 360, height: 560 } }, 'phone held sideways': { ...PHONE, viewport: { width: 740, height: 340 } }, laptop: LAPTOP, 'small laptop': { viewport: { width: 820, height: 620 } } };
+  for (const [name, size] of Object.entries(FILM_SIZES)) {
+    for (const road of ['app, number, ID', 'login, email, ID number']) {
+      test(`the film, ${name}, ${road}: both sides of every shot fit, and it ends with both sides of everything`, async () => {
+        const g = await open({ ...size, reducedMotion: 'reduce' }, { at: '?level=2' });
+        const laptop = name.includes('laptop');
+        const app = road.startsWith('app');
+        await g.start();
+        await g.button('Get your API key').click();
+        if (app) await g.button('Get it right now').click();
+        else {
+          await g.button('Wait').click();
+          await g.signIn('own-address@mail.example', 'own-password');
+        }
+        await (app ? g.giveNumber('98765 43210') : g.giveEmail('own-address@mail.example'));
+        if (app) await g.givePhoto(/^Photo ID/, 'card');
+        else {
+          await g.button('No photo? Type your ID number').click();
+          await g.page.getByLabel('ID number, as printed on your card').fill('220470107045');
+          await g.button('Submit').click();
+        }
+        await g.button('Make my resume').click({ timeout: 20_000 });
+        // Nobody has to press anything: it cuts in.
+        const caption = g.page.locator('.film__cap');
+        await caption.waitFor({ timeout: 25_000 });
+        const open2 = laptop ? 'Your screen looks normal. Mine does not.' : 'Your bank sends you a code. We both read it.';
+        const shots = app
+          ? [['So you take my app yourself.', 'sent to them'], [open2, laptop ? 'their computer' : 'their phone'], ['The code on your screen is mine.', 'link a new device'], ['Now I am you. I write to your mother.', 'their chat app'], ['Not a loan yet. But the first paper for one.', 'new identity'], ['There was never an AI. There was me.', 'the “AI”']]
+          : [['One password, and I try it everywhere.', 'same email, same password'], ['With it came one more file.', 'sent to them'], [open2, laptop ? 'their computer' : 'their phone'], ['I tap “Forgot password?” on your photo app.', 'forgot password?'], ['New password. Your photos are mine now.', 'their photo app'], ['Not a loan yet. But the first paper for one.', 'new identity'], ['There was never an AI. There was me.', 'the “AI”']];
+        for (const [said, mine] of shots) {
+          assert.equal(await caption.textContent(), said);
+          assert.equal(await g.page.locator('.rig__bar').textContent(), mine, said);
+          assert.ok(await g.page.getByText('Simulation. Made-up data.').isVisible());
+          assert.equal(await g.page.locator('.filmsite .scene').count(), 1, 'the real page is on the other side');
+          const bad = await g.page.locator('main.film :is(.rig__body, .rig__body *, .perms, .ask, .sms, .film__cap)').evaluateAll((all) => all.filter((el) => !el.closest('svg') && el.clientHeight > 0 && !el.matches('.rviews b, .rviews b *, .rcam')
+            && (el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 3)).map((el) => `${el.className || el.tagName} ${el.scrollWidth}/${el.clientWidth} ${el.scrollHeight}/${el.clientHeight}`));
+          assert.deepEqual(bad, [], said);
+          const next = await g.button('Next').boundingBox();
+          assert.ok(next.height >= 44 && next.y + next.height <= size.viewport.height, said);
+          await g.noOverflow();
+          assert.doesNotMatch(await g.page.evaluate(() => document.documentElement.outerHTML + [...document.querySelectorAll('input')].map((x) => x.value).join()), /98765|own-address|own-password|220470107045/, 'nothing that was typed is shown');
+          await g.button('Next').click();
+        }
+        await g.page.getByRole('heading', { name: 'What you gave. What I did with it.' }).waitFor();
+        assert.ok(await g.page.getByText('nothing was installed, and nothing left this page').isVisible());
+        assert.equal(await g.page.locator('.pairs li').count(), app ? 4 : 5);
         await g.noOverflow();
-        if (i < leads.length - 1) await g.button('Next').click();
+        await g.button('Watch again').click();
+        assert.equal(await g.page.locator('.rig__bar').textContent(), shots[0][1]);
+        await g.button('Next').click();
+        await g.button('Back').click();
+        assert.equal(await caption.textContent(), shots[0][0], 'back shows the same shot again');
+        await g.button('Skip film').click();
+        await g.toResult('You got trapped.');
+        await g.done();
+      });
+    }
+  }
+
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`the film, ${name}: it runs by itself, both sides move in the same second, and it can be held`, async () => {
+      const g = await open(size);
+      await g.start();
+      await g.reachTrap();
+      if (name === 'phone') await g.copyLink();
+      else await g.follow('copy', 'open_run', 'paste', 'run');
+      await g.button('Get your API key').waitFor();
+      await g.refuseRest({ film: true });
+      const caption = g.page.locator('.film__cap');
+      const says = (text) => caption.filter({ hasText: text }).waitFor({ timeout: 25_000 });
+      await says('This is you, at my human check.');
+      await g.page.locator('.filmsite .dl', { hasText: GIFT }).waitFor({ timeout: 8000 });
+      await g.button('Pause').click();
+      const before = await caption.textContent();
+      await g.page.waitForTimeout(2500);
+      assert.equal(await caption.textContent(), before, 'on hold');
+      await g.button('Play').click();
+      if (name === 'phone') {
+        await says('nobody is touching your phone');
+        // One switch on the phone, one window on the other side: always as many here as there.
+        const counts = () => g.page.evaluate(() => [document.querySelectorAll('.perms .is-on').length, document.querySelectorAll('.rtile.is-on').length]);
+        for (let i = 0; i < 6; i += 1) {
+          const [here, there] = await counts();
+          assert.equal(here, there);
+          await g.page.waitForTimeout(600);
+        }
+        await says('Your bank sends you a code.');
+        assert.ok(await g.page.locator('.rtile__code', { hasText: '482 107' }).isVisible());
+        assert.ok(await g.page.locator('.sms', { hasText: '482 107' }).isVisible());
+      } else {
+        await says('Your screen looks normal. Mine does not.');
+        await g.page.waitForFunction(() => document.querySelectorAll('.rtaken .is-on').length === 4);
       }
-      assert.doesNotMatch(await g.page.evaluate(() => document.documentElement.outerHTML), /98765/, 'the film shows nothing that was typed');
-      assert.equal(await g.page.locator('.fsum li').count(), 3);
-      await g.button('Back').click();
-      await lead.filter({ hasText: 'You showed me your ID.' }).waitFor();
-      await g.button('Next').click();
-      await g.button('Watch how I did it').click();
-      await g.toResult('You got trapped.');
+      await says('Here you closed the page.');
+      await g.page.getByText('NO SIGNAL').waitFor();
+      await g.button('See my result').click({ timeout: 40_000 });
+      assert.equal(await g.page.locator('.result__title').textContent(), `Trapped 1 out of ${levelsFrom(1)}.`);
+      await g.button('Play again').click();
+      await g.page.getByRole('checkbox', { name: 'I am not a robot' }).waitFor();
       await g.done();
     });
   }
 
-  test('the film runs by itself, can be held, and waits at the end', async () => {
+  test('who gave nothing sees no film, but the notes on how they got away', async () => {
     const g = await open(PHONE);
     await g.start();
     await g.reachTrap();
-    await g.button('Close this page').click();
-    await g.refuseRest({ film: true });
-    const lead = g.page.locator('.film__lead');
-    const first = await lead.filter({ hasText: 'This file came to your phone.' });
-    await first.waitFor({ timeout: 5000 });
-    await g.button('Pause').click();
-    await g.page.waitForTimeout(8000);
-    assert.ok(await first.isVisible(), 'on hold');
-    // The next scene stays on hold too, and its picture is there at once.
-    await g.button('Next').click();
-    await lead.filter({ hasText: 'It asks for one permission.' }).waitFor();
-    assert.equal(await g.page.locator('.fsheet').evaluate((el) => getComputedStyle(el).opacity), '1');
-    await g.button('Play').click();
-    for (const text of ['Now it taps Allow by itself.', 'This is your phone, on my screen.', 'In a real scam, I would have all this now.']) await lead.filter({ hasText: text }).waitFor({ timeout: 9000 });
-    await g.page.waitForTimeout(1000);
-    assert.equal(await g.button('Pause').isVisible(), false);
-    await g.button('Watch how I did it').click();
-    await g.page.getByText('Level 1. The victim on the screen is you.').waitFor();
-    await g.toResult('You got away.');
-    await g.button('Play again').click();
-    await g.page.getByRole('checkbox', { name: 'I am not a robot' }).waitFor();
-    await g.done();
-  });
-
-  test('who gave nothing and has no file sees no film', async () => {
-    const g = await open(PHONE);
-    await g.start();
     await g.refuseRest({ film: true });
     assert.equal(await g.page.locator('main.film').count(), 0);
+    await g.button('Speed up').click();
+    await g.page.locator('.note', { hasText: 'So I opened it again, with another story.' }).first().waitFor({ timeout: 20_000 });
     await g.toResult('You got away.');
     await g.done();
   });
@@ -1785,16 +1809,16 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     ['a phone turned upright', { width: 740, height: 360 }, { width: 360, height: 740 }],
     ['a phone turned sideways', { width: 360, height: 740 }, { width: 740, height: 360 }],
   ]) {
-    test(`${name} before the replay: nothing is covered or cut off`, async () => {
+    test(`${name} during the film: nothing is covered or cut off`, async () => {
       const g = await open({ viewport: from }, { at: '#level-2' });
       await g.start();
       await g.button('Get your API key').click();
       await g.button('Get it right now').click();
-      await g.refuseRest();
+      await g.refuseRest({ film: true });
+      await g.page.waitForTimeout(2600);
       await g.page.setViewportSize(to);
       await g.page.waitForTimeout(1200);
       await g.noOverflow();
-      await g.button('Speed up').click({ timeout: 3000 });
       await g.toResult(`Trapped 1 out of ${levelsFrom(2)}.`);
       await g.done();
     });

@@ -4,10 +4,10 @@
 // Every demo is written in advance. There is no AI, and nothing here is part of the game:
 // no step, no trick, no field. The replay shows only the top of the page.
 
-import { h, icon, reducedMotion } from '../dom.js?v=4f5816a65a';
-import { clipOf } from './clips.js?v=4f5816a65a';
-import { AIS, signOf, signRow } from './ais.js?v=4f5816a65a';
-import { HELP } from './info.js?v=4f5816a65a';
+import { h, icon, reducedMotion } from '../dom.js?v=18ffa5afac';
+import { clipOf } from './clips.js?v=18ffa5afac';
+import { AIS, signOf, signRow } from './ais.js?v=18ffa5afac';
+import { HELP } from './info.js?v=18ffa5afac';
 
 const BY_ID = Object.fromEntries(AIS.map((ai) => [ai.id, ai]));
 const PRICE = { nightpatch: 450, farside: 350, askwell: 300, baleen: 249, twinlight: 400, galewise: 250 }; // a month

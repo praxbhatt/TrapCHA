@@ -23,8 +23,8 @@ Trappola trains people. It does **not** detect or block scam websites.
 3. **The check.** A small figure looks after the mouse, leaps onto the tick box and presses it, and below it stands the way: "Step 1 of 5", with the AI behind a lock at the end. Who scrolls away sees "Step 1 is still open". The figure only shows, it never ticks. Then come nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check. With the right photos, the tap on "Verify" also sends a file: the funny picture. The page does not mention it. Only the browser shows it.
 4. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. An open sheet, such as "Help", is closed first. To go on, the player simply uses the page.
 5. **More levels.** The next level starts at once, on the same page, as in one real visit. Closing the page does not end it: it opens again with another story.
-6. **The film.** When the AI has shown what it knows, a button waits: "See what happened with your information, and what you downloaded". It opens a film that runs by itself and can be held. It shows what a real scammer would do next, and only with what this player gave away: the file in the downloads, the one permission it asks for, the other permissions it then taps by itself, the phone on the scammer's screen, and one scene for each login, code or photo. On a laptop, the pasted text or the program copies saved passwords instead. The last scene says what to do if it ever happens for real. Who gave nothing and got no file sees no film.
-7. **The flip.** Then the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows what went on behind the page, such as the file that was sent. No command runs. One real file is sent: a funny picture that says what the player learned.
+6. **The film.** When the AI has shown what it knows, a film cuts in without a warning. It has two sides. On one side the real page runs again, from the events of the player's own rounds: a camera follows the same taps. On the other side is the scammer's screen, and it answers in the same second. Verify is pressed, and a file flies over. One Allow is tapped, and the other permissions go on by themselves, each with a new window over there. Every key of a password, a number or a code appears on both sides. It only shows what this player gave away. On phones the two sides stand one above the other, on wide screens next to each other, about 70 to 30. It can be held, and every shot can be seen again. At the end stands one line for each thing: what you gave, what I did with it, and what to do if it ever happens for real.
+7. **The result.** Level by level: what happened, the facts, and the source. Who gave nothing sees no film. They see the scammer's notes on how they got away. One real file is sent in the game: a funny picture that says what the player learned.
 
 ### The levels are one story
 
@@ -70,9 +70,8 @@ flowchart TD
   O{"<b>Level 5: your AI is open</b>"}
   O -->|ask anything| R["I am not an AI.<br/>A list of what this player gave"]
   O -->|is this website safe?| R
-  R --> V["<b>The film</b><br/>what would happen with your information and your device"]
-  V --> X["<b>The scammer's side</b><br/>the same visit, played again"]
-  X --> E([Result])
+  R --> V["<b>The film</b><br/>your page and the scammer's screen, side by side"]
+  V --> E([Result])
 ```
 
 On every screen there is also a **✕**. Closing the page is the only way out of a level. It leads to the next level,
@@ -114,8 +113,9 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/levels.js` | level content |
 | `js/story.js` | the scammer's words |
 | `js/trap.js`, `js/room.js` | the two screens |
-| `js/aftermath.js` | picks the scenes of the film: only what this player gave away |
-| `js/film.js` | draws the film and plays it |
+| `js/director.js` | the shots of the film: what happens on both sides, and when |
+| `js/film.js` | plays them: the real page under a camera, the cursor, and what flies over |
+| `js/parts/rig.js` | the scammer's screen in the film |
 | `js/parts/` | what each level shows on the trap screen |
 | `js/clipboard.js` | the harmless copy |
 | `js/gift.js` | the funny pictures |
@@ -164,7 +164,7 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - Level 4 opens the browser's own photo picker. The photo is turned into a small grey picture in the memory of this page, checked there, and let go at once. It is not shown, kept or sent: the security policy of the page allows no connection at all. All that comes out is one word, such as "ok" or "no face". The photo's name and date are not read. Those who do not want to show a photo can type an ID number, or use any picture that looks right.
 - There is no AI in Level 5, and no connection to one. All answers are fixed. No code reads the question: the bubble in the chat is the same field, locked, and it is emptied when the story goes on.
 - No message is sent and no chat app is touched in Level 3. The message, the chat app and the code are drawn by the page, and the code is made up. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
-- The film after Level 5 is drawn by the page. All names, messages, photos and numbers in it are made up, and every scene says so. It does not use what the player typed or the photo they chose: those fields are emptied before it opens. No app is installed and no permission is asked for.
+- The film after Level 5 is drawn by the page. All names, messages and numbers in it are made up, and it says so all the time. It does not use what the player typed or the photo they chose: those fields are emptied before it opens, and the film types examples of its own. No command runs, no app is installed and no permission is asked for.
 - No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - The start screen says that this is a game and that nothing leaves the page. The trap screens carry no label, so that they feel real. The one exception is the second website in Level 2, which asks for a login: it is marked "simulated".

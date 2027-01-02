@@ -40,11 +40,8 @@ export const TIMINGS = Object.freeze({
     firstMs: 1500, // "typing…"
     lineMs: 1700, // between two lines
     listMs: 1900, // between the things the player gave away: each one is shown
-    doorMs: 900, // after the last line comes the button to the other side
+    holdMs: 2600, // the last line stays for this long, and then the film cuts in
   }),
-
-  // The film after level 5: how long one scene stays
-  filmSceneMs: 7000,
 
   // Replay. Real gaps are squeezed between these two values. Totals are per level.
   replayMinGapMs: 750,

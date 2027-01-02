@@ -5,13 +5,13 @@
 //   early   the file that came with the right photos, also for those who got away later
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=4f5816a65a';
-import { h, icon } from './dom.js?v=4f5816a65a';
-import { endingOf, HOOK } from './levels.js?v=4f5816a65a';
-import { EVENT } from './recorder.js?v=4f5816a65a';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=4f5816a65a';
-import { initialState, isAsking, reduce } from './round.js?v=4f5816a65a';
-import { createTrapView } from './trap.js?v=4f5816a65a';
+import { LESSON, RULES } from './config.js?v=18ffa5afac';
+import { h, icon } from './dom.js?v=18ffa5afac';
+import { endingOf, HOOK } from './levels.js?v=18ffa5afac';
+import { EVENT } from './recorder.js?v=18ffa5afac';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=18ffa5afac';
+import { initialState, isAsking, reduce } from './round.js?v=18ffa5afac';
+import { createTrapView } from './trap.js?v=18ffa5afac';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 
@@ -257,6 +257,8 @@ export function createRoom({ rounds, timings, timers, onAgain }) {
       roomTitle.focus({ preventScroll: true });
       player.play();
     },
+    /** Straight to the result, for those who come from the film. */
+    skip: () => player.skip(),
     dispose() {
       player.stop();
       resize.disconnect();

@@ -6,22 +6,22 @@
 // asks for is in js/parts/. When a file is sent (js/gift.js), the page says nothing about it:
 // the player finds out from the browser, as with a real scam.
 
-import { h, icon } from './dom.js?v=4f5816a65a';
-import { endingOf } from './levels.js?v=4f5816a65a';
-import { activatePart } from './parts/activate.js?v=4f5816a65a';
-import { landing } from './parts/landing.js?v=4f5816a65a';
-import { provePart } from './parts/prove.js?v=4f5816a65a';
-import { queuePart } from './parts/queue.js?v=4f5816a65a';
-import { aiPart } from './parts/ai.js?v=4f5816a65a';
-import { createInfo, LINKS } from './parts/info.js?v=4f5816a65a';
-import { checkPart } from './parts/check.js?v=4f5816a65a';
-import { clock } from './replay.js?v=4f5816a65a';
-import { currentStep } from './round.js?v=4f5816a65a';
+import { h, icon } from './dom.js?v=18ffa5afac';
+import { endingOf } from './levels.js?v=18ffa5afac';
+import { activatePart } from './parts/activate.js?v=18ffa5afac';
+import { landing } from './parts/landing.js?v=18ffa5afac';
+import { provePart } from './parts/prove.js?v=18ffa5afac';
+import { queuePart } from './parts/queue.js?v=18ffa5afac';
+import { aiPart } from './parts/ai.js?v=18ffa5afac';
+import { createInfo, LINKS } from './parts/info.js?v=18ffa5afac';
+import { checkPart } from './parts/check.js?v=18ffa5afac';
+import { clock } from './replay.js?v=18ffa5afac';
+import { currentStep } from './round.js?v=18ffa5afac';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };
 
-export function createTrapView({ device, level, timings, onStep = () => {}, onPick = () => {}, loot = [], door = '', live = true }) {
+export function createTrapView({ device, level, timings, onStep = () => {}, onPick = () => {}, loot = [], live = true }) {
   const version = level.versions[device];
 
   // Every control that takes a step is listed here, so that the view can
@@ -45,7 +45,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
   const tricks = h('div', { class: 'tricks' }, timer, crowd);
 
   const info = createInfo({ number: level.number, onOpen: onPick });
-  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, onInfo: info.open, onCall: () => open('home'), loot, door, live });
+  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, onInfo: info.open, onCall: () => open('home'), loot, live });
 
   // --- the made-up page: a free AI offer for students. It fills the screen, as any website does. ---
   // Levels 1 and 2 stand on the long page of the offer, the others bring a page of their own.
@@ -132,6 +132,12 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
 
     /** What the part still shows after the trap has closed. null when there is nothing. */
     playEnding: (choice, options) => part.playEnding?.(choice, options) ?? null,
+
+    /** The control of a step, for the camera of the film. A hidden one is stood for by what the player sees. */
+    spot(step, choice = null) {
+      const found = controls.find((c) => c.step === step && c.choice === choice)?.el;
+      return found?.hidden ? found.closest('label') : found;
+    },
 
     /** The replay marks the spot the player used. */
     mark({ step, choice = null }) {
