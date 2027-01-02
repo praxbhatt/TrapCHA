@@ -1,0 +1,108 @@
+/* Level 1: the small figure that shows where to tick, and the way to the AI (js/parts/guide.js). */
+.pip { display: block; overflow: visible; }
+.pip__skin { fill: #141416; }
+.pip :is(.pip__legs, .pip__arms, .pip__stalk) { fill: none; stroke: #141416; stroke-width: 4.6; stroke-linecap: round; }
+.pip .pip__stalk { stroke-width: 3; }
+.pip__bud { fill: var(--field); stroke: #141416; stroke-width: 2; }
+.pip__mouth { fill: none; stroke: #fff; stroke-width: 2.3; stroke-linecap: round; }
+.pip__look { transition: transform .12s linear; }
+.pip__eyes { transform-box: fill-box; transform-origin: 50% 50%; }
+.pip__arms path { transform-box: fill-box; transform-origin: 50% 0; }
+
+/* It lives in the free right half of the box. --far: from there to the square. */
+.check__box { position: relative; }
+.lane { position: absolute; inset: 0; container-type: size; pointer-events: none; }
+.lane[hidden] { display: none; }
+.lane__run { --far: calc(69px - 100cqw); position: absolute; right: 16px; bottom: 0; display: block; }
+.lane__leap { display: block; transform-origin: 50% 100%; }
+.lane__say { position: absolute; right: 74px; top: 50%; translate: 0 -50%; padding: 6px 11px; border-radius: 12px 12px 3px; background: var(--field); color: #1d0800; font-size: 15px; font-weight: 600; white-space: nowrap; }
+@container (max-width: 303px) { .lane__say { display: none; } }
+
+.trap .is-guided .lane__run { animation: run 6.4s 1.2s linear infinite; }
+.trap .is-guided .lane__leap { animation: leap 6.4s 1.2s linear infinite; }
+.trap .is-guided .lane__say { animation: say 6.4s 1.2s infinite backwards; }
+.trap .is-guided .check__square { animation: pressed 6.4s 1.2s infinite; }
+.trap .pip__eyes { animation: blink 4.1s infinite; }
+.trap .pip__stalk, .trap .pip__bud { transform-box: view-box; transform-origin: 23px 12px; animation: sway 1.9s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+/* over the words in one leap, three times onto the square, and back */
+@keyframes run { 0%, 36% { transform: none; } 45%, 64% { transform: translateX(var(--far)); } 74%, 100% { transform: none; } }
+@keyframes leap {
+  0%, 30% { transform: none; animation-timing-function: ease-in; }
+  35% { transform: scale(1.16, .78); animation-timing-function: cubic-bezier(.1, .7, .4, 1); }
+  40.5% { transform: translateY(calc(-50cqh - 42px)) scale(.94, 1.08); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  45% { transform: translateY(calc(-50cqh - 15px)); }
+  46.5% { transform: translateY(calc(-50cqh - 9px)) scale(1.2, .74); animation-timing-function: cubic-bezier(.1, .7, .4, 1); }
+  50% { transform: translateY(calc(-50cqh - 34px)); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  53.5% { transform: translateY(calc(-50cqh - 9px)) scale(1.2, .74); animation-timing-function: cubic-bezier(.1, .7, .4, 1); }
+  57% { transform: translateY(calc(-50cqh - 34px)); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  60.5% { transform: translateY(calc(-50cqh - 9px)) scale(1.2, .74); }
+  64% { transform: translateY(calc(-50cqh - 15px)); animation-timing-function: cubic-bezier(.1, .7, .4, 1); }
+  69% { transform: translateY(calc(-50cqh - 42px)) scale(.94, 1.08); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  74% { transform: none; }
+  76% { transform: scale(1.18, .78); animation-timing-function: ease-out; }
+  80%, 100% { transform: none; }
+}
+@keyframes pressed {
+  0%, 45% { translate: 0; box-shadow: 0 0 0 0 var(--field); }
+  46.5%, 53.5%, 60.5% { translate: 0 6px; border-color: var(--field); box-shadow: 0 0 0 5px color-mix(in srgb, var(--field) 40%, transparent); }
+  50%, 57% { translate: 0; box-shadow: 0 0 0 10px transparent; }
+  66%, 100% { translate: 0; box-shadow: 0 0 0 14px transparent; }
+}
+@keyframes say { 0%, 3% { opacity: 0; scale: .6; } 7%, 29% { opacity: 1; scale: 1; } 33%, 100% { opacity: 0; scale: .6; } }
+/* ticked: it is glad */
+.is-cheered .lane__say { display: none; }
+.trap .is-cheered .lane__leap { animation: cheer .45s cubic-bezier(.2, .7, .4, 1) infinite alternate; }
+.trap .is-cheered .pip__arms path { animation: arms .22s linear infinite alternate; }
+@keyframes cheer { from { transform: scale(1.14, .82); } to { transform: translateY(-30px) rotate(9deg); } }
+@keyframes arms { from { transform: rotate(150deg); } to { transform: rotate(205deg); } }
+@media (hover: hover) {
+  /* The mouse is there already: no more showing, just a happy wait. */
+  .trap .is-guided .check__box:hover :is(.lane__run, .lane__say, .check__square) { animation: none; }
+  .trap .is-guided .check__box:hover .lane__leap { animation: cheer .4s cubic-bezier(.2, .7, .4, 1) infinite alternate; }
+  .trap .is-guided .check__box:hover .pip__arms path { animation: arms .22s linear infinite alternate; }
+  .is-guided .check__box:hover .check__square { border-color: var(--field); box-shadow: 0 0 0 5px color-mix(in srgb, var(--field) 40%, transparent); }
+}
+
+/* --- the way: five stops, and the AI behind the last one --- */
+.trail { margin-top: 15px; }
+.trail__say { font-size: 14.5px; color: var(--ink-soft); }
+.trail__say b { color: var(--ink); font-weight: 650; }
+.trail ol { position: relative; display: flex; justify-content: space-between; margin: 11px 0 0; padding: 0; list-style: none; }
+.trail ol::before, .trail ol::after { content: ''; position: absolute; top: 18px; height: 3px; border-radius: 2px; }
+.trail ol::before { left: 24px; right: 24px; background: repeating-linear-gradient(90deg, #c9c9d0 0 6px, transparent 6px 12px); }
+.trail ol::after { left: 24px; width: 26px; background: linear-gradient(90deg, transparent, var(--field)); opacity: 0; }
+.trail li { position: relative; z-index: 1; display: grid; justify-items: center; gap: 5px; min-width: 46px; font-size: 13px; color: var(--ink-soft); }
+.trail i { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #ececef; color: #6b6b74; box-shadow: 0 0 0 5px #fff; }
+.trail .is-now { color: var(--ink); font-weight: 650; }
+.trail .is-now i { background: var(--field); color: #1d0800; }
+.trail__end i { border-radius: 11px; background: #141416; }
+.trail__end .sign { position: absolute; inset: 1px; opacity: 0; }
+.trail__end .sign:first-child { opacity: 1; }
+.trail__end em { position: absolute; right: -8px; bottom: -6px; z-index: 1; display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: #141416; color: #fff; box-shadow: 0 0 0 2.5px #fff; }
+.trap .trail .is-now i { animation: now 1.8s ease-out infinite; }
+@keyframes now { 0%, 20% { box-shadow: 0 0 0 5px #fff, 0 0 0 5px var(--field); } 100% { box-shadow: 0 0 0 5px #fff, 0 0 0 15px transparent; } }
+/* a light runs from the first stop to the AI */
+.trap .trail ol::after { animation: light 3.2s ease-in-out infinite; }
+@keyframes light { 0% { left: 30px; opacity: 0; } 15%, 75% { opacity: 1; } 90%, 100% { left: calc(100% - 66px); opacity: 0; } }
+.trap .trail__end .sign { animation: turns 9.6s infinite backwards; }
+.trap .trail__end .sign:nth-child(2) { animation-delay: 1.6s; } .trap .trail__end .sign:nth-child(3) { animation-delay: 3.2s; } .trap .trail__end .sign:nth-child(4) { animation-delay: 4.8s; }
+.trap .trail__end .sign:nth-child(5) { animation-delay: 6.4s; } .trap .trail__end .sign:nth-child(6) { animation-delay: 8s; }
+@keyframes turns { 0% { opacity: 0; scale: .5; } 3%, 16% { opacity: 1; scale: 1; } 19%, 100% { opacity: 0; scale: 1; } }
+
+/* --- scrolled away: it calls from below --- */
+.call { position: absolute; right: 24px; bottom: 24px; z-index: 1; display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 26px; background: #fff; color: #141416; font-size: 16px; font-weight: 600; white-space: nowrap; box-shadow: 0 18px 44px -8px #000000c2, 0 0 0 1px #0000001a; }
+.call[hidden] { display: none; }
+.call .icon { rotate: -90deg; }
+.call .pip { margin: -26px 0 -4px -4px; pointer-events: none; }
+.trap .call { animation: called-up .5s var(--ease) backwards; }
+.trap .call .pip { transform-origin: 50% 100%; animation: cheer .5s cubic-bezier(.2, .7, .4, 1) 6 alternate; }
+@keyframes called-up { from { transform: translateY(90px); } }
+
+@media (max-height: 500px) and (orientation: landscape) { .trail { margin-top: 9px; } .trail ol { margin-top: 8px; } }
+/* On phones it keeps to the corner, so that the page below stays in reach. */
+@media (max-width: 819px) { .call { right: 10px; bottom: 10px; gap: 6px; min-height: 48px; padding: 0 14px 0 12px; font-size: 15px; } }
+/* A light edge, because it looks over the pill onto a dark page. */
+.call .pip__skin { stroke: #fff; stroke-width: 2.5; }
+.call .pip .pip__stalk, .call .pip__bud { stroke: #fff; }
+.call .pip .pip__arms { stroke: #6b6b74; }

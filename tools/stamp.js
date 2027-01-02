@@ -15,7 +15,7 @@ const files = ['index.html', ...list('js/', '.js'), ...list('js/parts/', '.js'),
 const clean = (text) => text.replace(/\?v=[0-9a-f]+/g, '');
 const mark = (text, v) => text
   .replace(/((?:from |import\()'\.{1,2}\/[^'?]+\.js)'/g, `$1?v=${v}'`)
-  .replace(/((?:src|href)="(?:js|css)\/[^"?]+\.(?:js|css))"/g, `$1?v=${v}"`);
+  .replace(/((?:src|href)="(?:(?:js|css)\/[^"?]+\.(?:js|css)|img\/icon\.svg))"/g, `$1?v=${v}"`);
 
 export function stamp({ write }) {
   const texts = files.map((f) => [f, readFileSync(new URL(f, root), 'utf8')]);

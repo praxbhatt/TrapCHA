@@ -441,7 +441,7 @@ button.notice { cursor: pointer; }
 
 /* Nine images */
 .check.is-choosing { width: fit-content; padding: 10px; }
-.check.is-choosing > :is(h2, .check__lead, .check__box) { display: none; }
+.check.is-choosing > :is(h2, .check__lead, .check__box, .trail) { display: none; }
 .images { --side: min(300px, 88vw - 30px, 46svh); width: var(--side); }
 .images__ask { padding: 10px 14px; background: var(--ink); color: #fff; font-size: 15px; line-height: 1.25; border-radius: 7px 7px 0 0; }
 .images.is-retry .images__ask { background: #a62a12; }

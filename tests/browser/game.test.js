@@ -572,6 +572,54 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     });
   }
 
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`level 1, ${name}: the figure shows the box, the way leads to the AI, and it calls a player who scrolled away`, async () => {
+      const g = await open(size);
+      await g.start();
+      const box = g.page.getByRole('checkbox', { name: 'I am not a robot', exact: true });
+      await box.waitFor();
+      await g.arrived();
+      assert.match(await g.page.locator('main.trap .trail').innerText(), /Step 1 of 5[^]*Human[^]*Key[^]*Confirm[^]*Student[^]*Your AI/);
+
+      // It leaps from its place to the square, stays inside the card's width, and never ticks the box itself.
+      const places = await g.page.evaluate(() => {
+        const moves = document.querySelector('main.trap .check').getAnimations({ subtree: true }).filter((a) => ['run', 'leap'].includes(a.animationName));
+        const mid = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.left + r.width / 2; };
+        const out = [0.1, 0.57].map((part) => {
+          moves.forEach((a) => { a.pause(); a.currentTime = 1200 + part * 6400; });
+          return mid('main.trap .check .pip');
+        });
+        moves.forEach((a) => a.play());
+        return [moves.length, ...out, mid('main.trap .check__square')];
+      });
+      assert.equal(places[0], 2);
+      assert.ok(places[1] - places[3] > 180, String(places));
+      assert.ok(Math.abs(places[2] - places[3]) < 5, String(places));
+      assert.equal(await box.getAttribute('aria-checked'), 'false');
+
+      // Scrolled away: it calls, and a tap brings the player back to the box.
+      const call = g.button('Step 1 is still open');
+      assert.equal(await call.isVisible(), false);
+      await g.page.locator('main.trap .portal').evaluate((el) => el.scrollTo(0, 1600));
+      await call.waitFor();
+      await g.noOverflow();
+      await call.click();
+      await call.waitFor({ state: 'hidden' });
+      await box.click();
+      await g.step('images').waitFor();
+      for (const q of ['.trail', '.lane', '.call']) assert.equal(await g.page.locator(`main.trap ${q}`).isVisible(), false, q);
+      await g.page.locator('main.trap .portal').evaluate((el) => el.scrollTo(0, 1600));
+      await g.page.waitForTimeout(400);
+      assert.equal(await call.isVisible(), false, 'step 1 is on its way, so nobody calls');
+
+      // The replay shows the player's own moves, without the figure.
+      await g.button('Close this page').click();
+      await g.refuseRest();
+      assert.equal(await g.page.locator('main.room .pip').count(), 0);
+      await g.done();
+    });
+  }
+
   test('a card that gets shorter does not slip out of sight when the page was scrolled a little', async () => {
     for (const size of [{ viewport: { width: 740, height: 340 }, isMobile: true, hasTouch: true }, PHONE, LAPTOP]) {
       const g = await open(size);

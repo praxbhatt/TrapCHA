@@ -1,10 +1,11 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=83f042f373';
-import { h, icon } from '../dom.js?v=83f042f373';
-import { TILES } from '../levels.js?v=83f042f373';
-import { busyStep, currentStep, isAsking } from '../round.js?v=83f042f373';
-import { postPart } from './post.js?v=83f042f373';
+import { DEMO_TEXT } from '../config.js?v=616af5e99d';
+import { h, icon } from '../dom.js?v=616af5e99d';
+import { TILES } from '../levels.js?v=616af5e99d';
+import { busyStep, currentStep, isAsking } from '../round.js?v=616af5e99d';
+import { createGuide } from './guide.js?v=616af5e99d';
+import { postPart } from './post.js?v=616af5e99d';
 
 // What the page asks for once the images are right.
 const ASK = {
@@ -19,7 +20,7 @@ const ASK = {
   phone: { intro: 'Images matched. Last check: bots come from nowhere. Show us the post you came from.', rows: [] },
 };
 
-export function checkPart({ device, level, timings, control, tricks, onStep, live }) {
+export function checkPart({ device, level, timings, control, tricks, onStep, onCall, live }) {
   const ask = ASK[device];
   let shown = null;
   let drawnTiles = null;
@@ -67,6 +68,9 @@ export function checkPart({ device, level, timings, control, tricks, onStep, liv
     h('h2', {}, 'Quick human check'),
     h('p', { class: 'check__lead' }, 'Confirm you are human to claim your free year.'),
     box, images, steps, tricks, status);
+  // The replay does without the figure: it shows what the player did.
+  const guide = live ? createGuide({ card, box, onCall }) : null;
+  if (guide) box.after(guide.way);
 
   let field = null;
   let runBox = null;
@@ -97,7 +101,7 @@ export function checkPart({ device, level, timings, control, tricks, onStep, liv
 
   return {
     card,
-    overlays: [runBox, post?.sheet].filter(Boolean),
+    overlays: [runBox, post?.sheet, guide?.call].filter(Boolean),
     answer: (step) => (step === 'images'
       ? { picked: [...tiles].filter(([, t]) => t.getAttribute('aria-checked') === 'true').map(([id]) => id) }
       : {}),
@@ -114,6 +118,8 @@ export function checkPart({ device, level, timings, control, tricks, onStep, liv
 
       box.setAttribute('aria-checked', String(asked));
       box.classList.toggle('is-checking', working?.id === 'tick');
+
+      guide?.update({ waiting: now?.id === 'tick' && !working, checking: working?.id === 'tick', ended: state.index > 0 && !working });
 
       if (state.tiles !== drawnTiles) {
         // A new order, at the start and after every wrong try.

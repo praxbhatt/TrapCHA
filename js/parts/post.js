@@ -4,7 +4,7 @@
 // The post, the app and its share menu are drawn here. Nothing is shared, the clipboard
 // is not touched, and the field shows a made-up link of ours.
 
-import { h, icon } from '../dom.js?v=83f042f373';
+import { h, icon } from '../dom.js?v=616af5e99d';
 
 const LINK = 'postapp.example/ai-student-pass/post/1482';
 const VIEWS = { before: 48.2, after: 61.4 }; // in thousands
