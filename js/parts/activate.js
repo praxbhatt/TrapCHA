@@ -9,10 +9,10 @@
 // address, and only the code of this round is right. The browser itself checks the fields
 // against these patterns, so no code of ours reads what was typed.
 
-import { buzz, unread } from '../alerts.js?v=a3fc9ba637';
-import { h, icon } from '../dom.js?v=a3fc9ba637';
-import { EMAIL } from './queue.js?v=a3fc9ba637';
-import { put, sitePage } from './site.js?v=a3fc9ba637';
+import { buzz, unread } from '../alerts.js?v=e21781532e';
+import { h, icon } from '../dom.js?v=e21781532e';
+import { EMAIL } from './queue.js?v=e21781532e';
+import { put, sitePage } from './site.js?v=e21781532e';
 
 // Mobile numbers: what they look like without spaces, and how to ask for one.
 const COUNTRIES = [
@@ -36,7 +36,7 @@ const numberPattern = (name, digits) => {
 
 const minutes = (ms) => `00:${String(Math.ceil(ms / 1000)).padStart(2, '0')}`;
 
-export function activatePart({ device, level, timings, control, tricks, live }) {
+export function activatePart({ device, level, timings, control, tricks, onInfo, live }) {
   const hintLine = () => h('p', { class: 'typed__hint', role: live ? 'alert' : null });
   const button = (step, choice, text, look = '') => control(step, h('button', { type: 'button', class: `alert__btn ${look}` }, text), choice);
   const main = (step, choice, text) => button(step, choice, text, 'act__go');
@@ -95,7 +95,7 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const card = h('section', { class: 'check activate', 'aria-label': 'Sign-up page (simulated)' },
     doneTick, title, lead, shown, toApp, tabRow, phone, hint, ask.phone, ask.mail, codeView, tricks, status);
-  const site = sitePage(1, card, live);
+  const site = sitePage(1, card, { live, onInfo });
   const { page, sayAbout } = site;
 
   const appHead = (name, right) => h('span', { class: 'notice__head' }, h('b', {}, name), h('span', {}, right));
@@ -167,6 +167,8 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
     page,
     card,
     overlays: [tray],
+
+    loot: (choice) => (choice === 'sendLink' ? [{ label: 'Your number', fields: [country, number] }] : [{ label: 'Your email', fields: [email] }]),
 
     /** True when the page sends the player back to a field. */
     refuses(step, choice) {
@@ -242,7 +244,9 @@ export function activatePart({ device, level, timings, control, tricks, live }) 
         if (messages[at] && (!live || was === 'link')) arrive(false);
       }
       if (state.outcome) {
-        [number, email, code, link].forEach((field) => { field.value = ''; });
+        // What was given stays in its field, for the scammer's answer in level 5.
+        const given = live && done ? fields[way] : null;
+        [number, email, code, link].filter((field) => field !== given).forEach((field) => { field.value = ''; });
         if (live) unread(0);
       }
 

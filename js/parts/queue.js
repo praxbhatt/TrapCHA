@@ -3,8 +3,8 @@
 // Nothing here opens another website. The login can be typed, but never leaves the
 // two fields: no code reads them, and they are emptied as soon as the round ends.
 
-import { h, icon } from '../dom.js?v=a3fc9ba637';
-import { busyStep, currentStep } from '../round.js?v=a3fc9ba637';
+import { h, icon } from '../dom.js?v=e21781532e';
+import { busyStep, currentStep } from '../round.js?v=e21781532e';
 
 const PLACE = 1482;
 const WAIT_S = 300;
@@ -73,6 +73,8 @@ export function queuePart({ level, control, tricks, live }) {
     card,
     overlays: [line, site],
 
+    loot: (choice) => (choice === 'signin' ? [{ label: 'Your email', fields: [email] }, { label: 'Your password', fields: [password] }] : []),
+
     /** True when the form is not filled in right. */
     refuses(step, choice) {
       if (choice !== 'signin') return false;
@@ -106,7 +108,8 @@ export function queuePart({ level, control, tricks, live }) {
       say(lineText, moving ? 'Good news. The line is moving fast. Stay on this page.' : 'Many students want a key at the moment.');
       say(siteText, 'Sign in once to collect it. Your place in the queue is over.');
 
-      if (state.outcome) [email, password].forEach((field) => { field.value = ''; });
+      // A login that was given stays in its fields, for the scammer's answer in level 5.
+      if (state.outcome && !(live && state.outcome === 'trapped' && state.choice === 'signin')) [email, password].forEach((field) => { field.value = ''; });
 
       line.hidden = at !== 'queue';
       line.classList.toggle('is-moving', moving);

@@ -4,15 +4,16 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { buzz } from '../alerts.js?v=a3fc9ba637';
-import { h, icon } from '../dom.js?v=a3fc9ba637';
-import { answerLines, QUESTIONS } from '../levels.js?v=a3fc9ba637';
-import { AIS, signOf } from './ais.js?v=a3fc9ba637';
-import { put } from './site.js?v=a3fc9ba637';
+import { buzz } from '../alerts.js?v=e21781532e';
+import { h, icon, reducedMotion } from '../dom.js?v=e21781532e';
+import { answerLines, QUESTIONS } from '../levels.js?v=e21781532e';
+import { AIS, signOf } from './ais.js?v=e21781532e';
+import { createPal, snowfall } from './winter.js?v=e21781532e';
+import { put } from './site.js?v=e21781532e';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
-export function aiPart({ device, level, timings, control, tricks, live }) {
+export function aiPart({ device, level, timings, control, tricks, loot, live }) {
   const until = new Date();
   until.setFullYear(until.getFullYear() + 1);
   const valid = until.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -22,8 +23,11 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
   // Choosing another AI changes the sign and the name, and nothing else: there is none.
   const who = h('li', { class: 'ai__who' });
   const picks = AIS.map((ai) => h('button', { type: 'button', class: 'ai__pick', 'aria-pressed': 'false', onclick: () => choose(ai) }, signOf(ai, 28), ai.name));
+  const moves = live && !reducedMotion();
+  const pal = moves ? createPal() : null;
   const choose = (ai) => {
     who.replaceChildren(signOf(ai, 30), h('b', {}, ai.name), h('span', {}, ai.does));
+    pal?.wear(ai);
     picks.forEach((el, i) => el.setAttribute('aria-pressed', String(AIS[i] === ai)));
   };
   choose(AIS[0]);
@@ -41,15 +45,27 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
   const warn = h('p', { class: 'check__lead is-trick', hidden: true }, level.words.last);
   const ideas = h('div', { class: 'ai__ideas' }, ORDER.map((id) => control('ask', h('button', { type: 'button', class: 'ai__idea' }, QUESTIONS[id]), id)));
   const box = h('div', { class: 'ai__ask' }, field, send);
-  const foot = h('div', { class: 'ai__foot' }, warn, ideas, tricks, hint, box);
+  const foot = h('div', { class: 'ai__foot' }, pal?.el, warn, ideas, tricks, hint, box);
 
   const page = h('div', { class: 'ai' },
     device === 'laptop' ? h('div', { class: 'ai__side', 'aria-hidden': 'true' },
       h('b', {}, 'New chat'), h('p', {}, 'No chats yet'), h('p', { class: 'ai__plan' }, h('b', {}, 'Premium'), `Free until ${valid}`)) : null,
     h('div', { class: 'ai__main' },
+      moves ? snowfall() : null,
       h('p', { class: 'ai__bar' }, icon('tick', 18), h('b', {}, 'Your AI is open'), h('span', {}, device === 'phone' ? `Free until ${valid}` : 'Premium')),
       h('div', { class: 'ai__picks', role: 'group', 'aria-label': 'Choose your AI' }, picks),
       chat, foot));
+
+  // What the player gave, back on the screen. It is the same field, moved here and locked:
+  // no code has read it, and a password still shows only its dots.
+  const lootRow = (label, what) => h('li', { class: 'loot' }, h('span', {}, label), h('div', {}, what));
+  const lootRows = (k) => (loot[k] ?? []).map(({ label, fields }) => {
+    for (const el of fields) {
+      el.hidden = false;
+      el.inert = true;
+    }
+    return lootRow(label, fields);
+  });
 
   const question = (choice) => {
     const own = h('li', { class: 'say say--me' });
@@ -96,7 +112,8 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
         if (!live) {
           page.classList.add('is-dark');
           chat.append(...answerLines(state).map((l) => says(l.text, l.item ? 'say--item' : '')));
-        } else box.hidden = true;
+        }
+        box.hidden = true;
         chat.scrollTop = chat.scrollHeight;
       }
       if (state.outcome === 'escaped') field.value = '';
@@ -118,6 +135,7 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
       toEnd();
       let t = beat.firstMs;
       const lines = answerLines(state);
+      let given = 0;
       lines.forEach((line, i) => {
         ids.add(timers.set(() => {
           if (line.dark) {
@@ -125,10 +143,15 @@ export function aiPart({ device, level, timings, control, tricks, live }) {
             buzz([200, 80, 200]);
           } else if (line.item) buzz(60);
           dots.before(says(line.text, line.item ? 'say--item' : ''));
+          if (line.item) {
+            dots.before(...lootRows(given));
+            given += 1;
+          } else if (line.device && state.about) dots.before(lootRow('What I see of you', state.about));
           if (i === lines.length - 1) dots.remove();
           toEnd();
         }, t));
-        t += lines[i + 1]?.item ? beat.listMs : beat.lineMs;
+        // A line that shows something of the player's needs a moment more.
+        t += lines[i + 1]?.item && !line.item ? beat.lineMs : line.item ? beat.listMs : beat.lineMs;
       });
       ids.add(timers.set(() => {
         stop();

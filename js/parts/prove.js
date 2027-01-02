@@ -6,8 +6,8 @@
 // sign-up would: a selfie needs a face, a card needs print and a face. js/vision/ does
 // that inside this page. The photo is not shown, kept or sent, and is let go at once.
 
-import { h, icon } from '../dom.js?v=a3fc9ba637';
-import { put, sitePage } from './site.js?v=a3fc9ba637';
+import { h, icon } from '../dom.js?v=e21781532e';
+import { put, sitePage } from './site.js?v=e21781532e';
 
 const SAYS = {
   sendSelfie: {
@@ -25,7 +25,7 @@ const SAYS = {
 const BROKEN = 'We cannot open this photo. Take a new one, or choose a JPG.';
 const SHORTEST_MS = 1500; // a check that takes no time does not feel like one
 
-export function provePart({ level, control, tricks, onPick, live }) {
+export function provePart({ level, control, tricks, onPick, onInfo, live }) {
   const button = (step, choice, text) => control(step, h('button', { type: 'button', class: 'alert__btn' }, text), choice);
   const hintLine = () => h('p', { class: 'typed__hint', role: live ? 'alert' : null });
 
@@ -38,7 +38,7 @@ export function provePart({ level, control, tricks, onPick, live }) {
   const wayHint = hintLine();
 
   // The code that looks at photos is only needed here, so it is fetched here.
-  const eyes = live ? import('../vision/photo.js?v=a3fc9ba637').catch(() => null) : null;
+  const eyes = live ? import('../vision/photo.js?v=e21781532e').catch(() => null) : null;
   let approved = null; // the choice whose photo has passed
   let turn = 0; // a new photo, or the end of the level, makes older checks worthless
 
@@ -101,7 +101,7 @@ export function provePart({ level, control, tricks, onPick, live }) {
   const doneTick = h('span', { class: 'ready__tick' }, icon('tick', 30));
   const card = h('section', { class: 'check activate prove', 'aria-label': 'Student check (simulated)' },
     doneTick, title, lead, ways, scan, typedView, tricks, status, wait);
-  const site = sitePage(2, card, live);
+  const site = sitePage(2, card, { live, onInfo });
   const { page, sayAbout } = site;
   let at = null;
 
@@ -109,6 +109,9 @@ export function provePart({ level, control, tricks, onPick, live }) {
     page,
     card,
     overlays: [],
+
+    // A photo was let go long ago. Only a typed number can be shown again.
+    loot: (choice) => (choice === 'sendNumber' ? [{ label: 'Your ID number', fields: [cardNumber] }] : []),
 
     /** True when nothing good was given yet. */
     refuses(step, choice) {
@@ -146,7 +149,8 @@ export function provePart({ level, control, tricks, onPick, live }) {
         turn += 1;
         card.classList.remove('is-looking');
         put(status, '');
-        cardNumber.value = '';
+        // A number that was given stays in its field, for the scammer's answer in level 5.
+        if (!live || state.choice !== 'sendNumber') cardNumber.value = '';
       }
       return before && !state.outcome && moved ? (at === 'typed' ? cardNumber : title) : null;
     },

@@ -377,14 +377,20 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
     await g.button('Get code').waitFor();
     assert.deepEqual(await signs(g, '.act__ai'), six);
     // Level 3 and 4 are alive: a question types itself, and every step lights up one more AI.
-    const lit = (n) => g.page.waitForFunction((want) => document.querySelectorAll('main.trap .act__ai .is-lit').length === want, n);
+    const lit = (n) => g.page.waitForFunction((want) => document.querySelectorAll('main.trap .act__ai .signs .is-lit').length === want, n);
     const asked = () => g.page.locator('main.trap .peek__ask').textContent();
     await lit(3);
+    // A locked one says what it wants. An open one says what it does.
+    await g.button('Twinlight').click();
+    await g.page.getByText('Twinlight opens after the code').first().waitFor();
+    await g.button('Farside').click();
+    await g.page.getByText('Farside: Makes hard topics easy').waitFor();
     const first = await asked();
     await g.page.waitForFunction((was) => document.querySelector('main.trap .peek__ask').textContent !== was, first);
     await g.page.getByLabel('Mobile number', { exact: true }).fill('98765 43210');
     await g.button('Get code').click();
     await lit(4);
+    await g.page.getByText('Baleen is open').waitFor();
     await g.button('Close this page').click();
     await g.page.getByText('Last step').waitFor();
     await lit(5);
@@ -404,7 +410,7 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   test('a high laptop screen is filled down to the bottom, and the cards say what is open', async () => {
     const size = { viewport: { width: 1630, height: 944 } };
     const bottomOf = (g, where) => g.page.locator(`main.trap ${where}`).evaluate((el) => el.getBoundingClientRect().bottom);
-    const states = (g) => g.page.locator('main.trap .act__cards span').allTextContents();
+    const states = (g) => g.page.locator('main.trap .act__cards li > span').allTextContents();
     const g = await open(size);
     await g.start();
     assert.ok(await bottomOf(g, '.offer__cards') > 900);
@@ -416,17 +422,108 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
       assert.ok(await bottomOf(h, '.act__cards') > 840, 'no empty space above the footer');
       const gap = await h.page.locator('main.trap .act .check').evaluate((el) => el.getBoundingClientRect().top - document.querySelector('main.trap .act__steps').getBoundingClientRect().bottom);
       assert.ok(gap < 10, `the form stands right below the steps, not ${gap}px lower`);
-      assert.deepEqual(await states(h), Array.from({ length: 6 }, (_, i) => (i < ready ? 'Ready' : 'Locked')));
+      assert.deepEqual(await states(h), ['Open', 'Open', 'Open', 'Opens when you confirm', 'Opens after the code', 'Opens with your photo'].map((x, i) => (i < ready ? 'Open' : x)));
       await h.noOverflow();
       await h.done();
     }
+  });
+
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`${name}: every link of the page opens something, and ✕ closes that first`, async () => {
+      const g = await open(size, { at: '?level=3' });
+      const sheet = g.page.locator('main.trap .info');
+      const top = (link) => g.page.locator('main.trap .portal__head').getByRole('button', { name: link, exact: true });
+      await g.start();
+      await g.button('Get code').waitFor();
+      for (const [link, title, inside] of [['What you get', 'Six premium AIs in one pass', 'Reads long PDFs'], ['How it works', 'How it works', 'One photo is enough.'], ['Help', 'Help', 'Is my data safe?'], ['Student offer', 'Student offer', '₹23,988'], ['AI Student Pass', 'Premium AI, free for 12 months', 'Confirm who you are']]) {
+        if (name === 'phone' && link !== 'AI Student Pass') {
+          await top('Menu').click();
+          await sheet.getByRole('button', { name: link, exact: true }).click();
+        } else await top(link).click();
+        assert.equal(await sheet.locator('h2').textContent(), title);
+        assert.ok(await sheet.getByText(inside).isVisible(), link);
+        await g.noOverflow();
+        await g.button('Close this page').click();
+        assert.equal(await sheet.isVisible(), false);
+        assert.ok(await g.button('Get code').isVisible(), 'the level goes on');
+      }
+      for (const [link, inside] of [['Terms', 'By going on'], ['Privacy', 'partners we trust'], ['Help', 'Why is it free?']]) {
+        await g.page.locator('main.trap .act__foot').getByRole('button', { name: link }).click();
+        assert.ok(await sheet.getByText(inside).isVisible());
+        await g.page.keyboard.press('Escape');
+        assert.equal(await sheet.isVisible(), false);
+      }
+      // Reading is no hesitation: no trick starts meanwhile.
+      await g.page.locator('main.trap .act__foot').getByRole('button', { name: 'Help' }).click();
+      await sheet.getByText('Is my data safe?').click();
+      assert.ok(await sheet.getByText('We take your security very seriously.').isVisible());
+      await g.page.waitForTimeout(9000);
+      await sheet.getByRole('button', { name: 'Continue' }).click();
+      assert.equal(await g.page.locator('main.trap .trick:visible').count(), 0);
+      await g.button('Close this page').click();
+      await g.page.getByText('No number? No problem.').waitFor();
+      await g.done();
+    });
+  }
+
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`${name}: what the player gave stands on the dark screen, in its own field, and is gone after it`, async () => {
+      const g = await open(size, { at: '?level=2' });
+      await g.start();
+      await g.button('Get your API key').click();
+      await g.button('Wait').click();
+      await g.button('Sign in').waitFor({ timeout: 8000 });
+      // Keep a hold of the fields themselves, to see later that they are empty.
+      const held = [await g.page.getByLabel('Email').elementHandle(), await g.page.getByLabel('Password').elementHandle()];
+      await g.signIn('own-address@mail.example', 'own-password');
+      await g.button('Get code').waitFor();
+      held.push(await g.page.getByLabel('Mobile number', { exact: true }).elementHandle());
+      await g.giveNumber('98765 43210');
+      await g.button('No photo? Type your ID number').click();
+      const id = g.page.getByLabel('ID number, as printed on your card');
+      held.push(await id.elementHandle());
+      await id.fill('220470107045');
+      await g.button('Submit').click();
+      await g.button('Make my resume').click({ timeout: 8000 });
+      await g.page.getByText('Thank you.', { exact: true }).waitFor({ timeout: 25_000 });
+      const rows = await g.page.locator('main.trap .loot').evaluateAll((all) => all.map((row) => [row.querySelector('span').textContent, [...row.querySelectorAll('input')].map((x) => `${x.type}: ${x.value}`).join()]));
+      assert.deepEqual(rows, [['What I see of you', ''], ['Your email', 'email: own-address@mail.example'], ['Your password', 'password: own-password'], ['Your number', 'tel: 98765 43210'], ['Your ID number', 'text: 220470107045']]);
+      assert.match(await g.page.locator('main.trap .loot >> nth=0').textContent(), name === 'phone' ? /Your phone/ : /Your computer/);
+      // Nobody can type in them any more, and nothing is cut off.
+      const bad = await g.page.locator('main.trap .loot .site__field').evaluateAll((all) => all.filter((el) => !el.closest('[inert]') || el.getBoundingClientRect().right > innerWidth || el.scrollWidth > el.clientWidth + 1).map((el) => el.type));
+      assert.deepEqual(bad, []);
+      assert.doesNotMatch(await g.page.evaluate(() => document.documentElement.outerHTML), /own-address|own-password|98765|220470107045/, 'no code has copied them');
+      await g.noOverflow();
+      await g.toResult('You got trapped.');
+      for (const field of held) assert.equal(await field.evaluate((el) => el.value), '', 'emptied');
+      await g.done();
+    });
+  }
+
+  test('level 5: it snows, and the chosen AI hops along; with reduced motion neither', async () => {
+    const g = await open(PHONE, { at: '?level=5' });
+    await g.start();
+    assert.ok(await g.page.locator('main.trap .snow i').count() > 20);
+    const wears = () => g.page.locator('main.trap .pal .sign').getAttribute('src');
+    assert.equal(await wears(), 'img/ai-askwell.svg');
+    await g.button('Galewise').click();
+    assert.equal(await wears(), 'img/ai-galewise.svg');
+    await g.noOverflow();
+    await g.done();
+    const calm = await open({ ...PHONE, reducedMotion: 'reduce' }, { at: '?level=5' });
+    await calm.start();
+    assert.equal(await calm.page.locator('main.trap :is(.snow, .pal)').count(), 0);
+    await calm.done();
   });
 
   test('the timer runs out and the player can still choose', async () => {
     const g = await open(PHONE);
     await g.start();
     await g.reachTrap();
-    await g.page.getByText('Time is up. You can still choose.').waitFor({ timeout: 23_000 });
+    const timer = g.page.locator('main.trap .trick--timer');
+    await timer.waitFor({ timeout: 7000 });
+    await timer.waitFor({ state: 'hidden', timeout: 17_000 });
+    assert.equal(await g.page.getByText('Time is up').count(), 0, 'it goes without a word');
     assert.ok(await g.step('share').isVisible());
     await g.button('Close this page').click();
     await g.toResult('You got away.');
@@ -1122,14 +1219,15 @@ describe('TrapCHA in a browser', { concurrency: 9 }, () => {
   });
 
   for (const [name, viewport] of Object.entries({ phone: PHONE.viewport, 'short phone': { width: 360, height: 560 }, 'phone held sideways': { width: 740, height: 340 }, laptop: LAPTOP.viewport, 'small laptop': { width: 820, height: 620 } })) {
-    test(`level 4, ${name}: everything fits with the timer on, then the player escapes`, async () => {
+    test(`level 4, ${name}: everything fits with the crowd on, then the player escapes`, async () => {
       const g = await open({ viewport, ...(viewport.width < 800 ? { isMobile: true, hasTouch: true } : {}) }, { at: '?level=4' });
       await g.start();
-      await g.page.getByText('Your key expires in').waitFor({ timeout: 7000 });
+      await g.page.getByText('verified in the last hour').waitFor({ timeout: 12_000 });
+      assert.equal(await g.page.locator('main.trap .trick--timer').isVisible(), false, 'the timer belongs to levels 1 and 2');
       for (const typed of [false, true]) {
         if (typed) await g.button('No photo? Type your ID number').click();
         await g.page.waitForTimeout(300);
-        const bad = await g.page.locator('main.trap :is(.way, .phone__change, .prove .alert__btn, .prove .site__field, .trick--timer, .trap__close)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
+        const bad = await g.page.locator('main.trap :is(.way, .phone__change, .prove .alert__btn, .prove .site__field, .trick--crowd, .trap__close)').evaluateAll((all) => all.filter((el) => el.offsetParent).filter((el) => {
           const box = el.getBoundingClientRect();
           const at = (y) => el.contains(document.elementFromPoint(box.x + box.width / 2, y));
           return !at(box.top + 4) || !at(box.bottom - 4) || box.height < 40;

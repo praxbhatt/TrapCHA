@@ -39,7 +39,7 @@ export const TIMINGS = Object.freeze({
   answer: Object.freeze({
     firstMs: 1500, // "typing…"
     lineMs: 1700, // between two lines
-    listMs: 1250, // between the things the player gave away
+    listMs: 1900, // between the things the player gave away: each one is shown
     holdMs: 2600, // the last line stays for this long
   }),
 
@@ -74,6 +74,14 @@ export const RULES = Object.freeze([
     nth: 2,
     trick: 'crowd',
     reason: 'The timer was not enough. People trust what a crowd does.',
+  }),
+  // For the levels without a timer: there the crowd comes with the first pause.
+  Object.freeze({
+    id: 'pause-1-crowd',
+    signal: SIGNALS.PAUSE,
+    nth: 1,
+    trick: 'crowd',
+    reason: 'A pause is time to think. A crowd looks like an answer.',
   }),
   Object.freeze({
     id: 'leave-1-last',

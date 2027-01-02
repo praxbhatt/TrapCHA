@@ -325,3 +325,17 @@ test('10,000 random rounds: no crash, no repeated trick, and a replay gives the 
     assert.deepEqual(round.events.reduce(reduce, initialState(version)), round.state);
   }
 });
+
+test('only the first two levels have a timer', () => {
+  for (const level of LEVELS) {
+    for (const version of Object.values(level.versions)) assert.equal(version.tricks.includes('timer'), level.number <= 2, level.id);
+  }
+});
+
+test('without a timer, the first pause brings the crowd, and the next one nothing', () => {
+  const time = fakeTime();
+  const round = createRound({ version: LEVELS[2].versions.phone, rules: RULES, timings: TIMINGS, now: time.now, timers: time.timers });
+  const decision = round.signal(SIGNALS.PAUSE);
+  assert.deepEqual([decision.trick, decision.rule], ['crowd', 'pause-1-crowd']);
+  assert.equal(round.signal(SIGNALS.PAUSE), null);
+});

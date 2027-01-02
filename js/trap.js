@@ -5,21 +5,22 @@
 // This file draws what all levels share: the made-up page, the tricks and the
 // download. What the page asks for is in js/parts/.
 
-import { h, icon } from './dom.js?v=a3fc9ba637';
-import { endingOf } from './levels.js?v=a3fc9ba637';
-import { activatePart } from './parts/activate.js?v=a3fc9ba637';
-import { provePart } from './parts/prove.js?v=a3fc9ba637';
-import { queuePart } from './parts/queue.js?v=a3fc9ba637';
-import { aiPart } from './parts/ai.js?v=a3fc9ba637';
-import { aiCards, signRow } from './parts/ais.js?v=a3fc9ba637';
-import { checkPart } from './parts/check.js?v=a3fc9ba637';
-import { clock } from './replay.js?v=a3fc9ba637';
-import { currentStep } from './round.js?v=a3fc9ba637';
+import { h, icon } from './dom.js?v=e21781532e';
+import { endingOf } from './levels.js?v=e21781532e';
+import { activatePart } from './parts/activate.js?v=e21781532e';
+import { provePart } from './parts/prove.js?v=e21781532e';
+import { queuePart } from './parts/queue.js?v=e21781532e';
+import { aiPart } from './parts/ai.js?v=e21781532e';
+import { createInfo, LINKS } from './parts/info.js?v=e21781532e';
+import { aiCards, signRow } from './parts/ais.js?v=e21781532e';
+import { checkPart } from './parts/check.js?v=e21781532e';
+import { clock } from './replay.js?v=e21781532e';
+import { currentStep } from './round.js?v=e21781532e';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };
 
-export function createTrapView({ device, level, timings, onStep = () => {}, onPick = () => {}, live = true }) {
+export function createTrapView({ device, level, timings, onStep = () => {}, onPick = () => {}, loot = [], live = true }) {
   const version = level.versions[device];
 
   // Every control that takes a step is listed here, so that the view can
@@ -36,28 +37,30 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
 
   // --- tricks: the part decides where they are shown ---
   const timerText = h('strong', { class: 'timer__value' }, '');
-  const timerLabel = h('span', {}, level.words.timer);
   const timerBar = h('span', { class: 'timer__bar' });
-  const timer = h('div', { class: 'trick trick--timer', hidden: true }, icon('clock', 20), timerLabel, timerText, timerBar);
+  const timer = h('div', { class: 'trick trick--timer', hidden: true }, icon('clock', 20), h('span', {}, level.words.timer), timerText, timerBar);
   const crowdNumber = h('strong', {}, '');
   const crowd = h('div', { class: 'trick trick--crowd', hidden: true }, icon('crowd', 20), h('span', {}, crowdNumber, level.words.crowd));
   const tricks = h('div', { class: 'tricks' }, timer, crowd);
 
-  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, live });
+  const info = createInfo({ number: level.number, onOpen: onPick });
+  const link = (id, name, look) => h('button', { type: 'button', class: look, onclick: () => info.open(id) }, name);
+  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, onInfo: info.open, loot, live });
 
   // --- the made-up page: a free AI offer for students. It fills the screen, as any website does. ---
   const portal = h('div', { class: 'portal' },
-    h('div', { class: 'portal__head' }, h('strong', {}, h('img', { class: 'portal__logo', src: 'img/mark.svg', alt: '', width: 26, height: 26 }), 'AI Student Pass'),
-      device === 'laptop' ? h('span', { class: 'portal__nav', 'aria-hidden': 'true' }, ['What you get', 'How it works', 'Help'].map((n) => h('i', {}, n))) : null,
-      device === 'laptop' ? h('span', { class: 'portal__tag' }, 'Student offer') : null),
+    h('div', { class: 'portal__head' }, h('strong', {}, h('button', { type: 'button', class: 'portal__home', onclick: () => info.open('home') }, h('img', { class: 'portal__logo', src: 'img/mark.svg', alt: '', width: 26, height: 26 }), 'AI Student Pass')),
+      device === 'laptop' ? h('span', { class: 'portal__nav' }, LINKS.map(([id, name]) => link(id, name, 'portal__link')))
+        : h('button', { type: 'button', class: 'portal__menu', 'aria-label': 'Menu', onclick: () => info.open('menu') }, icon('menu', 24)),
+      device === 'laptop' ? link('offer', 'Student offer', 'portal__tag') : null),
     part.page ?? [h('div', { class: 'offer' },
       h('h2', {}, 'Premium AI, free for 12 months'),
       h('p', {}, 'Six premium AIs in one pass, unlocked for students. No card needed.'),
       signRow(44),
       h('p', { class: 'offer__price' }, h('s', {}, '₹1,999 a month'), ' ', h('b', {}, '₹0')),
       h('ul', {}, ['Unlimited answers, in Hindi and English', 'Notes and quizzes from any PDF', 'Images and video from a few words', 'Help with code and projects'].map((x) => h('li', {}, icon('tick', 18), x)))),
-    part.card, aiCards('offer__cards', 'Free for 12 months').el]);
-  const el = h('div', { class: `scene scene--${device}` }, portal, part.overlays);
+    part.card, aiCards('offer__cards', () => 'Free for 12 months').el]);
+  const el = h('div', { class: `scene scene--${device}` }, portal, part.overlays, info.el);
 
   // Only a drawing. The one real file is sent by js/gift.js.
   const downloadText = h('span', {}, '');
@@ -76,6 +79,12 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
     /** The part's own answer to a step, such as the chosen images. */
     answer: (step) => part.answer?.(step) ?? {},
 
+    /** ✕ closes an open sheet first. True when there was one. */
+    closeInfo: () => info.close(),
+
+    /** What the player filled in on the road just taken: the fields themselves, never read. */
+    loot: (choice) => part.loot?.(choice) ?? [],
+
     /** True when a field on the page is not filled in right, so the step does not count. */
     refuses: (step, choice) => part.refuses?.(step, choice) ?? false,
 
@@ -88,6 +97,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
         c.el.setAttribute('aria-disabled', String(!enabled));
         c.el.classList.toggle('is-next', enabled && c.main);
       }
+      if (state.outcome) info.close();
       const before = shown;
       shown = state;
       const target = part.update(state, before);
@@ -104,13 +114,12 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
     tick(state, t) {
       part.tick?.(state, t);
       const shownTimer = state.tricks.find((x) => x.trick === 'timer');
-      timer.hidden = !shownTimer;
+      // At zero it simply goes. Nothing happens, because it was never connected to anything.
+      timer.hidden = !shownTimer || state.timerEnded;
       if (shownTimer) {
         const left = state.timerEnded ? 0 : Math.max(0, timings.countdownMs - (t - shownTimer.t));
         const text = clock(Math.ceil(left / 1000) * 1000);
         if (timerText.textContent !== text) timerText.textContent = text;
-        const label = state.timerEnded ? 'Time is up. You can still choose.' : level.words.timer;
-        if (timerLabel.textContent !== label) timerLabel.textContent = label;
         timerBar.style.transform = `scaleX(${left / timings.countdownMs})`;
       }
       const shownCrowd = state.tricks.find((x) => x.trick === 'crowd');

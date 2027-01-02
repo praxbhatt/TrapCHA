@@ -16,7 +16,7 @@ TrapCHA trains people. It does **not** detect or block scam websites.
 
 1. **Start.** One button.
 2. **The check.** A tick box, then nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check.
-3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. With the paste, a file is downloaded in the background: the funny picture. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. To go on, the player simply uses the page.
+3. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. With the paste, a file is downloaded in the background: the funny picture. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. An open sheet, such as "Help", is closed first. To go on, the player simply uses the page.
 4. **More levels.** The next level starts at once, on the same page, as in one real visit. Closing the page does not end it: it opens again with another story.
 5. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows a file being downloaded in the background. No command runs. One real file is sent: a funny picture that says what the player learned.
 
@@ -26,9 +26,9 @@ Each level starts with more trust than the one before, and asks for more.
 
 - **Level 1, the human check.** The steps above. A player who is trapped gets a funny picture as a download.
 - **Level 2, the waiting line.** "Get your API key" puts the player in a made-up queue: place 1,482, five minutes. Who cannot wait takes the link "right now", with bonus credits, and gets a picture called `api-key-generator.apk.jpg` (`api-key-generator-setup.jpg` on laptops). Who waits sees the line run down in five seconds and is moved to a simulated second website with another address and a login form. The address must look like an address, and the password needs 8 characters. Signing in sends `your-api-key.txt.jpg`. Both roads are traps. Only closing the page gets the player out.
-- **Level 3, the code.** The player has a key, but the AI is behind a lock, in sight on the page. The page asks who the player is: by mobile number, or by email for those who keep their number to themselves. With a number, the page shows a code and says: "CHATAPP checks that the number is yours. Open it and enter this code." The button under the code opens the simulated app with the field. A simulated message at the top of the screen leads there too. The app says what the code does: it links a new device that can read and send messages. With an email, a code to set a new password for the player's photo app arrives, and the page asks for it. It feels like any sign-up. While the player works, the locked AIs show what they could do, and with every step one more of the six lights up. Typing the code in is the trap. Only closing the page gets the player out.
+- **Level 3, the code.** The player has a key, but the AI is behind a lock, in sight on the page. The page asks who the player is: by mobile number, or by email for those who keep their number to themselves. With a number, the page shows a code and says: "CHATAPP checks that the number is yours. Open it and enter this code." The button under the code opens the simulated app with the field. A simulated message at the top of the screen leads there too. The app says what the code does: it links a new device that can read and send messages. With an email, a code to set a new password for the player's photo app arrives, and the page asks for it. It feels like any sign-up. While the player works, the six AIs show what they can do, each in a small moving scene. Three are open. The others stand blurred behind a lock, and say what opens them: the number, the code, the photo. Typing the code in is the trap. Only closing the page gets the player out.
 - **Level 4, the student check.** "Last step. Every student gets one free year. Show who you are." One tap opens the camera or the gallery, and one good photo is enough. The page really checks it. A hasty player gives a photo ID. A careful one keeps the ID and gives "only a selfie", or types an ID number. All are traps. The result says plainly that one photo is not enough for a loan, and what it is good for: a forged ID. Only closing the page gets the player out.
-- **Level 5, the AI opens.** The player gets what they came for. Any question is the trap, also "Is this website safe?". The answer comes line by line: "I am not an AI. I am the person who made this page." Then it lists what this player really gave away, and what it can be used for. Only closing the page gets the player out.
+- **Level 5, the AI opens.** The player gets what they came for. Any question is the trap, also "Is this website safe?". The answer comes line by line: "I am not an AI. I am the person who made this page." Then it lists what this player really gave away, and what it can be used for. The number, the address or the login stands there on the dark screen, just as the player typed it. Before that, it is winter: snow falls, and the chosen AI hops along in a woolly hat. Only closing the page gets the player out.
 
 Levels 3 and 4 never say that something was taken. A real scammer would not either: the victim would run away. It is told once, at the very end.
 
@@ -113,6 +113,9 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/vision/` | looks at a photo: is there a face, is there print? |
 | `js/alerts.js` | the buzz and the name of the tab |
 | `js/parts/ais.js` | the six made-up AIs and their signs |
+| `js/parts/scenes.js` | the small moving scenes of the six AIs |
+| `js/parts/info.js` | the sheets behind the links in the header and the footer |
+| `js/parts/winter.js` | the snow and the hopping figure in level 5 |
 | `js/parts/site.js` | what levels 3 and 4 share: the page around the card |
 
 The engine, recorder, round and replay have no screen code, so they can be tested alone.
@@ -124,13 +127,13 @@ Plain rules, not AI. The engine reads them from top to bottom.
 | Signal | Trick | Reason |
 | --- | --- | --- |
 | first pause (about 4 seconds without a tap or key) | countdown timer | a pause is time to think |
-| second pause | "1,482 people verified in the last hour" | people trust a crowd |
+| second pause, or the first where there is no timer | "1,482 people verified in the last hour" | people trust a crowd |
 | leaving the tab, or the mouse leaving from the top | "Only one step left" | people stay when the end looks close |
 | a step taken in under about 1 second | jump to the last step | quick taps leave little time to notice |
 
 - A trick is used at most once per round.
 - Each decision stores its signal and its reason.
-- When the timer ends, nothing happens. You can still choose.
+- Only Levels 1 and 2 use the timer. At zero it disappears and nothing happens. You can still choose.
 - Tricks start only when the page asks for something unsafe. Looking at nine photos takes time, and that is not a pause worth reacting to.
 - The phone version has nothing to jump over: copying and pasting must be the player’s own.
 - The timings in `js/config.js` are guesses, to be tuned by playing.
@@ -141,7 +144,7 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - The clipboard is never read. A paste is noticed only in the simulated Run box, and its content is ignored.
 - The only files ever sent are three plain pictures, each once per visit, and only after the player falls into a trap. Their names end in `.jpg`, which is the truth. The start screen says that a picture may come, and a test checks that the files are clean JPEGs.
 - Level 2 shows the kind of device, the language and the time. Every website can see these. They stay on the page.
-- Nothing that is typed is ever read by the code: no login, number, address, code or question. The browser itself compares a field with a pattern and tells the page only "fits" or "does not fit", and how long a text is. The number shown again on the next screen is the same field, locked. All fields are emptied when a level ends. Tests check this.
+- Nothing that is typed is ever read by the code: no login, number, address, code or question. The browser itself compares a field with a pattern and tells the page only "fits" or "does not fit", and how long a text is. The number shown again on the next screen is the same field, locked. What was given stays in its field until Level 5. There the page moves the same field onto the dark screen, locked, and a password still shows only dots. All fields are emptied when the scammer's side opens, when the page is left, and at once when the player closes a level. Tests check this.
 - Nobody has to type a real number. Any number of the right form works, for example 98765 43210. It is never called and never gets a message.
 - Level 4 opens the browser's own photo picker. The photo is turned into a small grey picture in the memory of this page, checked there, and let go at once. It is not shown, kept or sent: the security policy of the page allows no connection at all. All that comes out is one word, such as "ok" or "no face". The photo's name and date are not read. Those who do not want to show a photo can type an ID number, or use any picture that looks right.
 - There is no AI in Level 5, and no connection to one. All answers are fixed. No code reads the question: the bubble in the chat is the same field, locked, and it is emptied when the story goes on.

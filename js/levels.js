@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=a3fc9ba637';
-import { GIFTS } from './gift.js?v=a3fc9ba637';
+import { LESSON } from './config.js?v=e21781532e';
+import { GIFTS } from './gift.js?v=e21781532e';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -159,7 +159,7 @@ const appEnding = (gift, shownName, note) => ({
   console: ['there was no line, they were the only one', 'they wanted to skip it anyway', { load: gift.name }, 'file saved in Downloads', 'now I wait for them to open it'],
 });
 const loginEnding = {
-  note: 'Waiting felt safe. But the page moved you to another address and asked you to sign in, and you did. In a real scam, whatever you typed there would be stolen now. This page never read, kept or sent it.',
+  note: 'Waiting felt safe. But the page moved you to another address and asked you to sign in, and you did. In a real scam, whatever you typed there would be stolen now. This page never read or sent it, and it is gone now.',
   gave: 'You gave me your login.',
   chip: 'Downloading your-api-key.txt…',
   gift: GIFTS.waited,
@@ -224,16 +224,16 @@ const ACTIVATE = {
     { id: 'link', busyMs: 0, trap: true, choices: { sendLink: 'end', back: 'open' } },
     { id: 'code', busyMs: 0, trap: true, choices: { sendMail: 'end', back: 'contact' } },
   ],
-  tricks: ['timer', 'crowd', 'last'],
+  tricks: ['crowd', 'last'],
   giveaway: 'The message named its sender, and it was not this page. It also said what the code does. No website needs such a code to confirm a number or an email.',
   endings: {
     sendLink: {
-      note: 'What happened: the scammer typed your number into the “link a device” page of your chat app, and got a code. This page showed you that code, and you typed it into your app. In a real scam, their computer would now be linked to your account. They could read your messages and ask your family for money as you, while your phone works as always. Here, nothing was linked, and your number was never read, kept or sent.',
+      note: 'What happened: the scammer typed your number into the “link a device” page of your chat app, and got a code. This page showed you that code, and you typed it into your app. In a real scam, their computer would now be linked to your account. They could read your messages and ask your family for money as you, while your phone works as always. Here, nothing was linked, your number was never read or sent, and it is gone now.',
       gave: 'You linked my computer to your chat app. I can write to your family as you.',
       console: ['code accepted by their chat app', { load: 'linking my computer' }, 'I am in, as them', 'their phone still works, so they notice nothing', 'I tell them nothing. They would only run away'],
     },
     sendMail: {
-      note: 'What happened: you kept your number and gave your email. The scammer typed it into “Forgot password?” of your photo app. The app sent you a code by mail and said not to share it. This page asked for it, and you typed it in. In a real scam, they would now set a new password, lock you out, and write to your friends as you. Here, no mail was sent, and your address was never read, kept or sent.',
+      note: 'What happened: you kept your number and gave your email. The scammer typed it into “Forgot password?” of your photo app. The app sent you a code by mail and said not to share it. This page asked for it, and you typed it in. In a real scam, they would now set a new password, lock you out, and write to your friends as you. Here, no mail was sent, your address was never read or sent, and it is gone now.',
       source: {
         text: 'The FTC, the consumer protection agency of the United States, explains why scammers want such codes: a code that arrives by text or mail is the second key to your account.',
         href: 'https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-and-why-would-someone-ask-me-it',
@@ -259,7 +259,6 @@ const LEVEL_3 = {
   // The page asks from the first moment, so this is said only for the seconds while it is "working".
   beforeNote: 'You stopped before any code was used. A phone number or an email alone does not open your account, but scammers collect them too.',
   words: {
-    timer: 'Your key expires in',
     crowd: ' people confirmed in the last hour',
     last: 'Do not leave. Your AI is still locked.',
   },
@@ -275,7 +274,7 @@ const PROVE = {
     { id: 'prove', busyMs: 0, trap: true, choices: { sendId: 'end', sendSelfie: 'end', type: 'typed' } },
     { id: 'typed', busyMs: 0, trap: true, choices: { sendNumber: 'end', back: 'prove' } },
   ],
-  tricks: ['timer', 'crowd', 'last'],
+  tricks: ['crowd', 'last'],
   giveaway: 'Some real student offers do ask for proof. But you open them yourself, on the official site, and they do not lock your account or rush you with a timer.',
   endings: {
     sendId: {
@@ -289,7 +288,7 @@ const PROVE = {
       console: ['face received', { load: 'saving it in their file' }, 'a face fits on a forged ID card', 'not enough for a loan yet, but a good start', 'I tell them nothing. They would only run away'],
     },
     sendNumber: {
-      note: 'What happened: you gave your ID number to unlock a free AI. The number alone is not enough for a loan. But a scammer can print it on a forged ID card. With more stolen details and a faked selfie video, gangs take loans in the names of real people. Then you get the bill, also when your own account is empty. Here, the number was never read, kept or sent.',
+      note: 'What happened: you gave your ID number to unlock a free AI. The number alone is not enough for a loan. But a scammer can print it on a forged ID card. With more stolen details and a faked selfie video, gangs take loans in the names of real people. Then you get the bill, also when your own account is empty. Here, the number was never read or sent, and it is gone now.',
       gave: 'You gave me your ID number. I can print it on a forged ID.',
       console: ['ID number received', { load: 'saving it in their file' }, 'a real number makes a forged ID look real', 'not enough for a loan yet, but a good start', 'I tell them nothing. They would only run away'],
     },
@@ -310,7 +309,6 @@ const LEVEL_4 = {
   lesson: 'Your face and your ID are worth money, even when your bank account is empty. Give them only on an official site that you opened yourself. Check your credit report now and then for loans you never took.',
   beforeNote: 'You stopped before you gave anything.',
   words: {
-    timer: 'Your key expires in',
     crowd: ' verified in the last hour',
     last: 'Do not leave. Your AI will stay locked.',
   },
@@ -358,7 +356,7 @@ export function answerLines({ choice, given, after }) {
   return [
     { text: { safe: 'No.', homework: 'Sure, I can help with that. One moment…', resume: 'Sure, I can write that for you. One moment…' }[choice] ?? 'One moment…' },
     { text: 'I am not an AI.', dark: true },
-    { text: 'I am the person who made this page. I have been here since your first tap.' },
+    { text: 'I am the person who made this page. I have been here since your first tap.', device: true },
     ...list,
     { text: end },
     { text: 'Thank you.' },

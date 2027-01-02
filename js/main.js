@@ -1,14 +1,14 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=a3fc9ba637';
-import { copyDemoText } from './clipboard.js?v=a3fc9ba637';
-import { h, icon, reducedMotion } from './dom.js?v=a3fc9ba637';
-import { sendGift } from './gift.js?v=a3fc9ba637';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=a3fc9ba637';
-import { createRoom } from './room.js?v=a3fc9ba637';
-import { createRound, currentStep, isAsking } from './round.js?v=a3fc9ba637';
-import { createSensor } from './sensor.js?v=a3fc9ba637';
-import { createTrapView } from './trap.js?v=a3fc9ba637';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=e21781532e';
+import { copyDemoText } from './clipboard.js?v=e21781532e';
+import { h, icon, reducedMotion } from './dom.js?v=e21781532e';
+import { sendGift } from './gift.js?v=e21781532e';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=e21781532e';
+import { createRoom } from './room.js?v=e21781532e';
+import { createRound, currentStep, isAsking } from './round.js?v=e21781532e';
+import { createSensor } from './sensor.js?v=e21781532e';
+import { createTrapView } from './trap.js?v=e21781532e';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -16,6 +16,15 @@ const timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeou
 const now = () => performance.now();
 
 let cleanup = () => {};
+
+// Fields the player filled in on the way. The scammer shows them once, in level 5. They are
+// never read, and they are emptied when the scammer's side opens or the page is left.
+let held = [];
+const letGo = () => {
+  held.flatMap((x) => x.fields).forEach((el) => { el.value = ''; });
+  held = [];
+};
+addEventListener('pagehide', letGo);
 
 // A small screen, or a phone held sideways, gets the phone version.
 const pickDevice = () =>
@@ -45,6 +54,7 @@ const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 900
 // The levels follow each other without a break, as one visit to one page.
 // The scammer's side opens once, after the last level.
 function playStory(level) {
+  letGo();
   playRound(level, null, []);
 }
 
@@ -64,10 +74,10 @@ function playRound(level, after, played, road = null) {
   const startedAt = now();
 
   const view = createTrapView({
-    device, level, timings: TIMINGS, onStep: takeStep, onPick: (open) => sensor.setPicking(open),
+    device, level, loot: played.filter((p) => p.gave).map((p) => p.loot), timings: TIMINGS, onStep: takeStep, onPick: (open) => sensor.setPicking(open),
   });
   // The way out is the one that every page has: close it.
-  const close = h('button', { type: 'button', class: 'trap__close', 'aria-label': 'Close this page', onclick: () => round.callScam() }, icon('close', 24));
+  const close = h('button', { type: 'button', class: 'trap__close', 'aria-label': 'Close this page', onclick: () => view.closeInfo() || round.callScam() }, icon('close', 24));
   const said = h('p', { class: 'sr-only', role: 'status' });
   const screen = h('main', { class: `trap trap--${device}` },
     h('h1', { class: 'sr-only' }, `Level ${level.number}: ${level.name}. Is this page real?`),
@@ -136,8 +146,10 @@ function playRound(level, after, played, road = null) {
     const ending = trapped ? endingOf(version, round.state.choice) : null;
     const picture = ending?.gift;
     const gift = picture ? sendGift(picture) : null;
+    const loot = trapped ? view.loot(round.state.choice) : [];
+    held.push(...loot);
     const rounds = [...played, {
-      device, level, events: round.events, size, gift, gave: ending?.gave, startedAt, offset: startedAt - (played[0]?.startedAt ?? startedAt),
+      loot, device, level, events: round.events, size, gift, gave: ending?.gave, startedAt, offset: startedAt - (played[0]?.startedAt ?? startedAt),
     }];
     const following = nextLevel(level);
     if (!trapped) {
@@ -166,6 +178,7 @@ function playRound(level, after, played, road = null) {
 }
 
 async function openRoom(rounds, from) {
+  letGo();
   const room = createRoom({ rounds, timings: TIMINGS, timers, onAgain: () => playStory(LEVELS[0]) });
   let gone = false;
   cleanup = () => {
