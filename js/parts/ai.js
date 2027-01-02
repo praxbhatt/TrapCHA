@@ -4,16 +4,16 @@
 // question can be typed, but no code reads it: the bubble in the chat is the same
 // field, locked. It is emptied when the story goes on.
 
-import { feel } from '../alerts.js?v=cb47570e71';
-import { h, icon, reducedMotion } from '../dom.js?v=cb47570e71';
-import { answerLines, QUESTIONS } from '../levels.js?v=cb47570e71';
-import { AIS, signOf } from './ais.js?v=cb47570e71';
-import { createPal, snowfall } from './winter.js?v=cb47570e71';
-import { put } from './site.js?v=cb47570e71';
+import { feel } from '../alerts.js?v=4f5816a65a';
+import { h, icon, reducedMotion } from '../dom.js?v=4f5816a65a';
+import { answerLines, QUESTIONS } from '../levels.js?v=4f5816a65a';
+import { AIS, signOf } from './ais.js?v=4f5816a65a';
+import { createPal, snowfall } from './winter.js?v=4f5816a65a';
+import { put } from './site.js?v=4f5816a65a';
 
 const ORDER = ['homework', 'resume', 'safe'];
 
-export function aiPart({ device, level, timings, control, tricks, loot, live }) {
+export function aiPart({ device, level, timings, control, tricks, loot, door, live }) {
   const until = new Date();
   until.setFullYear(until.getFullYear() + 1);
   const valid = until.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -120,7 +120,7 @@ export function aiPart({ device, level, timings, control, tricks, loot, live }) 
       return null;
     },
 
-    /** Live only: the answer, line by line. */
+    /** Live only: the answer, line by line. Then a button, so that everybody can read in peace. */
     playEnding(choice, { timers, onDone, state }) {
       const beat = timings.answer;
       const ids = new Set();
@@ -154,9 +154,15 @@ export function aiPart({ device, level, timings, control, tricks, loot, live }) 
         t += lines[i + 1]?.item && !line.item ? beat.lineMs : line.item ? beat.listMs : beat.lineMs;
       });
       ids.add(timers.set(() => {
-        stop();
-        onDone();
-      }, t - beat.lineMs + beat.holdMs));
+        const through = h('button', { type: 'button', class: 'ai__door', onclick: () => {
+          through.disabled = true; // a second tap must not open the other side twice
+          stop();
+          onDone();
+        } }, door);
+        foot.append(through);
+        toEnd();
+        through.focus({ preventScroll: true });
+      }, t - beat.lineMs + beat.doorMs));
       return stop;
     },
   };

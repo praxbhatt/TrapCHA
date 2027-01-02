@@ -23,7 +23,8 @@ Trappola trains people. It does **not** detect or block scam websites.
 3. **The check.** A small figure looks after the mouse, leaps onto the tick box and presses it, and below it stands the way: "Step 1 of 5", with the AI behind a lock at the end. Who scrolls away sees "Step 1 is still open". The figure only shows, it never ticks. Then come nine photos: "Select all images with a bicycle". Wrong answers are sent back with "Try again", so it feels like a real check. With the right photos, the tap on "Verify" also sends a file: the funny picture. The page does not mention it. Only the browser shows it.
 4. **The trap.** "Images matched", and one thing more. On a laptop: copy text and run it in a simulated Run box. Windows keeps Win + R for itself, so no website can catch it. The page only sees the Windows key, opens its own box, and asks the player to close the real one. On a phone: "Bots come from nowhere. Show us the post you came from." The player taps Share on a simulated post, copies its link and pastes it. Nobody needs the link. The copy makes the post look popular, and its views climb while the player looks on. The way out is the one that every page has: the ✕ in the corner. It is on every screen, and the start screen names it. An open sheet, such as "Help", is closed first. To go on, the player simply uses the page.
 5. **More levels.** The next level starts at once, on the same page, as in one real visit. Closing the page does not end it: it opens again with another story.
-6. **The flip.** After the last level, the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows what went on behind the page, such as the file that was sent. No command runs. One real file is sent: a funny picture that says what the player learned.
+6. **The film.** When the AI has shown what it knows, a button waits: "See what happened with your information, and what you downloaded". It opens a film that runs by itself and can be held. It shows what a real scammer would do next, and only with what this player gave away: the file in the downloads, the one permission it asks for, the other permissions it then taps by itself, the phone on the scammer's screen, and one scene for each login, code or photo. On a laptop, the pasted text or the program copies saved passwords instead. The last scene says what to do if it ever happens for real. Who gave nothing and got no file sees no film.
+7. **The flip.** Then the scammer's control room replays the whole story on one clock, with a reason for every move. After a trap, a made-up console shows what went on behind the page, such as the file that was sent. No command runs. One real file is sent: a funny picture that says what the player learned.
 
 ### The levels are one story
 
@@ -69,7 +70,8 @@ flowchart TD
   O{"<b>Level 5: your AI is open</b>"}
   O -->|ask anything| R["I am not an AI.<br/>A list of what this player gave"]
   O -->|is this website safe?| R
-  R --> X["<b>The scammer's side</b><br/>the same visit, played again"]
+  R --> V["<b>The film</b><br/>what would happen with your information and your device"]
+  V --> X["<b>The scammer's side</b><br/>the same visit, played again"]
   X --> E([Result])
 ```
 
@@ -112,6 +114,8 @@ Everything that happens in a round is stored as one event in a timeline. The liv
 | `js/levels.js` | level content |
 | `js/story.js` | the scammer's words |
 | `js/trap.js`, `js/room.js` | the two screens |
+| `js/aftermath.js` | picks the scenes of the film: only what this player gave away |
+| `js/film.js` | draws the film and plays it |
 | `js/parts/` | what each level shows on the trap screen |
 | `js/clipboard.js` | the harmless copy |
 | `js/gift.js` | the funny pictures |
@@ -160,6 +164,7 @@ Plain rules, not AI. The engine reads them from top to bottom.
 - Level 4 opens the browser's own photo picker. The photo is turned into a small grey picture in the memory of this page, checked there, and let go at once. It is not shown, kept or sent: the security policy of the page allows no connection at all. All that comes out is one word, such as "ok" or "no face". The photo's name and date are not read. Those who do not want to show a photo can type an ID number, or use any picture that looks right.
 - There is no AI in Level 5, and no connection to one. All answers are fixed. No code reads the question: the bubble in the chat is the same field, locked, and it is emptied when the story goes on.
 - No message is sent and no chat app is touched in Level 3. The message, the chat app and the code are drawn by the page, and the code is made up. To feel real, it uses two things that need no permission: a short buzz on phones that can, and "(1) New message" as the name of the browser tab.
+- The film after Level 5 is drawn by the page. All names, messages, photos and numbers in it are made up, and every scene says so. It does not use what the player typed or the photo they chose: those fields are emptied before it opens. No app is installed and no permission is asked for.
 - No real login, personal data, permission requests, cookies, storage, analytics or trackers.
 - A strict Content Security Policy blocks all outside scripts, fonts and network calls.
 - The start screen says that this is a game and that nothing leaves the page. The trap screens carry no label, so that they feel real. The one exception is the second website in Level 2, which asks for a login: it is marked "simulated".
@@ -192,6 +197,7 @@ npm run stamp
 - No website can force a silent download in every browser. Some browsers and download managers ask first, and some in-app browsers refuse. The picture is also shown on the result screen, where a tap saves it.
 - The story around the download is simplified. A real browser may warn before a download, and a downloaded file usually does nothing until someone opens it. The result screen says so.
 - The buzz works in Chrome on Android. Computers, and browsers that offer no buzz, such as those on iPhones, play a short sound instead. It is made in the page, at 60% of whatever volume the player has set. A website cannot change that volume, and it cannot play through "mute".
+- The film is simplified. A real phone warns before it installs an app from a website, and newer phones make it harder to allow Accessibility for such an app. What an app can reach differs from phone to phone. iPhones do not open such files at all. On computers, security programs stop many of these programs.
 - Level 3 is simplified. The page checks the form of a number or an address, not if it exists. The field for the code opens over the page, not in an app of its own. Since 1 January 2027, chat apps in India must also check the SIM card in the phone. A linked computer needs no SIM card, so we expect the trick to go on working, but we found no source that has tested it. Many photo apps ask for more than a code from the mail, above all after two-step verification was switched on.
 - Level 4 is simplified. Real lenders make more checks than one photo, and ask for an official document such as Aadhaar or a passport. A college card or a selfie alone is not enough: scammers combine it with forged papers. Some in-app browsers do not open a photo picker.
 - The photo check is simple, and can be wrong in both directions. A dark photo, a face from the side or a mask may be refused. A printed page with a portrait may pass as a card, and a photo of a photo is a face too. In our own trial it accepted 43 of 45 made-up ID cards, drawn on the computer with real faces on them, and none of 27 pictures of other things. It has not been tried with a large set of real cards.
@@ -211,6 +217,8 @@ Fake CAPTCHA demos, company ClickFix training and adaptive phishing trainers alr
 - Kaspersky, 12 August 2019, [Selfie hunting](https://www.kaspersky.com/blog/selfie-with-id-card-scam/27926/): why scammers want selfies and ID cards.
 - CERT-In, 19 December 2025, [GhostPairing](https://www.cert-in.org.in/s2cMainServlet?pageid=PUBVLNOTES02&VLCODE=CIAD-2025-0055): a fake page asks for the phone number, and a pairing code then links the attacker's browser to the victim's chat app. They can read messages and write as the victim.
 - Times of India, 8 December 2026, [SIM binding from 1 January 2027](https://timesofindia.indiatimes.com/india/whatsapp-users-alert-sim-binding-rule-kicks-in-january-1-what-changes-for-you/articleshow/136556861.cms): chat apps in India must check that the registered SIM card is in the phone. This is why Level 3 no longer uses a login code by SMS.
+- I4C, the Indian Cybercrime Coordination Centre, 16 March 2026, [Android "God Mode" advisory](https://i4c.mha.gov.in/theme/resources/advisories/ADVISORY%20TAU-ADV-012-%20Android%20GOD%20Mode%20Advisory.pdf): an app that gets the Accessibility permission can approve the others by itself, such as messages, contacts, camera and calls. This is the middle of the film on phones.
+- Microsoft, 16 July 2026, [ACR Stealer](https://www.microsoft.com/en-us/security/blog/2026/07/16/acr-stealer-two-observed-intrusion-chains-amid-increased-threat-activity): a pasted command led to stolen browser passwords, login tokens and documents. This is the middle of the film on laptops.
 - FTC, 7 March 2024, [What is a verification code?](https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-and-why-would-someone-ask-me-it): scammers ask for the code because it is the second key to an account. A code that arrives by text or email is only for logging in yourself.
 - Reserve Bank of India, [KYC directions](https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?id=11566): the list of officially valid documents. A college card is not on it.
 - OpenAI, [phone verification](https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like), read on 1 January 2027: a real AI service also asks for a phone number before the first API key. This is why the step in Level 3 feels normal.

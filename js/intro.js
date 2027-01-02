@@ -2,8 +2,8 @@
 // over the whole page. It swings by itself, and the player can pull it. Only a picture: no
 // step, no data.
 
-import { h, icon, reducedMotion } from './dom.js?v=cb47570e71';
-import { AIS, signOf } from './parts/ais.js?v=cb47570e71';
+import { h, icon, reducedMotion } from './dom.js?v=4f5816a65a';
+import { AIS, signOf } from './parts/ais.js?v=4f5816a65a';
 
 const SWING = { from: 20, to: 86, everyMs: 8200, restMs: 1400 }; // from and to: per cent of the width
 const LOG = [['00:03', 'They ticked my box.'], ['00:19', 'They did what I asked.'], ['00:47', 'They waited in my queue.'], ['01:12', 'They gave me their number.'], ['01:13', 'They have not noticed.']];

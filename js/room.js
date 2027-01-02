@@ -5,13 +5,13 @@
 //   early   the file that came with the right photos, also for those who got away later
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=cb47570e71';
-import { h, icon } from './dom.js?v=cb47570e71';
-import { endingOf, HOOK } from './levels.js?v=cb47570e71';
-import { EVENT } from './recorder.js?v=cb47570e71';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=cb47570e71';
-import { initialState, isAsking, reduce } from './round.js?v=cb47570e71';
-import { createTrapView } from './trap.js?v=cb47570e71';
+import { LESSON, RULES } from './config.js?v=4f5816a65a';
+import { h, icon } from './dom.js?v=4f5816a65a';
+import { endingOf, HOOK } from './levels.js?v=4f5816a65a';
+import { EVENT } from './recorder.js?v=4f5816a65a';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=4f5816a65a';
+import { initialState, isAsking, reduce } from './round.js?v=4f5816a65a';
+import { createTrapView } from './trap.js?v=4f5816a65a';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 

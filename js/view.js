@@ -2,7 +2,7 @@
 // switch on the browser's own "Desktop site", but it can say how wide it wants to be drawn.
 // The phone then shrinks the page to fit, and the player can zoom in with two fingers.
 
-import { h, icon } from './dom.js?v=cb47570e71';
+import { h, icon } from './dom.js?v=4f5816a65a';
 
 const WIDTH = 840; // the narrowest page that is still laid out for a laptop
 const HEIGHT = 620; // and the lowest, for phones held sideways

@@ -6,22 +6,22 @@
 // asks for is in js/parts/. When a file is sent (js/gift.js), the page says nothing about it:
 // the player finds out from the browser, as with a real scam.
 
-import { h, icon } from './dom.js?v=cb47570e71';
-import { endingOf } from './levels.js?v=cb47570e71';
-import { activatePart } from './parts/activate.js?v=cb47570e71';
-import { landing } from './parts/landing.js?v=cb47570e71';
-import { provePart } from './parts/prove.js?v=cb47570e71';
-import { queuePart } from './parts/queue.js?v=cb47570e71';
-import { aiPart } from './parts/ai.js?v=cb47570e71';
-import { createInfo, LINKS } from './parts/info.js?v=cb47570e71';
-import { checkPart } from './parts/check.js?v=cb47570e71';
-import { clock } from './replay.js?v=cb47570e71';
-import { currentStep } from './round.js?v=cb47570e71';
+import { h, icon } from './dom.js?v=4f5816a65a';
+import { endingOf } from './levels.js?v=4f5816a65a';
+import { activatePart } from './parts/activate.js?v=4f5816a65a';
+import { landing } from './parts/landing.js?v=4f5816a65a';
+import { provePart } from './parts/prove.js?v=4f5816a65a';
+import { queuePart } from './parts/queue.js?v=4f5816a65a';
+import { aiPart } from './parts/ai.js?v=4f5816a65a';
+import { createInfo, LINKS } from './parts/info.js?v=4f5816a65a';
+import { checkPart } from './parts/check.js?v=4f5816a65a';
+import { clock } from './replay.js?v=4f5816a65a';
+import { currentStep } from './round.js?v=4f5816a65a';
 
 const SITE = 'ai-student-pass.example';
 const PARTS = { check: checkPart, queue: queuePart, activate: activatePart, prove: provePart, ai: aiPart };
 
-export function createTrapView({ device, level, timings, onStep = () => {}, onPick = () => {}, loot = [], live = true }) {
+export function createTrapView({ device, level, timings, onStep = () => {}, onPick = () => {}, loot = [], door = '', live = true }) {
   const version = level.versions[device];
 
   // Every control that takes a step is listed here, so that the view can
@@ -45,7 +45,7 @@ export function createTrapView({ device, level, timings, onStep = () => {}, onPi
   const tricks = h('div', { class: 'tricks' }, timer, crowd);
 
   const info = createInfo({ number: level.number, onOpen: onPick });
-  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, onInfo: info.open, onCall: () => open('home'), loot, live });
+  const part = PARTS[level.look]({ device, level, site: SITE, timings, control, tricks, onStep, onPick, onInfo: info.open, onCall: () => open('home'), loot, door, live });
 
   // --- the made-up page: a free AI offer for students. It fills the screen, as any website does. ---
   // Levels 1 and 2 stand on the long page of the offer, the others bring a page of their own.
