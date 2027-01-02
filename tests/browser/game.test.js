@@ -620,6 +620,25 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     });
   }
 
+  test('laptop: a quick player finds the last step in the card and at the Run box, and gets the file', async () => {
+    for (const way of ['card', 'box']) {
+      const g = await open({ viewport: { width: 1900, height: 1000 } });
+      await g.start();
+      await g.reachTrap();
+      await g.step('copy').click(); // at once: the page does the steps in between
+      await g.step('run').waitFor();
+      await g.arrived();
+      assert.ok(await g.button('Press OK').isVisible());
+      assert.equal(await g.page.getByRole('button', { name: 'Paste the code into the Run box' }).isVisible(), false, 'nothing dead is left in the card');
+      assert.equal(await g.page.locator('main.trap .pointer__say').innerText(), 'Press OK');
+      const coming = g.page.waitForEvent('download');
+      if (way === 'card') await g.button('Press OK').click();
+      else await g.step('run').click();
+      assert.equal((await coming).suggestedFilename(), 'surprise-from-the-scammer.jpg');
+      await g.done();
+    }
+  });
+
   test('a card that gets shorter does not slip out of sight when the page was scrolled a little', async () => {
     for (const size of [{ viewport: { width: 740, height: 340 }, isMobile: true, hasTouch: true }, PHONE, LAPTOP]) {
       const g = await open(size);

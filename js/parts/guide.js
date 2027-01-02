@@ -3,14 +3,14 @@
 // down. When the player has scrolled away, it calls from the lower edge of the screen.
 // It never ticks anything itself, and no step or trick depends on it.
 
-import { h, icon, reducedMotion, s } from '../dom.js?v=616af5e99d';
-import { AIS, signOf } from './ais.js?v=616af5e99d';
+import { h, icon, reducedMotion, s } from '../dom.js?v=bd8ac41cd2';
+import { AIS, signOf } from './ais.js?v=bd8ac41cd2';
 
 // The same order as the levels. The last stop is what the player came for.
 const WAY = [['face', 'Human'], ['key', 'Key'], ['chat', 'Confirm'], ['card', 'Student']];
 const LOOK = 2.6; // how far the eyes move, in the units of the drawing
 
-function createPip() {
+export function createPip() {
   const pupils = s('g', { class: 'pip__look' }, [15.5, 30.5].map((cx) => s('circle', { cx, cy: 26, r: 3.1, fill: '#141416' })));
   const el = s('svg', { viewBox: '0 0 46 54', width: 46, height: 54, class: 'pip' },
     s('g', { class: 'pip__legs' }, s('path', { d: 'M16 44 V52' }), s('path', { d: 'M30 44 V52' })),
@@ -29,6 +29,12 @@ function createPip() {
       pupils.style.transform = `translate(${((dx / far) * LOOK).toFixed(2)}px, ${((dy / far) * LOOK).toFixed(2)}px)`;
     },
   };
+}
+
+/** At the Run box, which opens in the far corner of a big screen: the figure sits on top and says what is next. */
+export function createPointer() {
+  const say = h('span', { class: 'pointer__say' }, '');
+  return { el: h('span', { class: 'pointer', 'aria-hidden': 'true' }, say, createPip().el), say };
 }
 
 /** card, box: the human check and its tick box. onCall: bring the card back into view. */

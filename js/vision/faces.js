@@ -7,7 +7,7 @@
 //
 // A picture is {w, h, data}, with one byte per point.
 
-import { FACE } from './face-data.js?v=616af5e99d';
+import { FACE } from './face-data.js?v=bd8ac41cd2';
 
 const SIZE = 24; // the smallest face, in points
 const INTERVAL = 4; // steps between one size and half of it

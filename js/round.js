@@ -2,9 +2,9 @@
 //   reduce()       (state, event) -> next state. Used live and in the replay.
 //   createRound()  joins the engine, the recorder and the reducer.
 
-import { createEngine } from './engine.js?v=616af5e99d';
-import { gradeImages } from './levels.js?v=616af5e99d';
-import { createRecorder, EVENT } from './recorder.js?v=616af5e99d';
+import { createEngine } from './engine.js?v=bd8ac41cd2';
+import { gradeImages } from './levels.js?v=bd8ac41cd2';
+import { createRecorder, EVENT } from './recorder.js?v=bd8ac41cd2';
 
 export function initialState(version) {
   return Object.freeze({

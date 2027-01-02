@@ -1,11 +1,11 @@
 // Level 1: tick box, nine images, then the unsafe step.
 
-import { DEMO_TEXT } from '../config.js?v=616af5e99d';
-import { h, icon } from '../dom.js?v=616af5e99d';
-import { TILES } from '../levels.js?v=616af5e99d';
-import { busyStep, currentStep, isAsking } from '../round.js?v=616af5e99d';
-import { createGuide } from './guide.js?v=616af5e99d';
-import { postPart } from './post.js?v=616af5e99d';
+import { DEMO_TEXT } from '../config.js?v=bd8ac41cd2';
+import { h, icon } from '../dom.js?v=bd8ac41cd2';
+import { TILES } from '../levels.js?v=bd8ac41cd2';
+import { busyStep, currentStep, isAsking } from '../round.js?v=bd8ac41cd2';
+import { createGuide, createPointer } from './guide.js?v=bd8ac41cd2';
+import { postPart } from './post.js?v=bd8ac41cd2';
 
 // What the page asks for once the images are right.
 const ASK = {
@@ -75,6 +75,8 @@ export function checkPart({ device, level, timings, control, tricks, onStep, onC
   let field = null;
   let runBox = null;
   let keyNote = null;
+  let pointer = null;
+  let finish = null;
 
   if (device === 'laptop') {
     field = h('input', { type: 'text', readonly: true, class: 'run__field', 'aria-label': 'Simulated Run box. Paste here.', autocomplete: 'off', spellcheck: 'false' });
@@ -90,13 +92,17 @@ export function checkPart({ device, level, timings, control, tricks, onStep, onC
     });
     const ok = control('run', h('button', { type: 'button', class: 'run__ok' }, 'OK'));
     buttons.set('run', ok);
+    // Quick players find the code pasted already. The last step is then in the card too, not only in the box.
+    finish = h('button', { type: 'button', class: 'step__btn step__go', hidden: true, onclick: () => onStep('run', {}) }, 'Press OK');
+    buttons.get('paste').after(finish);
+    pointer = live ? createPointer() : null;
     keyNote = h('p', { class: 'run__note', hidden: true }, 'Use this box. If the real Run box opened too, close it with Esc.');
     runBox = h('section', { class: 'win run', hidden: true, 'aria-label': 'Simulated Run box' },
       h('div', { class: 'win__bar' }, h('span', {}, 'Run')),
       h('div', { class: 'run__body' },
         h('label', {}, h('span', {}, 'Open:'), field),
         keyNote,
-        h('div', { class: 'run__foot' }, ok)));
+        h('div', { class: 'run__foot' }, ok)), pointer?.el);
   }
 
   return {
@@ -159,6 +165,9 @@ export function checkPart({ device, level, timings, control, tricks, onStep, onC
         keyNote.hidden = !state.usedKey;
         card.classList.toggle('is-beside', !runBox.hidden);
         field.value = done('paste') ? DEMO_TEXT : '';
+        finish.hidden = !done('paste');
+        buttons.get('paste').hidden = done('paste');
+        if (pointer) pointer.say.textContent = done('paste') ? 'Press OK' : 'Paste it here';
       }
       post?.update(state);
 
