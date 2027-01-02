@@ -8,8 +8,8 @@
 // The levels are one story. Each level knows how the one before ended, and the trust that
 // the scammer has built grows from level to level.
 
-import { LESSON } from './config.js?v=bd8ac41cd2';
-import { GIFTS } from './gift.js?v=bd8ac41cd2';
+import { LESSON } from './config.js?v=4d48f1a562';
+import { GIFTS } from './gift.js?v=4d48f1a562';
 
 const freeze = (o) => {
   Object.values(o).forEach((v) => typeof v === 'object' && v !== null && freeze(v));
@@ -76,6 +76,7 @@ const LEVEL_1 = {
   credits: `Photos, cropped, CC BY 2.0: ${TILES.map((t) => t.by).join(', ')}.`,
   versions: {
     laptop: {
+      onImages: GIFTS.surprise, // sent with the tap on Verify, when the images are right
       steps: [
         TICK,
         IMAGES,
@@ -92,11 +93,11 @@ const LEVEL_1 = {
           gave: 'You ran my text on your computer.',
           gift: GIFTS.surprise,
           console: [
-            'OK pressed, my pasted text is running',
-            'it fetches a file in the background',
+            'they passed my check, so I sent a file',
             { load: GIFTS.surprise.name },
-            'file saved',
-            'file started, the victim sees nothing',
+            'file saved in Downloads',
+            'OK pressed, my pasted text is running',
+            'it opens the file, the victim sees nothing',
           ],
         },
       },
@@ -108,6 +109,7 @@ const LEVEL_1 = {
     phone: {
       // "Show us the post you came from": copy its link, paste it here. Nobody needs the
       // link. The copy itself is what counts: it makes the post look popular.
+      onImages: GIFTS.surprise,
       steps: [
         TICK,
         IMAGES,
@@ -120,16 +122,16 @@ const LEVEL_1 = {
       giveaway: 'Choosing images is normal. A human check has no use for a post, a share button or a link. Did you see the number of views jump when you copied it?',
       endings: {
         default: {
-          note: 'What happened: nobody needed that link. In some apps, a copied link is a strong sign that a post is popular, and the app then shows it to more people. So every copy brings the fake offer to more students. And while you were busy with the link, the page sent a file to your phone. In a real scam, it does its harm once you open it. Here, the post and its numbers were only drawn on this page, and the file is only a funny picture.',
+          note: 'What happened: nobody needed that link. In some apps, a copied link is a strong sign that a post is popular, and the app then shows it to more people. So every copy brings the fake offer to more students. And the moment you had passed the photos, the page sent a file to your phone. In a real scam, it does its harm once you open it. Here, the post and its numbers were only drawn on this page, and the file is only a funny picture.',
           gave: 'You copied the link of my post. Now more students see it.',
           gift: GIFTS.surprise,
           console: [
+            'they passed my check, so I sent a file',
+            { load: GIFTS.surprise.name },
+            'file saved in Downloads',
             'link received, thrown away',
             'I never needed the link, I needed the copy',
             '48.2K views, now 61.4K',
-            'and while they were pasting',
-            { load: GIFTS.surprise.name },
-            'file saved in Downloads',
             'now I wait for them to open it',
           ],
         },

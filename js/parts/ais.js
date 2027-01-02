@@ -2,8 +2,8 @@
 // No sign copies the one of a real AI. Each is a drawing of ours of a thing: a knot, a
 // prompt by night, a planet, a whale, two flames, the wind.
 
-import { h, icon } from '../dom.js?v=bd8ac41cd2';
-import { sceneOf } from './scenes.js?v=bd8ac41cd2';
+import { h, icon } from '../dom.js?v=4d48f1a562';
+import { sceneOf } from './scenes.js?v=4d48f1a562';
 
 export const AIS = Object.freeze([
   { id: 'askwell', name: 'Askwell', does: 'Answers anything', ask: 'Explain recursion like I am ten' },

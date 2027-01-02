@@ -1,16 +1,16 @@
 // Joins the screens: start -> trap -> flip -> control room.
 
-import { wakeSound } from './alerts.js?v=bd8ac41cd2';
-import { RULES, SIGNALS, TIMINGS } from './config.js?v=bd8ac41cd2';
-import { copyDemoText } from './clipboard.js?v=bd8ac41cd2';
-import { h, icon, reducedMotion } from './dom.js?v=bd8ac41cd2';
-import { sendGift } from './gift.js?v=bd8ac41cd2';
-import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=bd8ac41cd2';
-import { createIntro } from './intro.js?v=bd8ac41cd2';
-import { createRoom } from './room.js?v=bd8ac41cd2';
-import { createRound, currentStep, isAsking } from './round.js?v=bd8ac41cd2';
-import { createSensor } from './sensor.js?v=bd8ac41cd2';
-import { createTrapView } from './trap.js?v=bd8ac41cd2';
+import { wakeSound } from './alerts.js?v=4d48f1a562';
+import { RULES, SIGNALS, TIMINGS } from './config.js?v=4d48f1a562';
+import { copyDemoText } from './clipboard.js?v=4d48f1a562';
+import { h, icon, reducedMotion } from './dom.js?v=4d48f1a562';
+import { sendGift } from './gift.js?v=4d48f1a562';
+import { endingOf, LEVELS, nextLevel, shuffleTiles } from './levels.js?v=4d48f1a562';
+import { createIntro } from './intro.js?v=4d48f1a562';
+import { createRoom } from './room.js?v=4d48f1a562';
+import { createRound, currentStep, isAsking } from './round.js?v=4d48f1a562';
+import { createSensor } from './sensor.js?v=4d48f1a562';
+import { createTrapView } from './trap.js?v=4d48f1a562';
 
 const app = document.getElementById('app');
 const startScreen = document.getElementById('start');
@@ -73,6 +73,7 @@ function playRound(level, after, played, road = null) {
 
   let over = false;
   let copying = false;
+  let early = null; // 'sent' | 'already', once the right photos have brought the file
   let frame = 0;
   const startedAt = now();
 
@@ -109,6 +110,8 @@ function playRound(level, after, played, road = null) {
     const take = (extra) => {
       // The step comes first, then the scammer notices how quick it was.
       if (round.step(id, extra) && fastMs !== null) round.signal(SIGNALS.FAST, { ms: fastMs });
+      // The photos are right: the file comes with this very tap, which is when browsers allow it.
+      if (id === 'images' && version.onImages && !round.state.retry) early = sendGift(version.onImages);
     };
     if (id !== 'copy') {
       take({ ...data, ...view.answer(id) });
@@ -148,11 +151,11 @@ function playRound(level, after, played, road = null) {
     const trapped = round.state.outcome === 'trapped';
     const ending = trapped ? endingOf(version, round.state.choice) : null;
     const picture = ending?.gift;
-    const gift = picture ? sendGift(picture) : null;
+    const gift = picture && picture === version.onImages && early ? early : picture ? sendGift(picture) : null;
     const loot = trapped ? view.loot(round.state.choice) : [];
     held.push(...loot);
     const rounds = [...played, {
-      loot, device, level, events: round.events, size, gift, gave: ending?.gave, startedAt, offset: startedAt - (played[0]?.startedAt ?? startedAt),
+      loot, device, level, events: round.events, size, gift, early, gave: ending?.gave, startedAt, offset: startedAt - (played[0]?.startedAt ?? startedAt),
     }];
     const following = nextLevel(level);
     if (!trapped) {

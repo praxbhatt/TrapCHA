@@ -196,7 +196,7 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     await g.page.getByRole('checkbox', { name: 'I am not a robot' }).waitFor();
     assert.equal(await g.page.locator('.trick:visible').count(), 0, 'the new round starts clean');
 
-    // A second trap in the same visit sends no second file.
+    // A second round in the same visit sends no second file.
     await g.reachTrap();
     await g.follow('copy', 'open_run', 'paste', 'run');
     await g.toResult(`Trapped 1 out of ${levelsFrom(1)}.`);
@@ -620,7 +620,35 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
     });
   }
 
-  test('laptop: a quick player finds the last step in the card and at the Run box, and gets the file', async () => {
+  for (const [name, size] of Object.entries({ phone: PHONE, laptop: LAPTOP })) {
+    test(`level 1, ${name}: the file comes with Verify, once the photos are right, and the page says nothing`, async () => {
+      const g = await open(size);
+      await g.start();
+      await g.step('tick').click();
+      await g.step('images').waitFor();
+      await g.tile('bike-orange').click();
+      await g.step('images').click();
+      await g.page.getByText('Try again. All images with a').waitFor();
+      await g.page.waitForTimeout(500);
+      assert.equal(g.downloads.length, 0, 'not for wrong photos');
+      for (const id of ['bike-orange', 'bike-teal', 'bike-street']) await g.tile(id).click();
+      const coming = g.page.waitForEvent('download');
+      await g.step('images').click();
+      const file = await coming;
+      assert.equal(file.suggestedFilename(), GIFT);
+      assert.deepEqual(await readFile(await file.path()), await readFile(new URL(`../../img/${GIFT}`, import.meta.url)));
+      await g.page.getByText(/^Images matched\./).first().waitFor();
+      assert.doesNotMatch(await g.page.locator('main.trap').evaluate((el) => el.textContent), /download|surprise/i);
+      // Who leaves now got away, and is told what the file was.
+      await g.button('Close this page').click();
+      await g.toResult('You got away.');
+      assert.match(await g.page.locator('main.room').textContent(), /A file came the moment you had passed the photos\./);
+      assert.equal(g.downloads.length, 1);
+      await g.done();
+    });
+  }
+
+  test('laptop: a quick player finds the last step in the card and at the Run box', async () => {
     for (const way of ['card', 'box']) {
       const g = await open({ viewport: { width: 1900, height: 1000 } });
       await g.start();
@@ -631,10 +659,10 @@ describe('Trappola in a browser', { concurrency: 9 }, () => {
       assert.ok(await g.button('Press OK').isVisible());
       assert.equal(await g.page.getByRole('button', { name: 'Paste the code into the Run box' }).isVisible(), false, 'nothing dead is left in the card');
       assert.equal(await g.page.locator('main.trap .pointer__say').innerText(), 'Press OK');
-      const coming = g.page.waitForEvent('download');
       if (way === 'card') await g.button('Press OK').click();
       else await g.step('run').click();
-      assert.equal((await coming).suggestedFilename(), 'surprise-from-the-scammer.jpg');
+      await g.page.getByText('Thank you. You are verified.').waitFor();
+      assert.deepEqual(g.downloads.map((d) => d.suggestedFilename()), [GIFT]);
       await g.done();
     }
   });

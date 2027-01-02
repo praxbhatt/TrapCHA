@@ -1,16 +1,17 @@
 // The scammer's control room: the whole story again, seen from the other side.
 // It opens once, after the last level, and replays every level in a row.
 //
-// rounds: [{ device, level, events, offset, size, gift }], in the order played.
+// rounds: [{ device, level, events, offset, size, gift, early }], in the order played.
+//   early   the file that came with the right photos, also for those who got away later
 //   offset  ms between the start of the story and the start of this round
 
-import { LESSON, RULES } from './config.js?v=bd8ac41cd2';
-import { h, icon } from './dom.js?v=bd8ac41cd2';
-import { endingOf, HOOK } from './levels.js?v=bd8ac41cd2';
-import { EVENT } from './recorder.js?v=bd8ac41cd2';
-import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=bd8ac41cd2';
-import { initialState, isAsking, reduce } from './round.js?v=bd8ac41cd2';
-import { createTrapView } from './trap.js?v=bd8ac41cd2';
+import { LESSON, RULES } from './config.js?v=4d48f1a562';
+import { h, icon } from './dom.js?v=4d48f1a562';
+import { endingOf, HOOK } from './levels.js?v=4d48f1a562';
+import { EVENT } from './recorder.js?v=4d48f1a562';
+import { buildFacts, buildReplay, clock, createPlayer } from './replay.js?v=4d48f1a562';
+import { initialState, isAsking, reduce } from './round.js?v=4d48f1a562';
+import { createTrapView } from './trap.js?v=4d48f1a562';
 
 const TRICK_CARDS = { timer: 'Timer', crowd: 'Crowd', last: 'Hold on', skip: 'Skip ahead' };
 
@@ -31,7 +32,7 @@ const moodOf = (line, state) => {
 };
 
 /** What the result says about one round. */
-function readRound({ device, level, events, offset, gift }, isLast) {
+function readRound({ device, level, events, offset, gift, early }, isLast) {
   const version = level.versions[device];
   const end = events.at(-1);
   const escaped = end?.type === EVENT.SCAM;
@@ -43,6 +44,7 @@ function readRound({ device, level, events, offset, gift }, isLast) {
     note: escaped ? (sawTheAsk ? version.giveaway : level.beforeNote) : ending.note,
     facts: [
       ...buildFacts(events, level),
+      ...(early === 'sent' ? ['A file came the moment you had passed the photos. No real check sends you a file. This one is only a funny picture. Do not open files that you did not ask for.'] : []),
       ...(escaped ? [] : [version.giveaway]),
       ...(events.some((e) => e.type === EVENT.STEP && e.clipboard === 'written') ? ['Your clipboard now holds the harmless text TRAPPOLA-DEMO-TEXT.'] : []),
     ],

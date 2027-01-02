@@ -3,8 +3,8 @@
 // Nothing here opens another website. The login can be typed, but never leaves the
 // two fields: no code reads them, and they are emptied as soon as the round ends.
 
-import { h, icon } from '../dom.js?v=bd8ac41cd2';
-import { busyStep, currentStep } from '../round.js?v=bd8ac41cd2';
+import { h, icon } from '../dom.js?v=4d48f1a562';
+import { busyStep, currentStep } from '../round.js?v=4d48f1a562';
 
 const PLACE = 1482;
 const WAIT_S = 300;

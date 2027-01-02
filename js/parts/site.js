@@ -1,7 +1,7 @@
 // What levels 3 and 4 share: the page of the offer, as a real site has it.
 
-import { h, icon, reducedMotion } from '../dom.js?v=bd8ac41cd2';
-import { AIS, aiCards, paneOf, signOf } from './ais.js?v=bd8ac41cd2';
+import { h, icon, reducedMotion } from '../dom.js?v=4d48f1a562';
+import { AIS, aiCards, paneOf, signOf } from './ais.js?v=4d48f1a562';
 
 export const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
